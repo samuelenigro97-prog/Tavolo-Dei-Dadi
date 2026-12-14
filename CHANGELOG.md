@@ -2,6 +2,12 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.129.2] – 2026-12-14
+
+### Corretto
+- **Badge Tiri Salvezza (`BadgeTiroSalvezza`)**:
+  - Il testo del badge usa ora esattamente lo stesso colore del proprio bordo (`col`) invece di una miscela schiarita/scurita con `--c-ink`.
+
 ## [4.129.1] – 2026-12-14
 
 ### Aggiunto

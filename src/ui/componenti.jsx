@@ -875,9 +875,7 @@ export function BadgeTiroSalvezza({ cd, caratteristica, colore, title }) {
       data-caratteristica={chiaveCaratteristica(caratteristica) || undefined}
       style={{
         ...styles.buttonRiga,
-        // Bordo nel colore pieno; il testo si avvicina all'inchiostro del tema per restare
-        // leggibile su ogni ambientazione (chiara o scura).
-        color: colCar ? `color-mix(in srgb, ${colCar} 55%, var(--c-ink))` : col,
+        color: col,
         borderColor: col,
         background: `color-mix(in srgb, ${col} 12%, transparent)`,
         display: 'inline-flex',

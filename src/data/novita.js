@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.129.2',
+    voci: {
+      it: [
+        'Badge CD Tiri Salvezza: il testo ora ha esattamente lo stesso colore del bordo.',
+      ],
+      en: [
+        'Saving Throw DC Badges: text now matches the exact border color.',
+      ],
+    },
+  },
+  {
     versione: '4.129.1',
     voci: {
       it: [
