@@ -5,6 +5,19 @@
 
 export const NOVITA = [
   {
+    versione: '4.130.3',
+    voci: {
+      it: [
+        'Incantesimi: ora puoi preparare o depreparare un incantesimo toccando la sua icona a sinistra (a colori pieni = preparato, in grigio = disattivo).',
+        'Incantesimi: quelli non preparati non spariscono più dal loro livello: restano visibili in grigio sotto i preparati e sopra il catalogo.',
+      ],
+      en: [
+        'Spells: you can now prepare or unprepare a spell by tapping its icon on the left (full colour = prepared, grey = inactive).',
+        'Spells: unprepared spells no longer vanish from their level group: they stay visible, dimmed, below the prepared ones and above the catalog.',
+      ],
+    },
+  },
+  {
     versione: '4.130.2',
     voci: {
       it: [

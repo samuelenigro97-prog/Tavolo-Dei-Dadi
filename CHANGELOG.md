@@ -2,6 +2,18 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.130.3] – 2026-12-15
+
+### Aggiunto
+- **Icona-interruttore per la preparazione degli incantesimi**:
+  - Nella sezione Incantesimi, l'icona a sinistra di ogni incantesimo del personaggio (classi che preparano, livello 1+) ora è un interruttore: un tocco prepara l'incantesimo, un altro lo deprepara — stessa azione e stessi limiti del tastino `Prep.`.
+  - Lo stato si legge dall'icona stessa: a colori pieni se l'incantesimo è preparato, in grigio se è "disattivo".
+
+### Corretto
+- **Incantesimi non preparati visibili nel loro livello**:
+  - Gli incantesimi del personaggio non preparati non spariscono più dal gruppo del loro livello: restano visibili attenuati in grigio, in un blocco dedicato sotto i preparati e sopra il catalogo.
+  - Nuovo ordine per livello: preparati del PG (A-Z), non preparati del PG (A-Z), catalogo (A-Z). Il filtro "Solo Preparati" continua a mostrare solo i preparati.
+
 ## [4.130.2] – 2026-12-14
 
 ### Corretto

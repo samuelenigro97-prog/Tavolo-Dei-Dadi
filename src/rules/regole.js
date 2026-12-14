@@ -168,13 +168,19 @@ export function catalogoIncantesimiPerClasse(incLista = [], classeFiltro = '', d
 }
 
 /**
- * Ordina un gruppo di incantesimi: prima quelli del personaggio (!catalogo),
- * poi le voci di catalogo, ciascun blocco in ordine alfabetico italiano.
+ * Ordina un gruppo di incantesimi in tre blocchi, ciascuno in ordine
+ * alfabetico italiano: prima i preparati del personaggio (trucchetti e
+ * bonus contano come sempre pronti), poi i suoi non preparati ("disattivi",
+ * che restano visibili nel gruppo), infine le voci di catalogo.
  */
 export function ordinaIncantesimiGruppo(lista = []) {
+  const blocco = (s) => {
+    if (s?.catalogo) return 2;
+    return Number(s?.livello || 0) === 0 || s?.preparato !== false || s?.bonus ? 0 : 1;
+  };
   return [...(lista || [])].sort(
     (a, b) =>
-      Number(Boolean(a?.catalogo)) - Number(Boolean(b?.catalogo)) ||
+      blocco(a) - blocco(b) ||
       String(a?.nome || '').localeCompare(String(b?.nome || ''), 'it')
   );
 }

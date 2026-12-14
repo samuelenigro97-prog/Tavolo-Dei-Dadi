@@ -92,19 +92,50 @@ test.describe('Incantesimi', () => {
     );
     expect(primoCatalogoIdx).toBeGreaterThan(0);
 
+    // Il nome sta nel bottone con la sottolineatura puntinata (il primo bottone
+    // della riga ora è l'icona-interruttore di preparazione, senza testo).
     const nomiPg = await blocco1.locator('.spell-row').evaluateAll(
-      (rows, idx) => rows.slice(0, idx).map((r) => r.querySelector('button')?.textContent?.trim() || ''),
+      (rows, idx) => rows.slice(0, idx).map((r) => [...r.querySelectorAll('button')].find((b) => (b.style.textDecoration || '').includes('underline'))?.textContent?.trim() || ''),
       primoCatalogoIdx
     );
     const nomiPgOrdinati = [...nomiPg].sort((a, b) => a.localeCompare(b, 'it'));
     expect(nomiPg).toEqual(nomiPgOrdinati);
 
     const nomiCat = await blocco1.locator('.spell-row').evaluateAll(
-      (rows, idx) => rows.slice(idx).map((r) => r.querySelector('button')?.textContent?.trim() || ''),
+      (rows, idx) => rows.slice(idx).map((r) => [...r.querySelectorAll('button')].find((b) => (b.style.textDecoration || '').includes('underline'))?.textContent?.trim() || ''),
       primoCatalogoIdx
     );
     const nomiCatOrdinati = [...nomiCat].sort((a, b) => a.localeCompare(b, 'it'));
     expect(nomiCat).toEqual(nomiCatOrdinati);
+  });
+
+  test('icona a sinistra prepara/disprepara e il disattivo resta nel gruppo sotto i preparati', async ({ page }) => {
+    const blocco1 = page.locator('div').filter({ has: page.locator('span', { hasText: /^1° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
+    const riga = blocco1.locator('.spell-row').filter({ has: page.getByRole('button', { name: 'Parola di Guarigione', exact: true }) });
+    await expect(riga).toHaveCount(1);
+    const icona = riga.locator('button.icona-prepara');
+    await expect(icona).toHaveAttribute('aria-pressed', 'true');
+
+    await icona.click();
+    // La riga NON sparisce: resta nel gruppo, ora "disattiva" (aria-pressed=false).
+    await expect(riga).toHaveCount(1);
+    await expect(icona).toHaveAttribute('aria-pressed', 'false');
+
+    // Nel gruppo il disattivo sta sotto tutti i preparati del PG e sopra il catalogo.
+    const stato = await blocco1.locator('.spell-row').evaluateAll((rows) => rows.map((r) => ({
+      nome: [...r.querySelectorAll('button')].find((b) => (b.style.textDecoration || '').includes('underline'))?.textContent?.trim() || '',
+      catalogo: (r.textContent || '').includes('Catalogo'),
+      pressed: r.querySelector('button.icona-prepara')?.getAttribute('aria-pressed') ?? null,
+    })));
+    const idxDisattivo = stato.findIndex((x) => x.nome === 'Parola di Guarigione');
+    const idxCatalogo = stato.findIndex((x) => x.catalogo);
+    expect(idxDisattivo).toBeGreaterThanOrEqual(0);
+    expect(idxCatalogo).toBeGreaterThan(idxDisattivo);
+    expect(stato.slice(0, idxDisattivo).every((x) => x.catalogo || x.pressed !== 'false')).toBe(true);
+
+    // Dalla stessa icona si riprepara.
+    await icona.click();
+    await expect(icona).toHaveAttribute('aria-pressed', 'true');
   });
 });
 

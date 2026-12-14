@@ -53,3 +53,23 @@ test('ordinaIncantesimiGruppo: incantesimi non preparati del PG restano sopra al
     ['p2', 'p1', 'c1']
   );
 });
+
+test('ordinaIncantesimiGruppo: tre blocchi — preparati, poi disattivi, poi catalogo (A-Z per blocco)', () => {
+  // I nomi sono scelti perché l'ordine alfabetico puro mescolerebbe i blocchi:
+  // il blocco deve vincere sulla lettera iniziale.
+  const lista = [
+    { id: 'c1', nome: 'Benedizione', livello: 1, catalogo: true, preparato: false },
+    { id: 'u1', nome: 'Allarme', livello: 1, preparato: false },
+    { id: 'p1', nome: 'Zanna Magica', livello: 1, preparato: true },
+    { id: 'u2', nome: 'Vista del Vero', livello: 1, preparato: false },
+    { id: 'p2', nome: 'Aiuto', livello: 1 },
+    { id: 't1', nome: 'Guida', livello: 0, preparato: false },
+  ];
+  const ordinati = ordinaIncantesimiGruppo(lista);
+  assert.deepEqual(
+    ordinati.map((s) => s.id),
+    // Aiuto e Zanna Magica (preparati, A-Z); Guida è un trucchetto: sempre
+    // pronto, sta nel primo blocco in ordine alfabetico.
+    ['p2', 't1', 'p1', 'u1', 'u2', 'c1']
+  );
+});

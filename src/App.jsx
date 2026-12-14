@@ -2041,7 +2041,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.130.2';
+const APP_VERSION = '4.130.3';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -15157,6 +15157,26 @@ export default function App() {
                             const isNonSelezionata = Boolean(s.catalogo || (classePreparata && s.livello >= 1 && s.preparato === false));
                             const attenuaGrigio = isNonSelezionata && !isRowCatalogoMancante && !isRowUnpreparedMancante && !isRowInEccesso;
 
+                            // Icona-interruttore: per gli incantesimi del PG di una classe
+                            // che prepara (livello >= 1) l'icona a sinistra diventa il
+                            // pulsante di preparazione — stessa azione e stessi blocchi
+                            // del tastino "Prep." (cambiaPreparazione). A colori pieni
+                            // se l'incantesimo è preparato, in grigio se è "disattivo".
+                            const isPreparatoRow = s.preparato !== false;
+                            const iconaFaToggle = !s.catalogo && classePreparata && s.livello >= 1;
+                            const iconaToggleBloccata = s.preparato === false && preparatiPieni && !s.bonus;
+                            const iconaIncantesimo = (
+                              <IconaAzione
+                                nome={s.nome}
+                                isSpell={true}
+                                livello={s.livello}
+                                tipoDanno={s.tipoDanno || s.dannoTipo}
+                                tipoFonte={isAraldiSpell ? 'araldi' : ''}
+                                dimensione={22}
+                                style={iconaFaToggle && !isPreparatoRow ? { filter: 'grayscale(1)', opacity: 0.45 } : undefined}
+                              />
+                            );
+
                             return (
                               <div
                                 key={s.id}
@@ -15197,14 +15217,20 @@ export default function App() {
                                 }}
                               >
                                 <div className="spell-row" style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 6 }}>
-                                  <IconaAzione
-                                    nome={s.nome}
-                                    isSpell={true}
-                                    livello={s.livello}
-                                    tipoDanno={s.tipoDanno || s.dannoTipo}
-                                    tipoFonte={isAraldiSpell ? 'araldi' : ''}
-                                    dimensione={22}
-                                  />
+                                  {iconaFaToggle ? (
+                                    <button
+                                      type="button"
+                                      className="icona-prepara"
+                                      onClick={() => cambiaPreparazione(s)}
+                                      disabled={iconaToggleBloccata}
+                                      title={iconaToggleBloccata ? t('spell.max_tooltip') : (isPreparatoRow ? t('spell.preparato_si') : t('spell.preparato_no'))}
+                                      aria-label={`${isPreparatoRow ? t('spell.preparato_si') : t('spell.preparato_no')}: ${s.nome}`}
+                                      aria-pressed={isPreparatoRow}
+                                      style={{ background: 'transparent', border: 'none', padding: 0, margin: 0, display: 'inline-flex', flexShrink: 0, borderRadius: 6, cursor: iconaToggleBloccata ? 'not-allowed' : 'pointer' }}
+                                    >
+                                      {iconaIncantesimo}
+                                    </button>
+                                  ) : iconaIncantesimo}
                                   <button
                                     style={{ background: 'transparent', border: 'none', color: isRowInEccesso ? C.red : C.ink, fontWeight: 700, cursor: 'help', textAlign: 'left', padding: 0, fontSize: 13, lineHeight: 1.2, textDecoration: 'underline dotted', textUnderlineOffset: 3, whiteSpace: 'nowrap', flexShrink: 0 }}
                                     onClick={() => setInfo({
