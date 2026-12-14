@@ -2,6 +2,12 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.130.2] – 2026-12-14
+
+### Corretto
+- **Sfondo trasparente per i badge `✨ +1` e `✨ Vant.`**:
+  - I riquadri `✨ +1` e `✨ Vant.` nelle Caratteristiche (Tiri Salvezza, Abilità e Iniziativa) hanno ora `background: 'transparent'` così non coprono le illustrazioni di sfondo dei blocchi caratteristica.
+
 ## [4.130.1] – 2026-12-14
 
 ### Corretto

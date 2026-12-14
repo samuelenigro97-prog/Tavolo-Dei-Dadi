@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.130.2',
+    voci: {
+      it: [
+        'Caratteristiche: i riquadri ✨ +1 e ✨ Vant. ora hanno lo sfondo trasparente per lasciare visibili le illustrazioni sottostanti.',
+      ],
+      en: [
+        'Abilities: ✨ +1 and ✨ Vant. badges now have a transparent background so the underlying illustrations remain visible.',
+      ],
+    },
+  },
+  {
     versione: '4.130.1',
     voci: {
       it: [

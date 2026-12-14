@@ -2041,7 +2041,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.130.1';
+const APP_VERSION = '4.130.2';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -11920,6 +11920,7 @@ export default function App() {
                           <span
                             style={{
                               ...styles.buttonMini,
+                              background: 'transparent',
                               fontSize: 11,
                               padding: '0 5px',
                               height: 18,
@@ -12361,6 +12362,7 @@ export default function App() {
                             <span
                               style={{
                                 ...styles.buttonMini,
+                                background: 'transparent',
                                 ...(vInfoTs.tipo === 'debito' ? { color: 'var(--c-araldi, #e07b39)' } : {}),
                                 fontSize: 11,
                                 padding: '0 5px',
@@ -12433,7 +12435,7 @@ export default function App() {
                                   setFontePopover((v) => (v && v.tipo === 'ts' && v.key === key ? null : { tipo: 'ts', key, ...posizionePopover(r, window) }));
                                 }}
                                 title={t('inv.fonte_bonus_tip')}
-                                style={{ ...styles.buttonMini, fontSize: 11, padding: '0 5px', height: 18, lineHeight: '16px' }}
+                                style={{ ...styles.buttonMini, background: 'transparent', fontSize: 11, padding: '0 5px', height: 18, lineHeight: '16px' }}
                               >✨ +{bonusOggettiTS}</button>
                               {fontePopover?.tipo === 'ts' && fontePopover.key === key && createPortal(
                                 <div
@@ -12534,6 +12536,7 @@ export default function App() {
                           <span
                             style={{
                               ...styles.buttonMini,
+                              background: 'transparent',
                               ...(vInfo.tipo === 'debito' ? { color: 'var(--c-araldi, #e07b39)' } : {}),
                               fontSize: 11,
                               padding: '0 5px',
