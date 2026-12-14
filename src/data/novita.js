@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.130.0',
+    voci: {
+      it: [
+        'Inventario: aggiunti Mantello Elfico (vantaggio su Furtività e svantaggio su Percezione agli altri per vederti), Stivali Elfici, Mantello della Protezione, Borsa Conservante e altri oggetti magici 5e nel catalogo.',
+      ],
+      en: [
+        'Inventory: added Cloak of Elvenkind (advantage on Stealth and disadvantage on Perception checks to see you), Boots of Elvenkind, Cloak of Protection, Bag of Holding, and more 5e magic items to the catalog.',
+      ],
+    },
+  },
+  {
     versione: '4.129.9',
     voci: {
       it: [

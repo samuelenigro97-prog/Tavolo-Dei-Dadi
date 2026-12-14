@@ -2,6 +2,13 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.130.0] – 2026-12-14
+
+### Aggiunto
+- **Catalogo Oggetti Magici 5e nell'Inventario**:
+  - Aggiunti `Mantello Elfico`, `Stivali Elfici`, `Mantello della Protezione`, `Mantello dello Spostamento`, `Occhi dell’Aquila`, `Occhiali della Notte`, `Borsa Conservante`, `Guanti del Potere Orchesco`, `Cintura della Forza dei Giganti`, `Stivali Alati`, `Stivali della Velocità`, `Elmo della Telepatia`, `Scopa Volante`, anelli, bacchette, bastoni e spade iconiche in `PESI_OGGETTI_5E` / `NOMI_OGGETTI`.
+  - Aggiornato il riconoscimento di `Mantello Elfico` / `Mantella Elfica` in `scheda.js` per indicare sia il vantaggio alle prove di Furtività sia lo svantaggio alle prove di Percezione degli altri per vederti.
+
 ## [4.129.9] – 2026-12-14
 
 ### Corretto

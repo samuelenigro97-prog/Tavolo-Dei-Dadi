@@ -197,8 +197,14 @@ export const PESI_OGGETTI = {
   // Pozioni di guarigione canoniche
   'Pozione di Guarigione Maggiore': 0.25, 'Pozione di Guarigione Superiore': 0.25, 'Pozione di Guarigione Suprema': 0.25,
   // Oggetti Magici iconici
-  'Anello di Protezione': 0.05, 'Fascia dell’Intelletto': 0.5, 'Amuleto della Salute': 0.5, 'Bacchetta dei Dardi Incantati': 0.5,
-  'Spada Fiammeggiante': 1.5, 'Mazza della Distruzione': 2, 'Pietra della Fortuna': 0.1,
+  'Mantello Elfico': 0.5, 'Stivali Elfici': 0.5, 'Mantello dello Spostamento': 0.5,
+  'Occhi dell’Aquila': 0.1, 'Occhiali della Notte': 0.1,
+  'Anello di Protezione': 0.05, 'Anello di Elusione': 0.05, 'Anello di Resistenza': 0.05, 'Anello di Rigenerazione': 0.05, 'Anello dell’Invisibilità': 0.05,
+  'Fascia dell’Intelletto': 0.5, 'Amuleto della Salute': 0.5, 'Cintura della Forza dei Giganti': 1,
+  'Stivali Alati': 0.5, 'Stivali della Velocità': 0.5, 'Elmo della Telepatia': 1.5, 'Scopa Volante': 1.5,
+  'Bacchetta dei Dardi Incantati': 0.5, 'Bacchetta delle Palle di Fuoco': 0.5, 'Bacchetta dei Fulmini': 0.5,
+  'Bastone dei Boschi': 2, 'Bastone del Potere': 2,
+  'Spada Fiammeggiante': 1.5, 'Spada Solare': 1.5, 'Spada Vorpal': 1.5, 'Mazza della Distruzione': 2, 'Pietra della Fortuna': 0.1,
   'Arma +1': 1.5, 'Arma +2': 1.5, 'Arma +3': 1.5, 'Scudo +1': 3, 'Scudo +2': 3, 'Scudo +3': 3,
   'Armatura +1': 9, 'Armatura +2': 9, 'Armatura +3': 9,
 };

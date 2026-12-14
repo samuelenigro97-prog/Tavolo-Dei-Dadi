@@ -884,11 +884,14 @@ export function trovaVantaggioAbilita(scheda, abilitaKey) {
     const effO = String(o.effettoMeccanico || '').toLowerCase();
     const testoO = `${nomeO} ${noteO} ${effO}`;
 
-    if (abilitaKey === 'furtivita' && (testoO.includes('stivali elfici') || testoO.includes('mantello elfico') || testoO.includes('boots of elvenkind') || testoO.includes('cloak of elvenkind'))) {
+    const isMantelloElfico = testoO.includes('mantello elfico') || testoO.includes('mantella elfic') || testoO.includes('cloak of elvenkind');
+    if (abilitaKey === 'furtivita' && (testoO.includes('stivali elfici') || isMantelloElfico || testoO.includes('boots of elvenkind'))) {
       return {
         attivo: true,
         fonte: o.nome,
-        dettaglio: 'Vantaggio alle prove di Furtività concesso da questo oggetto.',
+        dettaglio: isMantelloElfico
+          ? 'Vantaggio alle prove di Furtività per nascondersi; gli altri hanno svantaggio alle prove di Percezione per vederti.'
+          : 'Vantaggio alle prove di Furtività concesso da questo oggetto.',
         tipo: 'oggetto',
       };
     }
