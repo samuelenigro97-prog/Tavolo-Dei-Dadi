@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.129.4',
+    voci: {
+      it: [
+        'Sincronizzazione immagini: i nuovi ritratti e mappe caricati dal dispositivo ora vengono sempre inviati online agli altri dispositivi collegati.',
+      ],
+      en: [
+        'Image sync: newly uploaded portraits and maps are now always pushed online to linked devices.',
+      ],
+    },
+  },
+  {
     versione: '4.129.3',
     voci: {
       it: [

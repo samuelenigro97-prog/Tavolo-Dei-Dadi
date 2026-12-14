@@ -2,6 +2,12 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.129.4] – 2026-12-14
+
+### Corretto
+- **Sincronizzazione ritratto e mappa dopo caricamento file**:
+  - `caricaRitratto`, `caricaRitrattoBestia` e `caricaMappa` aggiornano ora `ultimaInterazioneRef.current = Date.now()` al completamento del caricamento immagine, così il sync tra dispositivi rileva sempre la modifica manuale e invia il nuovo ritratto online (risolve anche il fallimento CI in `e2e/collega-dispositivi.spec.js`).
+
 ## [4.129.3] – 2026-12-14
 
 ### Corretto

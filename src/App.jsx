@@ -2041,7 +2041,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.129.3';
+const APP_VERSION = '4.129.4';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -6270,6 +6270,7 @@ export default function App() {
     img.onload = () => {
       // Mantiene dettaglio Retina, ma impedisce a una singola foto di saturare
       // lo spazio riservato a tutti i personaggi.
+      ultimaInterazioneRef.current = Date.now();
       aggiorna({ ritratto: immagineRidotta(img, 1280, 650000, 0.88) });
       URL.revokeObjectURL(url);
     };
@@ -6290,6 +6291,7 @@ export default function App() {
     img.onload = () => {
       const ridotta = immagineRidotta(img, 1024, 500000, 0.88);
       if (formaAttiva) {
+        ultimaInterazioneRef.current = Date.now();
         aggiorna({
           [campoForma]: {
             ...formaAttiva.dati,
@@ -6317,6 +6319,7 @@ export default function App() {
     img.onload = () => {
       // Compressione adattiva: prova prima 2200px, poi riduce qualità/dimensioni
       // solo quanto serve per restare sotto circa 1,5 MB.
+      ultimaInterazioneRef.current = Date.now();
       setMappaCampagna(immagineRidotta(img, 2200, 1500000, 0.84));
       setMappaAperta(true);
       URL.revokeObjectURL(url);
