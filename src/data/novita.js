@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.129.0',
+    voci: {
+      it: [
+        'Rosa dei Venti: nuovo pulsante bussola visibile accanto alla Mappa (e in sovraimpressione sulla mappa) con selezione 8 direzioni e tiro casuale 1d8.',
+      ],
+      en: [
+        'Compass Rose: new visible compass button next to the Map (and optional map overlay) with 8-way heading selector and random 1d8 roll.',
+      ],
+    },
+  },
+  {
     versione: '4.128.1',
     voci: {
       it: [

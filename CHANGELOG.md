@@ -2,6 +2,13 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.129.0] – 2026-12-14
+
+### Aggiunto
+- **Rosa dei Venti a fianco alla Mappa**:
+  - Aggiunto un pulsante **Rosa dei Venti** con icona cartografica SVG visibile direttamente accanto al tasto Mappa nella testata (e nel menu mobile), che apre una bussola interattiva a 8 direzioni (`N`, `NE`, `E`, `SE`, `S`, `SO`, `O`, `NO`) con tiro casuale `1d8`.
+  - Aggiunto anche il toggle per mostrare/nascondere la Rosa dei Venti in sovraimpressione nell'angolo del visore Mappa.
+
 ## [4.128.1] – 2026-12-14
 
 ### Corretto

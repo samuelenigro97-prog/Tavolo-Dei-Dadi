@@ -894,3 +894,58 @@ export function BadgeTiroSalvezza({ cd, caratteristica, colore, title }) {
     </span>
   );
 }
+
+export function RosaDeiVentiSvg({ size = 18, direzioneGradi = null, mostraLettere = false, lingua = 'it' }) {
+  const ovest = lingua === 'en' ? 'W' : 'O';
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      style={{ display: 'block', flexShrink: 0 }}
+    >
+      <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" strokeWidth="2.5" opacity="0.45" />
+      <circle cx="50" cy="50" r="35" fill="none" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 3" opacity="0.35" />
+      {/* Raggi intercardinali (NE, SE, SO, NO) */}
+      <g opacity="0.65">
+        <polygon points="50,50 46,46 74,26 54,54" fill="currentColor" />
+        <polygon points="50,50 54,46 74,74 46,54" fill="currentColor" />
+        <polygon points="50,50 54,54 26,74 46,46" fill="currentColor" />
+        <polygon points="50,50 46,54 26,26 54,46" fill="currentColor" />
+      </g>
+      {/* Punte cardinali bicolore stile cartografico */}
+      {/* Nord (oro) */}
+      <polygon points="50,8 57,50 50,50" fill="var(--c-gold-dark, #b8860b)" />
+      <polygon points="50,8 43,50 50,50" fill="var(--c-gold, #d4a634)" />
+      {/* Sud */}
+      <polygon points="50,92 43,50 50,50" fill="currentColor" opacity="0.85" />
+      <polygon points="50,92 57,50 50,50" fill="currentColor" opacity="0.35" />
+      {/* Est */}
+      <polygon points="92,50 50,57 50,50" fill="currentColor" opacity="0.85" />
+      <polygon points="92,50 50,43 50,50" fill="currentColor" opacity="0.35" />
+      {/* Ovest */}
+      <polygon points="8,50 50,43 50,50" fill="currentColor" opacity="0.85" />
+      <polygon points="8,50 50,57 50,50" fill="currentColor" opacity="0.35" />
+      {/* Centro */}
+      <circle cx="50" cy="50" r="5" fill="var(--c-panel, #f4f1ea)" stroke="currentColor" strokeWidth="2" />
+      {/* Ago direzionale interattivo */}
+      {direzioneGradi !== null && (
+        <g style={{ transform: `rotate(${direzioneGradi}deg)`, transformOrigin: '50px 50px', transition: 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)' }}>
+          <polygon points="50,15 54,50 46,50" fill="var(--c-red, #b91c1c)" />
+          <polygon points="50,74 53,50 47,50" fill="currentColor" opacity="0.55" />
+          <circle cx="50" cy="50" r="3.5" fill="var(--c-red, #b91c1c)" />
+        </g>
+      )}
+      {mostraLettere && (
+        <g fontSize="10" fontWeight="800" fontFamily="Georgia, serif" textAnchor="middle" dominantBaseline="central">
+          <text x="50" y="3.5" fill="var(--c-gold-dark, #b8860b)">N</text>
+          <text x="96.5" y="50" fill="currentColor">E</text>
+          <text x="50" y="96.5" fill="currentColor">S</text>
+          <text x="3.5" y="50" fill="currentColor">{ovest}</text>
+        </g>
+      )}
+    </svg>
+  );
+}
+

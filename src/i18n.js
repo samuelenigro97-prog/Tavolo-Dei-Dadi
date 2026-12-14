@@ -39,6 +39,13 @@ export const DIZIONARIO = {
     'mappa.rimuovi': 'Rimuovi',
     'mappa.rimuovi_tip': 'Rimuovi la mappa',
     'mappa.rimuovi_conferma': 'Rimuovere la mappa della campagna?',
+    'rosa.titolo': 'Rosa dei Venti',
+    'rosa.apri': 'Apri la Rosa dei Venti',
+    'rosa.chiudi': 'Chiudi la Rosa dei Venti',
+    'rosa.tira_1d8': 'Tira direzione (1d8)',
+    'rosa.direzione': 'Direzione attiva',
+    'rosa.mostra_su_mappa': 'Mostra rosa sulla mappa',
+    'rosa.nascondi_su_mappa': 'Nascondi rosa sulla mappa',
 
     // Generic Buttons & Modals
     'modal.chiudi': 'Chiudi',
@@ -946,6 +953,13 @@ export const DIZIONARIO = {
     'mappa.rimuovi': 'Remove',
     'mappa.rimuovi_tip': 'Remove the map',
     'mappa.rimuovi_conferma': 'Remove the campaign map?',
+    'rosa.titolo': 'Compass Rose',
+    'rosa.apri': 'Open Compass Rose',
+    'rosa.chiudi': 'Close Compass Rose',
+    'rosa.tira_1d8': 'Roll direction (1d8)',
+    'rosa.direzione': 'Active heading',
+    'rosa.mostra_su_mappa': 'Show rose on map',
+    'rosa.nascondi_su_mappa': 'Hide rose on map',
 
     // Generic Buttons & Modals
     'modal.chiudi': 'Close',

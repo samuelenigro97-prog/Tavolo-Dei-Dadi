@@ -6,7 +6,7 @@ import { t, tr, setLinguaAttuale, traduciDato } from "./i18n";
 import { avviaAmbiente, fermaAmbiente, setVolumeAmbiente, eseguiEffettoSonoro, precaricaSfx } from './utils/audioAmbiente';
 import { C, BASE_TEMA, PRESET_COLORI, ambientazioneCasuale } from "./ui/tema.js";
 import { styles, GLOBAL_CSS } from './ui/stili.js';
-import { Editable, Rollable, iconaTipoDanno, BadgeTiroColpire, BadgeTiroDanno, BadgeTiroSalvezza, caratteristicaDaTesto, CampoModulo, CampoConTendina, CampoTendina, AreaTesto, ListaQuadratini, estraiVociLista, Sezione, CampoBloccato, formattaVoceConIcona } from './ui/componenti.jsx';
+import { Editable, Rollable, iconaTipoDanno, BadgeTiroColpire, BadgeTiroDanno, BadgeTiroSalvezza, caratteristicaDaTesto, CampoModulo, CampoConTendina, CampoTendina, AreaTesto, ListaQuadratini, estraiVociLista, Sezione, CampoBloccato, formattaVoceConIcona, RosaDeiVentiSvg } from './ui/componenti.jsx';
 import { SezionePoteri, BadgePotere } from './ui/PoteriSezione.jsx';
 import { IconaAzione, IconaRunica, IconaOggetto, IconaUI, rimuoviEmoji, IconaModalInfo } from './ui/IconaFantasy.jsx';
 import { caTotale, competenteInArmatura, bonusAbilita, bonusTiroSalvezza, bonusClasseArmaturaOggetti, bonusTiriSalvezzaOggetti, oggettiConEffettoAttivo, punteggioCaratteristica, formattaNomePg, formattaTitoloVoce, tagliaEffettiva, parseAzioneBestia, estraiTipoDannoBestia, MOLTIPLICATORI_TAGLIA, SPAZIO_TAGLIA_5E, LOTTA_MAX_TAGLIA_5E, bonusCopertura, TIPI_COPERTURA_5E, analizzaArmaVersatileEPortata, alternaImpugnaturaVersatile, analizzaMunizioniArma, estraiCategorieNota, coloreCategoria, separaNotaIncantesimo, esitoDannoPf0, attaccoIncantesimoAttivo, patchTransizionePf, cdConcentrazione, difesaControDanno, dannoConDifesa, iniziativaTotale, pfMassimiEffettivi, effettiSfinimento, trasformazioneAttiva, dadiVitaRecuperatiRiposoLungo, trovaVantaggioAbilita, trovaVantaggioTiroSalvezza, trovaSvantaggioAbilita, trovaSvantaggioTiroSalvezza, trovaVantaggioAttacco, trovaSvantaggioAttacco, calcolaPunteggioPassivo, haVantaggioIniziativa, trattiVantaggioAttaccoBestia, calcolaStatoCombat } from './rules/scheda.js';
@@ -2041,7 +2041,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.128.1';
+const APP_VERSION = '4.129.0';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -3713,6 +3713,9 @@ export default function App() {
   // Zoom mappa: 0 = adattata all'intero schermo; >0 = larghezza in multipli della
   // finestra (1 = piena larghezza, fino a 6× per lo zoom massimo), scorrevole.
   const [mappaScala, setMappaScala] = useState(0);
+  const [mostraRosaVenti, setMostraRosaVenti] = useState(false);
+  const [direzioneRosaIdx, setDirezioneRosaIdx] = useState(0);
+  const [rosaSuMappa, setRosaSuMappa] = useState(true);
   const mappaRef = useRef(null);
   const mappaWrapRef = useRef(null);
   // tema: 'auto' = scuro se è notte OPPURE se il sistema è in scuro; oppure forzato
@@ -10282,6 +10285,17 @@ export default function App() {
                         aria-label={mappaCampagna ? (mappaAperta ? t('mappa.chiudi') : t('mappa.apri')) : t('mappa.carica')}
                       >
                         🗺️
+                      </button>
+                      <button
+                        data-testid="rosa-venti-btn"
+                        className="btn-header-azione"
+                        style={{ ...btnAzione, ...(mostraRosaVenti ? { color: C.goldDark, borderColor: C.goldDark, background: 'rgba(201,162,39,0.15)' } : {}) }}
+                        onClick={() => setMostraRosaVenti((v) => !v)}
+                        title={mostraRosaVenti ? t('rosa.chiudi') : t('rosa.apri')}
+                        aria-label={mostraRosaVenti ? t('rosa.chiudi') : t('rosa.apri')}
+                        aria-expanded={mostraRosaVenti}
+                      >
+                        <RosaDeiVentiSvg size={18} lingua={lingua} />
                       </button>
                       <button
                         data-combat-toggle="true"
@@ -18288,7 +18302,7 @@ export default function App() {
       </main>
 
       {/* ===== Modale Menu Hub per Mobile (Tutti gli strumenti in ordine e comodamente cliccabili) ===== */}
-      {mostraMenuHubMobile && <MenuHubMobile APP_VERSION={APP_VERSION} aggiungiPgAlCombat={aggiungiPgAlCombat} apriNotifiche={apriNotifiche} combat={combat} controlliAttivi={controlliAttivi} daNotificare={daNotificare} eliminaPersonaggio={eliminaPersonaggio} lingua={lingua} mappaAperta={mappaAperta} mappaCampagna={mappaCampagna} mappaRef={mappaRef} mostraPannelloAudio={mostraPannelloAudio} scheda={scheda} setBozzaCrea={setBozzaCrea} setCloudStatus={setCloudStatus} setCombat={setCombat} setLevelUpBozza={setLevelUpBozza} setLingua={setLingua} setMappaAperta={setMappaAperta} setMostraCloud={setMostraCloud} setMostraCompendio={setMostraCompendio} setMostraCrea={setMostraCrea} setMostraDadiModal={setMostraDadiModal} setMostraDiarioModal={setMostraDiarioModal} setMostraLevelUp={setMostraLevelUp} setMostraMenu={setMostraMenu} setMostraMenuEsporta={setMostraMenuEsporta} setMostraMenuHubMobile={setMostraMenuHubMobile} setMostraPannelloAudio={setMostraPannelloAudio} setPosEsporta={setPosEsporta} setPosPannelloAudio={setPosPannelloAudio} setSyncCodiceStatus={setSyncCodiceStatus} setTema={setTema} statoBgCloud={statoBgCloud} statoColoreCloud={statoColoreCloud} statoGlowCloud={statoGlowCloud} tema={tema} />}
+      {mostraMenuHubMobile && <MenuHubMobile APP_VERSION={APP_VERSION} aggiungiPgAlCombat={aggiungiPgAlCombat} apriNotifiche={apriNotifiche} combat={combat} controlliAttivi={controlliAttivi} daNotificare={daNotificare} eliminaPersonaggio={eliminaPersonaggio} lingua={lingua} mappaAperta={mappaAperta} mappaCampagna={mappaCampagna} mappaRef={mappaRef} mostraPannelloAudio={mostraPannelloAudio} scheda={scheda} setBozzaCrea={setBozzaCrea} setCloudStatus={setCloudStatus} setCombat={setCombat} setLevelUpBozza={setLevelUpBozza} setLingua={setLingua} setMappaAperta={setMappaAperta} setMostraCloud={setMostraCloud} setMostraCompendio={setMostraCompendio} setMostraCrea={setMostraCrea} setMostraDadiModal={setMostraDadiModal} setMostraDiarioModal={setMostraDiarioModal} setMostraLevelUp={setMostraLevelUp} setMostraMenu={setMostraMenu} setMostraMenuEsporta={setMostraMenuEsporta} setMostraMenuHubMobile={setMostraMenuHubMobile} setMostraPannelloAudio={setMostraPannelloAudio} setMostraRosaVenti={setMostraRosaVenti} setPosEsporta={setPosEsporta} setPosPannelloAudio={setPosPannelloAudio} setSyncCodiceStatus={setSyncCodiceStatus} setTema={setTema} statoBgCloud={statoBgCloud} statoColoreCloud={statoColoreCloud} statoGlowCloud={statoGlowCloud} tema={tema} />}
 
       {/* ===== Modale Ispirazione Background (Tabelle 5e) ===== */}
       {mostraIspirazioneBgModal && <IspirazioneBgModal
@@ -18416,6 +18430,14 @@ export default function App() {
             <button style={styles.buttonMini} onClick={() => setMappaScala((s) => Math.max(0.5, (s === 0 ? 1 : s) - 0.5))} title={t('mappa.riduci')}>➖</button>
             <span style={{ fontSize: 12, minWidth: 42, textAlign: 'center', fontWeight: 'bold' }}>{mappaScala === 0 ? 'fit' : `${Math.round(mappaScala * 100)}%`}</span>
             <button style={styles.buttonMini} onClick={() => setMappaScala((s) => Math.min(6, (s === 0 ? 1 : s) + 0.5))} title={t('mappa.ingrandisci')}>➕</button>
+            <button
+              style={{ ...styles.buttonMini, display: 'inline-flex', alignItems: 'center', gap: 4, ...(rosaSuMappa ? { borderColor: C.goldDark, color: C.goldDark } : {}) }}
+              onClick={() => setRosaSuMappa((v) => !v)}
+              title={rosaSuMappa ? t('rosa.nascondi_su_mappa') : t('rosa.mostra_su_mappa')}
+              aria-label={rosaSuMappa ? t('rosa.nascondi_su_mappa') : t('rosa.mostra_su_mappa')}
+            >
+              <RosaDeiVentiSvg size={14} lingua={lingua} />
+            </button>
             <button style={styles.buttonMini} onClick={() => mappaRef.current?.click()} title={t('mappa.cambia_tip')}>{t('mappa.cambia')}</button>
             <button style={{ ...styles.buttonMini, color: C.red, borderColor: C.red }} onClick={() => { if (window.confirm(t('mappa.rimuovi_conferma'))) { setMappaCampagna(''); setMappaAperta(false); } }} title={t('mappa.rimuovi_tip')}>🗑 {t('mappa.rimuovi')}</button>
             <button style={styles.buttonMini} onClick={() => setMappaAperta(false)} title={t('mappa.chiudi')} aria-label={t('mappa.chiudi')}>✕</button>
@@ -18435,6 +18457,26 @@ export default function App() {
                   ? { maxWidth: '100%', maxHeight: '100%', width: 'auto', height: 'auto', objectFit: 'contain', display: 'block' }
                   : { width: `${mappaScala * 100}vw`, maxWidth: 'none', maxHeight: 'none', height: 'auto', display: 'block' }}
               />
+              {rosaSuMappa && (
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    top: 10,
+                    right: 10,
+                    padding: 6,
+                    borderRadius: '50%',
+                    background: 'rgba(244, 241, 234, 0.86)',
+                    color: '#2b2118',
+                    border: `1px solid ${C.goldDark}`,
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.35)',
+                    pointerEvents: 'none',
+                    zIndex: 2,
+                  }}
+                >
+                  <RosaDeiVentiSvg size={68} direzioneGradi={direzioneRosaIdx * 45} mostraLettere={true} lingua={lingua} />
+                </div>
+              )}
               {/* Segnalino trascinabile: la punta indica il punto salvato. */}
               <div
                 onPointerDown={iniziaTrascinaMarker}
@@ -18450,6 +18492,92 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* ===== Modale Rosa dei Venti ===== */}
+      {mostraRosaVenti && (() => {
+        const punti = [
+          { sigla: 'N', nomeIt: 'Nord', nomeEn: 'North' },
+          { sigla: 'NE', nomeIt: 'Nord-Est', nomeEn: 'Northeast' },
+          { sigla: 'E', nomeIt: 'Est', nomeEn: 'East' },
+          { sigla: 'SE', nomeIt: 'Sud-Est', nomeEn: 'Southeast' },
+          { sigla: 'S', nomeIt: 'Sud', nomeEn: 'South' },
+          { sigla: lingua === 'en' ? 'SW' : 'SO', nomeIt: 'Sud-Ovest', nomeEn: 'Southwest' },
+          { sigla: lingua === 'en' ? 'W' : 'O', nomeIt: 'Ovest', nomeEn: 'West' },
+          { sigla: lingua === 'en' ? 'NW' : 'NO', nomeIt: 'Nord-Ovest', nomeEn: 'Northwest' },
+        ];
+        const attivo = punti[direzioneRosaIdx] || punti[0];
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('rosa.titolo')}
+            onKeyDown={(e) => { if (e.key === 'Escape') setMostraRosaVenti(false); }}
+            style={{ position: 'fixed', inset: 0, zIndex: 2650, background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
+            onClick={() => setMostraRosaVenti(false)}
+          >
+            <div
+              style={{
+                width: 'min(340px, 100%)',
+                background: C.panel,
+                color: C.ink,
+                border: `1.5px solid ${C.goldDark}`,
+                borderRadius: 10,
+                padding: 16,
+                boxShadow: '0 10px 30px rgba(0,0,0,0.35)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 12,
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${C.border}`, paddingBottom: 8 }}>
+                <strong style={{ color: 'var(--c-title)', fontSize: 15, fontFamily: "var(--font-title, Georgia, 'Times New Roman', serif)" }}>{t('rosa.titolo')}</strong>
+                <button
+                  type="button"
+                  style={styles.buttonMini}
+                  onClick={() => setMostraRosaVenti(false)}
+                  title={t('rosa.chiudi')}
+                  aria-label={t('rosa.chiudi')}
+                >✕</button>
+              </div>
+              <RosaDeiVentiSvg size={184} direzioneGradi={direzioneRosaIdx * 45} mostraLettere={true} lingua={lingua} />
+              <div style={{ fontSize: 13, fontWeight: 700, color: C.ink }}>
+                {t('rosa.direzione')}: <span style={{ color: C.goldDark }}>{lingua === 'en' ? attivo.nomeEn : attivo.nomeIt} ({attivo.sigla})</span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, width: '100%' }}>
+                {punti.map((p, idx) => {
+                  const sel = idx === direzioneRosaIdx;
+                  return (
+                    <button
+                      key={p.sigla}
+                      type="button"
+                      onClick={() => setDirezioneRosaIdx(idx)}
+                      style={{
+                        ...styles.buttonMini,
+                        padding: '6px 4px',
+                        fontWeight: 700,
+                        borderColor: sel ? C.goldDark : C.border,
+                        background: sel ? 'rgba(201,162,39,0.2)' : 'transparent',
+                        color: sel ? C.goldDark : C.ink,
+                      }}
+                    >
+                      {p.sigla}
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                style={{ ...styles.button, width: '100%', justifyContent: 'center', borderColor: C.goldDark, color: C.goldDark, fontWeight: 700 }}
+                onClick={() => setDirezioneRosaIdx(Math.floor(Math.random() * 8))}
+              >
+                {t('rosa.tira_1d8')}
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* ===== Combat tracker: barra fissa in basso a scomparsa (stile Fantasy Grounds) ===== */}
       {combat.attivo ? (
