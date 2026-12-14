@@ -2041,7 +2041,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.129.2';
+const APP_VERSION = '4.129.3';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -11916,19 +11916,18 @@ export default function App() {
                         {vInit && (
                           <span
                             style={{
-                              fontSize: 10,
-                              fontWeight: 700,
-                              padding: '1px 4px',
-                              borderRadius: 4,
-                              background: vInit.tipo === 'oggetto' ? 'rgba(59,130,246,0.14)' : 'rgba(201,162,39,0.15)',
-                              color: vInit.tipo === 'oggetto' ? '#2563eb' : C.goldDark,
-                              border: `1px solid ${vInit.tipo === 'oggetto' ? '#3b82f6' : C.gold}`,
-                              lineHeight: '13px',
+                              ...styles.buttonMini,
+                              fontSize: 11,
+                              padding: '0 5px',
+                              height: 18,
+                              lineHeight: '16px',
+                              display: 'inline-flex',
+                              alignItems: 'center',
                               cursor: 'help',
                             }}
                             title={lingua === 'en' ? `Advantage on Initiative from ${vInit.fonte} (${vInit.dettaglio})` : `Vantaggio all'Iniziativa da ${vInit.fonte} (${vInit.dettaglio})`}
                           >
-                            ▲ Vant.
+                            ✨ Vant.
                           </span>
                         )}
                       </div>
@@ -12352,27 +12351,18 @@ export default function App() {
                         {(() => {
                           const vInfoTs = trovaVantaggioTiroSalvezza(scheda, key);
                           if (!vInfoTs) return null;
-                          const stileBadgeTs = vInfoTs.tipo === 'forma'
-                            ? { bg: 'rgba(46, 125, 50, 0.12)', col: '#2e7d32', bdr: '#2e7d32' }
-                            : vInfoTs.tipo === 'debito'
-                              ? { bg: 'var(--c-araldi-bg, rgba(140, 74, 30, 0.12))', col: 'var(--c-araldi, #a45a2a)', bdr: 'var(--c-araldi-border, #a45a2a)' }
-                              : { bg: 'rgba(201, 162, 39, 0.15)', col: C.goldDark, bdr: C.gold };
                           const titoloTs = lingua === 'en'
                             ? `Advantage from ${vInfoTs.fonteEn || vInfoTs.fonte} (${vInfoTs.dettaglio})`
                             : `Vantaggio da ${vInfoTs.fonte} (${vInfoTs.dettaglio})`;
                           return (
                             <span
                               style={{
-                                fontSize: 10,
-                                fontWeight: 700,
+                                ...styles.buttonMini,
+                                fontSize: 11,
                                 padding: '0 5px',
-                                borderRadius: 4,
-                                background: stileBadgeTs.bg,
-                                color: stileBadgeTs.col,
-                                border: `1px solid ${stileBadgeTs.bdr}`,
+                                height: 18,
+                                lineHeight: '16px',
                                 marginLeft: 4,
-                                whiteSpace: 'nowrap',
-                                lineHeight: '14px',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 cursor: 'pointer',
@@ -12385,7 +12375,7 @@ export default function App() {
                               }}
                               title={`${titoloTs} · ${lingua === 'en' ? 'Click to roll save with Advantage' : 'Clicca per tirare subito il TS con Vantaggio'}`}
                             >
-                              {vInfoTs.badgeText || '▲ Vant.'} 🎲
+                              {vInfoTs.badgeText || '✨ Vant.'} 🎲
                             </span>
                           );
                         })()}
@@ -12470,12 +12460,6 @@ export default function App() {
                     const siAnnullano = Boolean(vInfo && sInfo);
                     const modalitaForzata = siAnnullano ? 'normale' : (vInfo ? 'vantaggio' : (sInfo ? 'svantaggio' : undefined));
 
-                    const stileBadgeAb = vInfo?.tipo === 'forma'
-                      ? { bg: 'rgba(46, 125, 50, 0.12)', col: '#2e7d32', bdr: '#2e7d32' }
-                      : vInfo?.tipo === 'debito'
-                        ? { bg: 'var(--c-araldi-bg, rgba(140, 74, 30, 0.12))', col: 'var(--c-araldi, #a45a2a)', bdr: 'var(--c-araldi-border, #a45a2a)' }
-                        : { bg: 'rgba(201, 162, 39, 0.15)', col: C.goldDark, bdr: C.gold };
-
                     const infoTooltip = siAnnullano
                       ? (lingua === 'en'
                         ? `Advantage from ${vInfo.fonte} and Disadvantage from ${sInfo.fonte} cancel each other out (normal roll)`
@@ -12545,22 +12529,18 @@ export default function App() {
                         ) : vInfo ? (
                           <span
                             style={{
-                              fontSize: 10,
-                              fontWeight: 700,
-                              padding: '0 4px',
-                              borderRadius: 4,
-                              background: stileBadgeAb.bg,
-                              color: stileBadgeAb.col,
-                              border: `1px solid ${stileBadgeAb.bdr}`,
+                              ...styles.buttonMini,
+                              fontSize: 11,
+                              padding: '0 5px',
+                              height: 18,
+                              lineHeight: '16px',
                               marginLeft: 4,
-                              whiteSpace: 'nowrap',
-                              lineHeight: '14px',
                               display: 'inline-flex',
                               alignItems: 'center',
                             }}
                             title={infoTooltip}
                           >
-                            ▲ Vant.
+                            ✨ Vant.
                           </span>
                         ) : sInfo ? (
                           <span

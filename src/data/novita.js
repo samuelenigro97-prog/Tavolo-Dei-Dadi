@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.129.3',
+    voci: {
+      it: [
+        'Badge Vantaggio: uniformato allo stile ✨ Vant. dei bonus oggetti (+1).',
+      ],
+      en: [
+        'Advantage Badges: unified to the ✨ Vant. style matching item bonus badges (+1).',
+      ],
+    },
+  },
+  {
     versione: '4.129.2',
     voci: {
       it: [

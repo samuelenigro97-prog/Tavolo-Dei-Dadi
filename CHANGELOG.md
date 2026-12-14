@@ -2,6 +2,12 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.129.3] – 2026-12-14
+
+### Corretto
+- **Badge Vantaggio (`✨ Vant.`) su Iniziativa, Tiri Salvezza e Abilità**:
+  - Uniformato allo stesso stile compatto `styles.buttonMini` del pulsante `✨ +1` (stella `✨`, bordo neutro e sfondo coerente).
+
 ## [4.129.2] – 2026-12-14
 
 ### Corretto
