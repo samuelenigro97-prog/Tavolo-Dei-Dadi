@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.129.5',
+    voci: {
+      it: [
+        'Competenze: pallini e stelle (●, ★, ✦) ora usano il giallo/oro della scheda.',
+      ],
+      en: [
+        'Proficiencies: proficiency dots and stars (●, ★, ✦) now use the sheet’s gold color.',
+      ],
+    },
+  },
+  {
     versione: '4.129.4',
     voci: {
       it: [

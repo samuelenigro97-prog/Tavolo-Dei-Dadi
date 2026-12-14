@@ -2,6 +2,12 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.129.5] – 2026-12-14
+
+### Corretto
+- **Pallini e stelle competenza (`styles.dot`)**:
+  - Tutti i pallini e le stelle di competenza attivi (`●`, `★`, `✦`) usano ora il giallo/oro della scheda (`C.gold`) invece di verde/azzurro.
+
 ## [4.129.4] – 2026-12-14
 
 ### Corretto

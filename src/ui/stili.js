@@ -367,10 +367,9 @@ export const styles = {
     alignItems: 'center',
     justifyContent: 'center',
     fontSize: livello === 3 ? 16 : 14,
-    // competenza chiara a colpo d'occhio con bagliore arcano e rune cesellate:
-    // oro = Maestria/Expertise (✦), azzurro = classe/razza (★), verde = competente (●), tenue = non competente (○).
-    color: livello === 3 ? '#ffd700' : livello === 2 ? '#38bdf8' : livello === 1 ? '#4ade80' : C.inkDim,
-    textShadow: livello === 3 ? '0 0 6px rgba(255, 215, 0, 0.75)' : livello === 2 ? '0 0 5px rgba(56, 189, 248, 0.65)' : livello === 1 ? '0 0 4px rgba(74, 222, 128, 0.55)' : 'none',
+    // competenza nel giallo/oro della scheda (C.gold) per pallini e stelle (●, ★, ✦), tenue per non competente (○).
+    color: livello > 0 ? C.gold : C.inkDim,
+    textShadow: livello > 0 ? '0 0 5px color-mix(in srgb, var(--c-gold) 55%, transparent)' : 'none',
     filter: livello > 0 ? 'drop-shadow(0 1px 2px rgba(0,0,0,0.35))' : 'none',
     cursor: 'pointer',
     userSelect: 'none',
