@@ -2041,7 +2041,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.130.0';
+const APP_VERSION = '4.130.1';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -12234,12 +12234,12 @@ export default function App() {
                       {sfondoCar.symbol}
                     </span>
                   )}
-                  <div className="blocco-car-header" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                  <div className="blocco-car-header" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px', marginBottom: 4 }}>
                     {/* Solo il modificatore, senza "+" e senza tiro: i TS si tirano dalla riga
-                        "Tiro salvezza", le prove dalle abilità. */}
+                        "Tiro salvezza", le prove dalle abilità. Allineato alla colonna dei bonus sotto (dot 16px + gap 8px = 24px). */}
                     <span
                       className="car-modificatore"
-                      style={{ ...styles.abilityMod, fontSize: 22, padding: '0 4px', cursor: 'default' }}
+                      style={{ ...styles.abilityMod, fontSize: 22, padding: 0, marginLeft: 24, width: 26, flexShrink: 0, textAlign: 'center', cursor: 'default' }}
                       title={tr(`Modificatore di ${t('attr.' + key)}`, `${t('attr.' + key)} modifier`)}
                     >
                       {mod < 0 ? `−${Math.abs(mod)}` : mod}

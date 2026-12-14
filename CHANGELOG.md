@@ -2,6 +2,12 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.130.1] – 2026-12-14
+
+### Corretto
+- **Allineamento colonna modificatore Caratteristiche**:
+  - Il numero grande del modificatore (`.car-modificatore`) è ora allineato esattamente sulla stessa colonna dei bonus (`+4`, `+2`, `+9`…) dei tiri salvezza e abilità sottostanti, e il nome della caratteristica si allinea ai nomi delle abilità.
+
 ## [4.130.0] – 2026-12-14
 
 ### Aggiunto

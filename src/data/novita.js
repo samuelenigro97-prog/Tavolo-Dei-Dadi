@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.130.1',
+    voci: {
+      it: [
+        'Caratteristiche: il numero grande del modificatore è ora allineato esattamente sopra i bonus (+4, +2…) dei tiri sottostanti.',
+      ],
+      en: [
+        'Abilities: the large ability modifier is now aligned directly above the saving throw and skill bonuses below it.',
+      ],
+    },
+  },
+  {
     versione: '4.130.0',
     voci: {
       it: [
