@@ -1698,6 +1698,15 @@ tbody tr:hover, .riga-azione:hover {
   gap: 10px;
   min-width: 0;
 }
+.profilo-col-sinistra .profilo-poteri-box {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+.profilo-col-sinistra .profilo-poteri-box > .sezione {
+  flex: 1 1 auto;
+  margin-bottom: 0 !important;
+}
 .profilo-main {
   grid-column: 2;
   grid-row: 1;

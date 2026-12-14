@@ -2,6 +2,12 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.129.6] – 2026-12-14
+
+### Corretto
+- **Allineamento riquadro Poteri**:
+  - Il riquadro `Poteri` nella colonna sinistra del profilo si estende ora fino ad allineare il bordo inferiore con i riquadri vitali (`Visione`, `Percezione Passiva`, ecc.) della colonna centrale.
+
 ## [4.129.5] – 2026-12-14
 
 ### Corretto

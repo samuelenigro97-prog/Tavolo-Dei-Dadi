@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.129.6',
+    voci: {
+      it: [
+        'Layout Profilo: il riquadro Poteri ora si allinea perfettamente in basso con i riquadri vitali.',
+      ],
+      en: [
+        'Profile Layout: the Powers panel now aligns cleanly at the bottom with the vital boxes.',
+      ],
+    },
+  },
+  {
     versione: '4.129.5',
     voci: {
       it: [
