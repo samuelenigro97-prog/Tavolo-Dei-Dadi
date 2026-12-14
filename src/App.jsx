@@ -2041,7 +2041,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.129.6';
+const APP_VERSION = '4.129.7';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -12361,6 +12361,7 @@ export default function App() {
                             <span
                               style={{
                                 ...styles.buttonMini,
+                                ...(vInfoTs.tipo === 'debito' ? { color: 'var(--c-araldi, #e07b39)' } : {}),
                                 fontSize: 11,
                                 padding: '0 5px',
                                 height: 18,
@@ -12533,6 +12534,7 @@ export default function App() {
                           <span
                             style={{
                               ...styles.buttonMini,
+                              ...(vInfo.tipo === 'debito' ? { color: 'var(--c-araldi, #e07b39)' } : {}),
                               fontSize: 11,
                               padding: '0 5px',
                               height: 18,

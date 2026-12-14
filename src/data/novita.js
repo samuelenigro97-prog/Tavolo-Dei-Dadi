@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.129.7',
+    voci: {
+      it: [
+        'Araldi del Segreto: i badge ✨ Vant. su Tiri Salvezza e Abilità ora usano il font arancione del manuale.',
+      ],
+      en: [
+        'Heralds of the Secret: ✨ Vant. badges on Saving Throws and Skills now use the handbook’s orange font.',
+      ],
+    },
+  },
+  {
     versione: '4.129.6',
     voci: {
       it: [

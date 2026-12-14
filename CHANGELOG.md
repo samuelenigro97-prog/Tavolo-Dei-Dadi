@@ -2,6 +2,12 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.129.7] – 2026-12-14
+
+### Corretto
+- **Font arancione per i badge `✨ Vant.` del manuale Araldi del Segreto**:
+  - Sui badge `✨ Vant.` di Tiri Salvezza e Abilità provenienti dal manuale Araldi (`tipo === 'debito'`) il testo usa ora il font arancione (`--c-araldi`), mantenendo lo stile compatto `styles.buttonMini`.
+
 ## [4.129.6] – 2026-12-14
 
 ### Corretto
