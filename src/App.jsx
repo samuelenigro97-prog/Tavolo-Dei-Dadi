@@ -2041,7 +2041,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.129.7';
+const APP_VERSION = '4.129.8';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -15151,6 +15151,9 @@ export default function App() {
                               (s.bonus && INCANTESIMI_ARALDI.some(([n]) => n.toLowerCase() === (s.nome || '').trim().toLowerCase()))
                             );
 
+                            const isNonSelezionata = Boolean(s.catalogo || (classePreparata && s.livello >= 1 && s.preparato === false));
+                            const attenuaGrigio = isNonSelezionata && !isRowCatalogoMancante && !isRowUnpreparedMancante && !isRowInEccesso;
+
                             return (
                               <div
                                 key={s.id}
@@ -15168,7 +15171,7 @@ export default function App() {
                                       ? '2px solid var(--c-green)'
                                       : (isRowUnpreparedMancante
                                         ? '1.5px dashed var(--c-green)'
-                                        : `1px ${(classePreparata && s.livello >= 1 && s.preparato === false) ? 'dashed' : 'solid'} ${C.border}`)),
+                                        : `1px ${isNonSelezionata ? 'dashed' : 'solid'} ${C.border}`)),
                                   borderRadius: 6,
                                   padding: '4px 8px',
                                   background: isRowInEccesso
@@ -15185,6 +15188,8 @@ export default function App() {
                                       : (isRowUnpreparedMancante
                                         ? '0 0 8px rgba(46,157,77,0.2)'
                                         : 'none')),
+                                  opacity: attenuaGrigio ? 0.58 : 1,
+                                  filter: attenuaGrigio ? 'grayscale(0.75)' : 'none',
                                   transition: 'all 0.2s ease',
                                 }}
                               >

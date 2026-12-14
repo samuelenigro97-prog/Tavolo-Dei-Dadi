@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.129.8',
+    voci: {
+      it: [
+        'Incantesimi: le voci di catalogo e non preparate ora compaiono attenuate in grigio sotto agli incantesimi selezionati.',
+      ],
+      en: [
+        'Spells: catalog and unprepared spells now appear dimmed in grey below your selected spells.',
+      ],
+    },
+  },
+  {
     versione: '4.129.7',
     voci: {
       it: [

@@ -2,6 +2,12 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.129.8] – 2026-12-14
+
+### Corretto
+- **Incantesimi non selezionati / catalogo in grigio**:
+  - Le righe di catalogo e gli incantesimi non preparati compaiono ora attenuati in grigio (`opacity: 0.58`, `grayscale(0.75)`, bordo tratteggiato) sotto agli incantesimi selezionati del personaggio, così la distinzione visiva è immediata.
+
 ## [4.129.7] – 2026-12-14
 
 ### Corretto
