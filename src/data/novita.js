@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.128.1',
+    voci: {
+      it: [
+        'Incantesimi: ogni livello (Trucchetti e 1°–9°) mostra ora sempre sia gli incantesimi del personaggio (in alto, A–Z) sia l’intero catalogo della classe (sotto, A–Z), anche con ricerca e filtri attivi.',
+      ],
+      en: [
+        'Spells: every level (Cantrips and 1st–9th) now always shows both your character’s spells (top, A–Z) and the full class catalog (below, A–Z), including during search and filtering.',
+      ],
+    },
+  },
+  {
     versione: '4.128.0',
     voci: {
       it: [

@@ -1352,7 +1352,7 @@ import { INCANTESIMI_DB, ALIAS_INCANTESIMI, datiIncantesimo, valoreIncantesimoPe
 const INCANTESIMI_NOMI = Array.from(new Set([...NOMI_SPIEG_INC, ...Object.keys(INCANTESIMI_DB)])).sort((a, b) => a.localeCompare(b, 'it'));
 import { NOMI_CLASSI, BACKGROUND_5E, TAGLIE_5E, ALLINEAMENTI_5E, SESSO_5E, SOTTOCLASSI_5E, INCANTESIMI_CLASSE, DANNI_5E, SENSI_5E, CONDIZIONI_5E, NOMI_OGGETTI, LINGUE_5E, ARMI_5E, STRUMENTI_5E, REAZIONI_5E, AZIONI_BONUS_5E, GRUPPI_ARMI_5E, GRUPPI_STRUMENTI_5E, GRUPPI_LINGUE_5E, DEFAULT_MANUALI, manualeAttivo, SOTTOCLASSI_FONTI, talentiPerManuali, PE_PER_LIVELLO, BACKGROUND_COMPETENZE, BACKGROUND_TALENTO_ORIGINE_2024, SPECIE_5E, tabellaPrivilegiSottoclasse, CARATT_INCANTATORE, PRIORITA_CARATT, DADO_VITA_CLASSE, BACKGROUND_CARATT, TS_CLASSE, ADDESTRAMENTO_CLASSE, COMPETENZE_CLASSE, PRIVILEGI_CLASSE_L1, PRIVILEGI_CLASSE_L1_2014, ASI_LIV, SOTTOCLASSE_LIV, COMPETENZE_SPECIE, NOMI_SPECIE, NOMI_SPECIE_GENERE, COGNOMI_SPECIE, NOMI_GENERICI, SPECIE_DATI, SPECIE_DATI_2014, BONUS_CARATT_SPECIE_2014, SFINIMENTO_2014, BASE_ARMATURA_DEFAULT, ESEMPI_ARMATURA } from "./data/dati5e.js";
 import { modificatore, conSegno, tiraDado, parseEspressioneDado, facceDadoVita, esprDadiVita, gruppiDadoVita, bonusCompetenzaDaLivello, tiraDanni, tiraD20, capacitaCarico, modalitaEffettiva } from "./rules/dadi.js";
-import { risorseAutoClasse, sincronizzaRisorseClasse, trucchettiMax, incantesimiMaxAuto, sottoclasseLivPer, chiaveClasse, privilegiClasseLivello, privilegiClasseFinoA, asiAlLivello, slotDaClasseLivello, slotMulticlasse, coloreClasse, dettagliIncantesimo, classificaIncantesimoCombattimento, scalaDannoTrucchetto, incantesimiInizialiPerLivello, classePreparaIncantesimi, caratteristicaIncantatoreEffettiva, pesoStimato, pesoArmatura, determinaIconaOggetto, eContenitore, ottieniContenutoItem, sottoclasseTerzoIncantatore, incantesimiTerzoCasterLivello, listeIncantesimiTerzoCaster, controlliScheda, risorseDopoRiposo, COSTO_SLOT_IN_PUNTI, LIVELLI_CONVERTIBILI, puntiVersoSlot, slotVersoPunti, MULTICLASSE_REQUISITI_5E, MULTICLASSE_COMPETENZE_5E, dettagliProgressioneLivello, maxInvocazioniWarlock, maxInfusioniNote, maxOggettiInfusi, calcolaPfCompagno, parseAzioniCompagno, dettagliEsperienza, analizzaPozione, calcolaMovimentoESalti, trovaReazioniDisponibili, calcolaTurnoCombattimento, calcolaTsConcentrazione, calcolaAttaccoFurtivo, calcolaIraBarbarica, calcolaPunizioneDivina, calcolaIspirazioneBardica, livelloDiClasse, categoriaDaTempoLancio, tempoLancioIncantesimo, gittataAttacco, categoriaAttaccoSalvato, isRandelloIncantato, caratteristicaTiroSalvezzaIncantesimo, dannoTrucchettoScalato, dannoBaseTrucchetto, dannoCuraConModificatore } from "./rules/regole.js";
+import { risorseAutoClasse, sincronizzaRisorseClasse, trucchettiMax, incantesimiMaxAuto, sottoclasseLivPer, chiaveClasse, privilegiClasseLivello, privilegiClasseFinoA, asiAlLivello, slotDaClasseLivello, slotMulticlasse, coloreClasse, dettagliIncantesimo, classificaIncantesimoCombattimento, scalaDannoTrucchetto, incantesimiInizialiPerLivello, classePreparaIncantesimi, catalogoIncantesimiPerClasse, ordinaIncantesimiGruppo, caratteristicaIncantatoreEffettiva, pesoStimato, pesoArmatura, determinaIconaOggetto, eContenitore, ottieniContenutoItem, sottoclasseTerzoIncantatore, incantesimiTerzoCasterLivello, listeIncantesimiTerzoCaster, controlliScheda, risorseDopoRiposo, COSTO_SLOT_IN_PUNTI, LIVELLI_CONVERTIBILI, puntiVersoSlot, slotVersoPunti, MULTICLASSE_REQUISITI_5E, MULTICLASSE_COMPETENZE_5E, dettagliProgressioneLivello, maxInvocazioniWarlock, maxInfusioniNote, maxOggettiInfusi, calcolaPfCompagno, parseAzioniCompagno, dettagliEsperienza, analizzaPozione, calcolaMovimentoESalti, trovaReazioniDisponibili, calcolaTurnoCombattimento, calcolaTsConcentrazione, calcolaAttaccoFurtivo, calcolaIraBarbarica, calcolaPunizioneDivina, calcolaIspirazioneBardica, livelloDiClasse, categoriaDaTempoLancio, tempoLancioIncantesimo, gittataAttacco, categoriaAttaccoSalvato, isRandelloIncantato, caratteristicaTiroSalvezzaIncantesimo, dannoTrucchettoScalato, dannoBaseTrucchetto, dannoCuraConModificatore } from "./rules/regole.js";
 import { normalizzaPoteri, garantisciDebitoAraldi, sincronizzaRisorsePoteri, bonusPotereBersaglio, modificatoriPoteriAttivi, livelloTotaleScheda, contatoriInGioco, valoreContatore, soglieDebitoAttive } from './rules/poteri.js';
 import { PoteriRisorse } from './ui/PoteriRisorse.jsx';
 import { unisciPoteriCampagna, poteriCampagnaIncompleti } from './data/poteriCampagna.js';
@@ -2041,7 +2041,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.128.0';
+const APP_VERSION = '4.128.1';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -7666,40 +7666,14 @@ export default function App() {
   // Gli altri (Stregone, Bardo, Warlock, Ranger) CONOSCONO un numero fisso, sempre
   // pronto: nessuna preparazione separata.
   const classePreparata = Boolean(scheda && classePreparaIncantesimi(scheda.classe));
-  const maxLivelloPreparabile = Math.max(0, ...Object.entries(scheda?.slotIncantesimo || {})
-    .filter(([, slot]) => Number(slot?.totale) > 0)
-    .map(([livello]) => Number(livello) || 0));
   const targetFiltroClasse = filtroClasseInc || (classePreparata ? (scheda?.classe || '') : '');
   const catalogoMostrato = useMemo(() => {
     const q = (filtroIncantesimo || '').trim().toLowerCase();
-    // Mostra elementi del catalogo globale SOLO se l'utente sta cercando esplicitamente un incantesimo col filtro di ricerca
-    // o se si tratta di una classe a lista divina completa (Chierico/Druido/Paladino) entro gli slot disponibili
-    const isClasseDivina = ['chierico', 'druido', 'paladino'].includes(chiaveClasse(scheda?.classe));
-    if (!q && !isClasseDivina) {
+    if (!targetFiltroClasse && !q) {
       return [];
     }
-
-    const res = [];
-    const chiaviSalvate = new Set(incLista.map((s) => `${s.livello}:${String(s.nome || '').toLocaleLowerCase('it')}`));
-    for (const [nome, d] of Object.entries(INCANTESIMI_DB)) {
-      const liv = Number(d.livello) || 0;
-      if (chiaviSalvate.has(`${liv}:${nome.toLocaleLowerCase('it')}`)) continue;
-      // Per le classi divine senza ricerca testuale:
-      // I trucchetti (livello 0) sono a numero fisso e non fanno parte del catalogo di preparazione giornaliera.
-      if (!q && isClasseDivina && (liv === 0 || liv > maxLivelloPreparabile || maxLivelloPreparabile === 0)) continue;
-      if (targetFiltroClasse) {
-        if (!(d.classi || []).some((c) => c.toLowerCase() === targetFiltroClasse.toLowerCase())) continue;
-      }
-      res.push({
-        ...d,
-        nome,
-        id: `catalogo-${liv}-${nome}`,
-        catalogo: true,
-        preparato: false,
-      });
-    }
-    return res;
-  }, [incLista, targetFiltroClasse, filtroIncantesimo, scheda?.classe, maxLivelloPreparabile]);
+    return catalogoIncantesimiPerClasse(incLista, targetFiltroClasse);
+  }, [incLista, targetFiltroClasse, filtroIncantesimo]);
 
   const incantesimiVisualizzati = [
     ...incLista,
@@ -14851,7 +14825,7 @@ export default function App() {
                   const isBonus = tStr.includes('bonus') || tStr.includes('bon');
                   const isReazione = tStr.includes('reaz') || tStr.includes('rea') || tStr.includes('react');
                   const isConc = s.conc === true || d.conc === true || (s.note || '').toLowerCase().includes('conc') || (d.note || '').toLowerCase().includes('conc');
-                  const isPrep = Number(s.livello) === 0 || s.preparato !== false || Boolean(s.bonus);
+                  const isPrep = !s.catalogo && (Number(s.livello) === 0 || s.preparato !== false || Boolean(s.bonus));
 
                   if (q && !(s.nome || '').toLowerCase().includes(q)) return false;
                   if (filtroLivelloInc && Number(s.livello) !== Number(filtroLivelloInc)) return false;
@@ -14892,7 +14866,7 @@ export default function App() {
                 };
                 const cambiaPreparazione = (s) => {
                   const staPreparando = s.preparato === false;
-                  if (staPreparando && preparatiPieni && !s.bonus) return;
+                  if (staPreparando && preparatiPieni && !s.bonus && Number(s.livello || 0) > 0) return;
                   if (s.catalogo) {
                     const { catalogo: _catalogo, id: _id, desc: _desc, classi: _classi, conc: _conc, rituale: _rituale, ...base } = s;
                     aggiorna({ incantesimiLista: [...scheda.incantesimiLista, {
@@ -14976,9 +14950,9 @@ export default function App() {
                 const renderLivello = (liv) => {
                   const isEccessoLiv = liv === 0 ? trucInEccesso : incInEccesso;
                   const isMancanteLiv = liv === 0 ? trucMancanti : incMancanti;
-                  const spells = incantesimiVisualizzati
-                    .filter((s) => s.livello === liv && match(s))
-                    .sort((a, b) => Number(b.preparato !== false) - Number(a.preparato !== false) || String(a.nome || '').localeCompare(String(b.nome || ''), lingua));
+                  const spells = ordinaIncantesimiGruppo(
+                    incantesimiVisualizzati.filter((s) => Number(s.livello || 0) === liv && match(s))
+                  );
                   const slot = liv >= 1 ? (scheda.slotIncantesimo?.[liv] || { totale: 0, spesi: 0 }) : null;
                   // Se non ci sono incantesimi e non ci sono slot per questo livello, non mostrarlo a meno che non ci sia una ricerca esplicita
                   if (spells.length === 0 && (!slot || Number(slot.totale) === 0) && !filtriAttivi) return null;

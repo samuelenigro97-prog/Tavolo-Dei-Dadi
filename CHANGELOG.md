@@ -2,6 +2,13 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.128.1] – 2026-12-14
+
+### Corretto
+- **Sezione Incantesimi (fusione e ordinamento catalogo)**:
+  - Ogni gruppo (Trucchetti per primi, poi livelli 1–9 in ordine crescente) mostra ora sempre sia gli incantesimi del personaggio sia l'intero catalogo della classe selezionata, inclusi i livelli in cui il personaggio ha già incantesimi propri e i livelli 8° e 9°.
+  - Dentro ogni gruppo gli incantesimi del personaggio restano in alto in ordine alfabetico italiano (`localeCompare('it')`) seguiti dalle voci di catalogo anch'esse in ordine alfabetico italiano, anche con ricerca e filtri attivi.
+
 ## [4.128.0] – 2026-11-15
 
 ### Aggiunto

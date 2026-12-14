@@ -77,6 +77,35 @@ test.describe('Incantesimi', () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('.spell-row').filter({ has: page.getByRole('button', { name: 'Metamorfosi', exact: true }) })).toHaveCount(1);
   });
+
+  test('druido livello 10: ogni livello (Trucchetti e 1°-9°) fonde incantesimi del PG in alto (A-Z) e catalogo sotto (A-Z)', async ({ page }) => {
+    for (let liv = 1; liv <= 9; liv += 1) {
+      await expect(page.getByText(new RegExp(`^${liv}° livello$`, 'i')).last()).toBeVisible();
+    }
+    const blocco1 = page.locator('div').filter({ has: page.locator('span', { hasText: /^1° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
+    await expect(blocco1.getByText('Catalogo', { exact: true }).first()).toBeVisible();
+    const blocco9 = page.locator('div').filter({ has: page.locator('span', { hasText: /^9° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
+    await expect(blocco9.getByText('Catalogo', { exact: true }).first()).toBeVisible();
+
+    const primoCatalogoIdx = await blocco1.locator('.spell-row').evaluateAll((rows) =>
+      rows.findIndex((r) => r.textContent?.includes('Catalogo'))
+    );
+    expect(primoCatalogoIdx).toBeGreaterThan(0);
+
+    const nomiPg = await blocco1.locator('.spell-row').evaluateAll(
+      (rows, idx) => rows.slice(0, idx).map((r) => r.querySelector('button')?.textContent?.trim() || ''),
+      primoCatalogoIdx
+    );
+    const nomiPgOrdinati = [...nomiPg].sort((a, b) => a.localeCompare(b, 'it'));
+    expect(nomiPg).toEqual(nomiPgOrdinati);
+
+    const nomiCat = await blocco1.locator('.spell-row').evaluateAll(
+      (rows, idx) => rows.slice(idx).map((r) => r.querySelector('button')?.textContent?.trim() || ''),
+      primoCatalogoIdx
+    );
+    const nomiCatOrdinati = [...nomiCat].sort((a, b) => a.localeCompare(b, 'it'));
+    expect(nomiCat).toEqual(nomiCatOrdinati);
+  });
 });
 
 test('incantesimi con id numerico (schede vecchie) non mandano in errore la scheda (v4.95.4)', async ({ page }) => {

@@ -142,6 +142,43 @@ export function catalogoIncantesimiPreparabili(classe) {
   return [...catalogo.values()].sort((a, b) => a.livello - b.livello || a.nome.localeCompare(b.nome, 'it'));
 }
 
+/**
+ * Restituisce tutte le voci di catalogo (livelli 0-9) per la classe indicata,
+ * escludendo quelle già presenti in incLista.
+ */
+export function catalogoIncantesimiPerClasse(incLista = [], classeFiltro = '', db = INCANTESIMI_DB) {
+  const chiaviSalvate = new Set(
+    (incLista || []).map((s) => `${Number(s?.livello || 0)}:${String(s?.nome || '').trim().toLocaleLowerCase('it')}`)
+  );
+  const filtroNorm = String(classeFiltro || '').trim().toLowerCase();
+  const res = [];
+  for (const [nome, d] of Object.entries(db || {})) {
+    const liv = Number(d.livello) || 0;
+    if (chiaviSalvate.has(`${liv}:${nome.trim().toLocaleLowerCase('it')}`)) continue;
+    if (filtroNorm && !(d.classi || []).some((c) => String(c).toLowerCase() === filtroNorm)) continue;
+    res.push({
+      ...d,
+      nome,
+      id: `catalogo-${liv}-${nome}`,
+      catalogo: true,
+      preparato: false,
+    });
+  }
+  return res;
+}
+
+/**
+ * Ordina un gruppo di incantesimi: prima quelli del personaggio (!catalogo),
+ * poi le voci di catalogo, ciascun blocco in ordine alfabetico italiano.
+ */
+export function ordinaIncantesimiGruppo(lista = []) {
+  return [...(lista || [])].sort(
+    (a, b) =>
+      Number(Boolean(a?.catalogo)) - Number(Boolean(b?.catalogo)) ||
+      String(a?.nome || '').localeCompare(String(b?.nome || ''), 'it')
+  );
+}
+
 export function privilegiClasseLivello(classe, livello, versione = '2024') {
   const k = chiaveClasse(classe);
   if (!k) return '';
