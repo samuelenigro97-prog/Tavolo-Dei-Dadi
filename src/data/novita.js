@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.129.9',
+    voci: {
+      it: [
+        'Barra del tiro: con barra superiore minimizzata ora scende direttamente da sotto la barra senza stacco.',
+      ],
+      en: [
+        'Roll bar: with auto-hiding top bar enabled, the roll result now slides seamlessly down from the minimized bar.',
+      ],
+    },
+  },
+  {
     versione: '4.129.8',
     voci: {
       it: [

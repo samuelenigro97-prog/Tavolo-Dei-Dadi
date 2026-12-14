@@ -2262,7 +2262,17 @@ tbody tr:hover, .riga-azione:hover {
     opacity: 0;
     transition-delay: 0s;
   }
-  :root[data-barra-a-scomparsa="si"] .barra-tiro { top: 14px !important; }
+  :root[data-barra-a-scomparsa="si"] .barra-tiro {
+    top: 8px !important;
+    border-top: none !important;
+    border-top-left-radius: 0 !important;
+    border-top-right-radius: 0 !important;
+    animation: tiro-da-barra 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+}
+@keyframes tiro-da-barra {
+  0% { opacity: 0; transform: translateY(-100%); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
   :root[data-barra-a-scomparsa="si"] .barra-superiore-fissa { transition: none !important; }

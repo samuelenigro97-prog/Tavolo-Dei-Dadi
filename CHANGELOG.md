@@ -2,6 +2,12 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.129.9] – 2026-12-14
+
+### Corretto
+- **Barra del tiro agganciata alla barra superiore minimizzata**:
+  - Con barra superiore a scomparsa attiva, la sezione del tiro (`.barra-tiro`) scende ora direttamente da sotto la barra minimizzata senza stacco né bordo superiore separato (`@keyframes tiro-da-barra`).
+
 ## [4.129.8] – 2026-12-14
 
 ### Corretto
