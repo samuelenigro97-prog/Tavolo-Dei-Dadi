@@ -2,6 +2,12 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.129.1] – 2026-12-14
+
+### Aggiunto
+- **Indicatore versione luminoso al cambio versione**:
+  - Quando l'app si aggiorna a una nuova versione, il numero di versione in basso a destra (`VersioneWatermark`) si illumina in verde finché non viene cliccato, tornando poi all'aspetto normale.
+
 ## [4.129.0] – 2026-12-14
 
 ### Aggiunto

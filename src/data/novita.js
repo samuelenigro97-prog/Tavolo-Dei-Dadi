@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.129.1',
+    voci: {
+      it: [
+        'Versione: quando l’app si aggiorna a una nuova versione, il numero in basso a destra resta verde luminoso finché non lo clicchi.',
+      ],
+      en: [
+        'Version indicator: when the app updates to a new version, the bottom-right version badge glows green until clicked.',
+      ],
+    },
+  },
+  {
     versione: '4.129.0',
     voci: {
       it: [

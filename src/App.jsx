@@ -2041,7 +2041,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.129.0';
+const APP_VERSION = '4.129.1';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -19247,16 +19247,33 @@ export default function App() {
 function VersioneWatermark({ versione, onAggiorna }) {
   const [hover, setHover] = useState(false);
   const [copiato, setCopiato] = useState(false);
+  const [nuovaVersioneVista, setNuovaVersioneVista] = useState(() => {
+    try {
+      return localStorage.getItem('scheda-interattiva:versione-vista') !== versione;
+    } catch {
+      return false;
+    }
+  });
 
   const copia = () => {
     const txt = `v${versione}`;
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(txt).catch(() => {});
     }
+    if (nuovaVersioneVista) {
+      setNuovaVersioneVista(false);
+      try {
+        localStorage.setItem('scheda-interattiva:versione-vista', versione);
+      } catch {
+        // ignore storage errors
+      }
+    }
     setCopiato(true);
     setTimeout(() => setCopiato(false), 2000);
     if (onAggiorna) onAggiorna();
   };
+
+  const evidenzia = nuovaVersioneVista || copiato;
 
   return (
     <div
@@ -19271,22 +19288,25 @@ function VersioneWatermark({ versione, onAggiorna }) {
         zIndex: 1400,
         fontSize: 10,
         fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-        fontWeight: 600,
+        fontWeight: evidenzia ? 700 : 600,
         letterSpacing: 0.5,
-        color: copiato ? 'var(--c-green, #2e9d4d)' : 'var(--c-ink, currentColor)',
-        opacity: copiato ? 1 : (hover ? 0.9 : 0.42),
-        background: 'rgba(0,0,0,0.18)',
+        color: nuovaVersioneVista ? '#4ade80' : (copiato ? 'var(--c-green, #2e9d4d)' : 'var(--c-ink, currentColor)'),
+        opacity: evidenzia ? 1 : (hover ? 0.9 : 0.42),
+        background: nuovaVersioneVista ? 'rgba(20, 83, 45, 0.72)' : 'rgba(0,0,0,0.18)',
         backdropFilter: 'blur(2px)',
         padding: '1px 5px',
         borderRadius: 4,
-        border: 'none',
-        boxShadow: 'none',
+        border: nuovaVersioneVista ? '1px solid rgba(74, 222, 128, 0.65)' : 'none',
+        boxShadow: nuovaVersioneVista ? '0 0 10px rgba(74, 222, 128, 0.55)' : 'none',
+        textShadow: nuovaVersioneVista ? '0 0 6px rgba(74, 222, 128, 0.65)' : 'none',
         margin: 0,
         userSelect: 'all',
         cursor: 'pointer',
         transition: 'all 0.2s ease',
       }}
-      title={`Tavolo dei Dadi v${versione} (clicca per copiare e verificare aggiornamenti)`}
+      title={nuovaVersioneVista
+        ? `Nuova versione v${versione} (clicca per confermare lettura e copiare)`
+        : `Tavolo dei Dadi v${versione} (clicca per copiare e verificare aggiornamenti)`}
       aria-hidden="true"
     >
       {copiato ? `v${versione} (copiato!)` : `v${versione}`}
