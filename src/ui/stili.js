@@ -3045,11 +3045,14 @@ tbody tr:hover, .riga-azione:hover {
   box-shadow: 0 0 10px rgba(239, 68, 68, 0.35) !important;
   animation: pulsazione-rossa 2s ease-in-out infinite;
 }
-.incantesimo-mancante-controllo {
-  border: 2px solid #2e9d4d !important;
-  background: rgba(46, 157, 77, 0.16) !important;
-  box-shadow: 0 0 10px rgba(46, 157, 77, 0.35) !important;
-  animation: pulsazione-verde 2s ease-in-out infinite;
+/* Contatore Preparati/Trucchetti sotto il massimo: solo il testo pulsa
+   (il colore rosso lo mette lo stile inline dal tema), niente riquadri. */
+.contatore-incantesimi-mancante {
+  animation: contatore-incantesimi-pulse 1.6s ease-in-out infinite;
+}
+@keyframes contatore-incantesimi-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 .incantesimo-mancante-row {
   border: 1.5px solid #2e9d4d !important;
@@ -3066,7 +3069,7 @@ tbody tr:hover, .riga-azione:hover {
   50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.15); border-color: #f87171; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .incantesimo-in-eccesso, .incantesimo-mancante-controllo, .incantesimo-mancante-row,
+  .incantesimo-in-eccesso, .contatore-incantesimi-mancante, .incantesimo-mancante-row,
   .anim-modal-rapida, .menu-iniziale, .modal-backdrop, .menu-iniziale-sfondo,
   .barra-tiro, .forma-selvatica-banner { animation: none !important; }
 }

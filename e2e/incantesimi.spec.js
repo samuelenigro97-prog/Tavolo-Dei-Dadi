@@ -78,7 +78,7 @@ test.describe('Incantesimi', () => {
     await expect(page.locator('.spell-row').filter({ has: page.getByRole('button', { name: 'Metamorfosi', exact: true }) })).toHaveCount(1);
   });
 
-  test('druido livello 10: nei gruppi per livello solo gli incantesimi del PG (A-Z); i candidati in un unico blocco alfabetico sotto i livelli', async ({ page }) => {
+  test('druido livello 10: nei gruppi per livello solo gli incantesimi del PG (A-Z); i candidati nel blocco «Da preparare» raggruppati per livello, A-Z per livello', async ({ page }) => {
     // Il PG di esempio è al cap di preparazione (15/15) e i candidati del
     // catalogo compaiono solo sotto il cap: alzo il massimo salvato per
     // portare il PG sotto il cap, come nel test del grigio qui sotto.
@@ -104,21 +104,29 @@ test.describe('Incantesimi', () => {
     const nomiPgOrdinati = [...nomiPg].sort((a, b) => a.localeCompare(b, 'it'));
     expect(nomiPg).toEqual(nomiPgOrdinati);
 
-    // I candidati stanno in UN SOLO blocco sotto i livelli, con la sua
-    // intestazione: tutti di catalogo, in un unico ordine alfabetico A-Z
-    // (non più divisi per livello), ognuno con l'etichetta del suo livello.
+    // I candidati stanno nel blocco «Da preparare» sotto i livelli, con la
+    // sua intestazione: tutti di catalogo, raggruppati per livello (gruppi
+    // in ordine crescente) e in ordine alfabetico A-Z dentro ciascun
+    // livello — mai un'unica lista con i livelli mischiati. Ogni riga ha
+    // l'etichetta del suo livello ("N° liv.").
     const bloccoCandidati = page.locator('div').filter({ has: page.getByRole('heading', { name: 'Da preparare' }) }).filter({ has: page.locator('.spell-row') }).last();
     await expect(bloccoCandidati).toBeVisible();
     const righe = await bloccoCandidati.locator('.spell-row').evaluateAll((rows) => rows.map((r) => ({
       nome: [...r.querySelectorAll('button')].find((b) => (b.style.textDecoration || '').includes('underline'))?.textContent?.trim() || '',
       testo: r.textContent || '',
+      livello: Number((r.textContent || '').match(/(\d+)° liv\./)?.[1] || 0),
     })));
     expect(righe.length).toBeGreaterThan(18); // più dei soli candidati di 1° livello (18)
     expect(righe.every((x) => x.testo.includes('Catalogo'))).toBe(true);
     expect(righe.every((x) => /° liv\./.test(x.testo))).toBe(true);
-    const nomiCat = righe.map((x) => x.nome);
-    const nomiCatOrdinati = [...nomiCat].sort((a, b) => a.localeCompare(b, 'it'));
-    expect(nomiCat).toEqual(nomiCatOrdinati);
+    // I livelli non diminuiscono mai lungo il blocco (gruppi in ordine crescente)…
+    const livelli = righe.map((x) => x.livello);
+    expect(livelli).toEqual([...livelli].sort((a, b) => a - b));
+    // …e dentro ogni livello i nomi sono in ordine alfabetico.
+    for (const liv of [...new Set(livelli)]) {
+      const nomiLiv = righe.filter((x) => x.livello === liv).map((x) => x.nome);
+      expect(nomiLiv).toEqual([...nomiLiv].sort((a, b) => a.localeCompare(b, 'it')));
+    }
   });
 
   test('icona a sinistra prepara/disprepara e il disattivo resta nel gruppo sotto i preparati', async ({ page }) => {
@@ -143,7 +151,7 @@ test.describe('Incantesimi', () => {
     expect(stato.slice(0, idxDisattivo).every((x) => x.pressed !== 'false')).toBe(true);
 
     // I candidati NON stanno più nel gruppo: sotto il cap compaiono nel
-    // blocco unico «Da preparare» sotto i livelli.
+    // blocco «Da preparare» sotto i livelli.
     await expect(blocco1.getByText('Catalogo', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Da preparare' })).toBeVisible();
 
@@ -154,7 +162,7 @@ test.describe('Incantesimi', () => {
     await expect(page.getByRole('heading', { name: 'Da preparare' })).toHaveCount(0);
   });
 
-  test('a cap pieno i candidati del catalogo sono nascosti; dispreparando un incantesimo compaiono tutti insieme nel blocco unico, in grigio', async ({ page }) => {
+  test('a cap pieno i candidati del catalogo sono nascosti; dispreparando un incantesimo compaiono tutti insieme nel blocco «Da preparare», in grigio', async ({ page }) => {
     // PG di esempio: druido liv. 10 al cap di preparazione (15/15).
     const blocco1 = page.locator('div').filter({ has: page.locator('span', { hasText: /^1° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
     // Le righe di catalogo si contano DENTRO il blocco dei candidati: nel
@@ -170,7 +178,7 @@ test.describe('Incantesimi', () => {
     await riga.locator('button.icona-prepara').click();
     await expect(riga.locator('button.icona-prepara')).toHaveAttribute('aria-pressed', 'false');
 
-    // I candidati compaiono tutti insieme nel blocco unico sotto i livelli:
+    // I candidati compaiono tutti insieme nel blocco «Da preparare» sotto i livelli:
     // sono più dei soli 18 di 1° livello (la lista del druido di 1° livello
     // ha 22 incantesimi, 4 già del PG), perché ora coprono tutti i livelli,
     // e sono attenuati in grigio come le altre righe non attive.
@@ -210,7 +218,7 @@ test.describe('Incantesimi', () => {
       return { catalogo: (r.textContent || '').includes('Catalogo'), opacity: cs.opacity, filter: cs.filter };
     }));
     const rigaPreparata = stili.find((x) => !x.catalogo);
-    // Le righe di catalogo ora stanno nel blocco unico dei candidati.
+    // Le righe di catalogo ora stanno nel blocco dei candidati.
     const bloccoCandidati = page.locator('div').filter({ has: page.getByRole('heading', { name: 'Da preparare' }) }).filter({ has: page.locator('.spell-row') }).last();
     const stiliCat = await bloccoCandidati.locator('.spell-row').evaluateAll((rows) => rows.map((r) => {
       const cs = getComputedStyle(r.parentElement);
@@ -222,6 +230,48 @@ test.describe('Incantesimi', () => {
     expect(rigaCatalogo.filter).toContain('grayscale');
     expect(rigaPreparata.opacity).toBe('1');
     expect(rigaPreparata.filter).toBe('none');
+  });
+
+  test('selettore «Aggiungi» del livello: solo incantesimi di quel livello della classe; contatore Preparati rosso pulsante, niente pill verde', async ({ page }) => {
+    // Sotto il cap compaiono i selettori di aggiunta sotto i gruppi di livello.
+    await page.evaluate(() => {
+      const r = JSON.parse(localStorage.getItem('scheda-interattiva:v1'));
+      const pg = r.personaggi[r.attivo];
+      pg.maxIncantesimi = 99;
+      localStorage.setItem('scheda-interattiva:v1', JSON.stringify(r));
+    });
+    await page.reload();
+    await chiudiMenuIniziale(page);
+    const blocco1 = page.locator('div').filter({ has: page.locator('span', { hasText: /^1° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
+    const selettore = blocco1.locator('select.add-spell');
+    await expect(selettore).toHaveCount(1);
+    const opzioni = await selettore.locator('option').allTextContents();
+    // Un incantesimo di 1° livello da druido non ancora in lista c'è…
+    expect(opzioni.some((o) => o.includes('Fuoco Fatato'))).toBe(true);
+    // …uno di 2° livello no: mai livelli mischiati nella stessa lista.
+    expect(opzioni.some((o) => o.includes('Raggio di Luna'))).toBe(false);
+    // Il selettore non ha più l'evidenziazione verde speciale.
+    await expect(selettore).not.toHaveClass(/incantesimo-mancante-controllo/);
+    const stileSelettore = await selettore.evaluate((el) => getComputedStyle(el).borderColor);
+    expect(stileSelettore).not.toBe('rgb(46, 157, 77)');
+
+    // Il contatore Preparati sotto il cap: niente pill (sfondo trasparente,
+    // niente ✨), solo il testo rosso con l'animazione pulsante.
+    const contatore = page.locator('span.contatore-incantesimi-mancante').filter({ hasText: /Preparati:/ });
+    await expect(contatore).toHaveCount(1);
+    await expect(contatore).not.toContainText('✨');
+    const stile = await contatore.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { color: cs.color, background: cs.backgroundColor, animationName: cs.animationName };
+    });
+    expect(stile.background).toBe('rgba(0, 0, 0, 0)');
+    expect(stile.animationName).toBe('contatore-incantesimi-pulse');
+    // Rosso dominante (il tema lo tinge in base alla classe, quindi niente
+    // valore esatto): non il verde storico in nessuna sua forma.
+    const [r, g, b] = stile.color.match(/\d+/g).map(Number);
+    expect(r).toBeGreaterThan(g);
+    expect(r).toBeGreaterThan(b);
+    expect(stile.color).not.toBe('rgb(46, 157, 77)');
   });
 });
 

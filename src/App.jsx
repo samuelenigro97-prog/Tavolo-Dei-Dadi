@@ -2041,7 +2041,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.133.0';
+const APP_VERSION = '4.134.0';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -14601,7 +14601,7 @@ export default function App() {
                       )}
                       {trucMancanti && (
                         <div>
-                          <strong>{t('spell.trucchetti')} ({nTrucchetti}/{maxTrucchetti})</strong>: mancano <strong>{maxTrucchetti - nTrucchetti} trucchett{maxTrucchetti - nTrucchetti > 1 ? 'i' : 'o'} da scegliere</strong>. Seleziona dai menu a tendina verdi <strong style={{ color: C.green }}>Aggiungi… (da scegliere)</strong> nella sezione Trucchetti qui sotto.
+                          <strong>{t('spell.trucchetti')} ({nTrucchetti}/{maxTrucchetti})</strong>: mancano <strong>{maxTrucchetti - nTrucchetti} trucchett{maxTrucchetti - nTrucchetti > 1 ? 'i' : 'o'} da scegliere</strong>. Seleziona dai menu a tendina <strong>Aggiungi… (da scegliere)</strong> nella sezione Trucchetti qui sotto.
                         </div>
                       )}
                       {incInEccesso && (
@@ -14611,7 +14611,7 @@ export default function App() {
                       )}
                       {incMancanti && (
                         <div>
-                          <strong>{t('spell.incantesimi')} ({nIncantiScelti}/{maxIncantesimi})</strong>: puoi {classePreparata ? 'preparare o scegliere' : 'scegliere'} altri <strong>{maxIncantesimi - nIncantiScelti} incantesim{maxIncantesimi - nIncantiScelti > 1 ? 'i' : 'o'}</strong>. Usa i selettori verdi <strong style={{ color: C.green }}>Aggiungi… (da scegliere)</strong> sotto ciascun livello {classePreparata ? 'o clicca Prep. su quelli nel libro.' : '.'}
+                          <strong>{t('spell.incantesimi')} ({nIncantiScelti}/{maxIncantesimi})</strong>: puoi {classePreparata ? 'preparare o scegliere' : 'scegliere'} altri <strong>{maxIncantesimi - nIncantiScelti} incantesim{maxIncantesimi - nIncantiScelti > 1 ? 'i' : 'o'}</strong>. Usa i selettori <strong>Aggiungi… (da scegliere)</strong> sotto ciascun livello {classePreparata ? 'o clicca Prep. su quelli nel libro.' : '.'}
                         </div>
                       )}
                       {incDuplicati.length > 0 && (
@@ -14859,8 +14859,8 @@ export default function App() {
                   // Classi che preparano: a cap di preparazione pieno i candidati
                   // del catalogo restano nascosti (la lista mostra solo gli
                   // incantesimi del PG); sotto il cap compaiono da soli, in
-                  // grigio, nel blocco unico alfabetico sotto i livelli
-                  // (renderCandidati), non piu nei gruppi per livello.
+                  // grigio, nel blocco «Da preparare» sotto i livelli
+                  // (renderCandidati), raggruppati per livello.
                   if (s.catalogo && classePreparata && preparatiPieni && Number(s.livello) >= 1) return false;
                   if (soloPreparatiInc && !isPrep) return false;
                   if (soloConcInc && !isConc) return false;
@@ -14922,15 +14922,29 @@ export default function App() {
                       </div>
                     );
                   }
-                  // Il menu di aggiunta compare solo quando mancano incantesimi da scegliere
-                  // (riquadro verde): altrimenti la lista resta pulita, senza barre vuote.
+                  // Il menu di aggiunta compare solo quando mancano incantesimi da scegliere:
+                  // altrimenti la lista resta pulita, senza barre vuote.
                   if (!(isLivMancante && numMancanti > 0)) return null;
-                  const suggeriti = incantesimiClasseLivello(scheda.classe, liv, scheda.sottoclasse, versione);
+                  // Il selettore di QUESTO livello mostra solo gli incantesimi di
+                  // quel livello della classe selezionata (filtro classe attivo o
+                  // classe del PG): catalogo completo del database, con la lista
+                  // curata come copertura per i nomi fuori database (es. terzi
+                  // incantatori). Mai livelli mischiati nella stessa lista.
+                  const classeSelezionata = targetFiltroClasse || scheda.classe || '';
+                  const dalCatalogo = classeSelezionata
+                    ? catalogoIncantesimiPerClasse(scheda.incantesimiLista, classeSelezionata)
+                      .filter((s) => Number(s.livello || 0) === liv)
+                      .map((s) => s.nome)
+                    : [];
+                  const suggeriti = [...new Map(
+                    [...dalCatalogo, ...incantesimiClasseLivello(scheda.classe, liv, scheda.sottoclasse, versione)]
+                      .map((n) => [String(n).toLowerCase(), n])
+                  ).values()];
                   const gia = new Set(scheda.incantesimiLista.filter((s) => s.livello === liv).map((s) => (s.nome || '').toLowerCase()));
                   return (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
                       {isLivMancante && numMancanti > 0 && (
-                        <div style={{ fontSize: 11, fontWeight: 700, color: C.green, display: 'flex', alignItems: 'center', gap: 4 }}>
+                        <div style={{ fontSize: 11, fontWeight: 700, color: C.inkDim, display: 'flex', alignItems: 'center', gap: 4 }}>
                           <span>
                             {lingua === 'en'
                               ? `${numMancanti} ${liv === 0 ? 'cantrip' : 'spell'}${numMancanti > 1 ? 's' : ''} to choose: select from class suggestions below`
@@ -14940,20 +14954,16 @@ export default function App() {
                       )}
                       <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                         <select
-                          className={`add-spell ${isLivMancante ? 'incantesimo-mancante-controllo' : ''}`}
+                          className="add-spell"
                           aria-label={liv === 0 ? t('spell.aggiungi_trucchetto') : t('spell.aggiungi_incantesimo_liv').replace('{n}', liv)}
                           value=""
                           style={{
                             ...styles.buttonMini,
                             fontSize: 12,
-                            padding: isLivMancante ? '6px 14px' : '5px 12px',
-                            fontWeight: isLivMancante ? 700 : 600,
+                            padding: '6px 14px',
+                            fontWeight: 700,
                             cursor: 'pointer',
                             maxWidth: '100%',
-                            borderColor: isLivMancante ? C.green : undefined,
-                            background: isLivMancante ? 'rgba(46,157,77,0.18)' : undefined,
-                            color: isLivMancante ? C.green : undefined,
-                            boxShadow: isLivMancante ? '0 0 12px rgba(46,157,77,0.45)' : undefined,
                           }}
                           onChange={(e) => { const v = e.target.value; if (!v) return; aggiungiInc(v === '__manuale__' ? 'Nuovo incantesimo' : v, liv, v === '__manuale__', addBonusIncantesimo); e.target.value = ''; }}
                         >
@@ -14964,7 +14974,7 @@ export default function App() {
                           </option>
                           <option value="__manuale__">{t('spell.scrivi_mano')}</option>
                           {suggeriti.length > 0 && (
-                            <optgroup label={t('spell.incantesimi_da', { classe: scheda.classe })}>
+                            <optgroup label={t('spell.incantesimi_da', { classe: classeSelezionata })}>
                               {[...suggeriti].sort((a, b) => a.localeCompare(b, lingua)).map((n) => <option key={n} value={n} disabled={gia.has(n.toLowerCase())}>{gia.has(n.toLowerCase()) ? `✓ ${n} (${lingua === 'en' ? 'already added' : 'già presente'})` : `${n}`}</option>)}
                             </optgroup>
                           )}
@@ -14974,7 +14984,7 @@ export default function App() {
                   );
                 };
                 // Riga singola di un incantesimo (del PG o di catalogo):
-                // la usano sia i gruppi per livello sia il blocco unico dei
+                // la usano sia i gruppi per livello sia il blocco dei
                 // candidati da preparare (renderCandidati, sotto).
                 const renderRigaIncantesimo = (s, liv, isEccessoLiv, isMancanteLiv, mostraLivello = false) => {
                   const d = datiIncantesimo(s.nome, versione);
@@ -15540,21 +15550,17 @@ export default function App() {
                           {liv === 1 && maxIncantesimi != null && (
                             <span
                               onClick={(e) => e.stopPropagation()}
+                              className={incMancanti ? 'contatore-incantesimi-mancante' : undefined}
                               style={{
                                 fontSize: 13,
-                                color: incInEccesso ? C.red : (incMancanti ? C.green : ((classePreparata ? preparatiPieni : incantesimiPieno) ? C.goldDark : C.inkDim)),
+                                color: (incInEccesso || incMancanti) ? C.red : (((classePreparata ? preparatiPieni : incantesimiPieno)) ? C.goldDark : C.inkDim),
                                 fontWeight: (incInEccesso || incMancanti) ? 700 : 'normal',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: 5,
-                                background: incInEccesso ? 'rgba(239,68,68,0.1)' : (incMancanti ? 'rgba(46,157,77,0.1)' : 'transparent'),
-                                border: `1px solid ${incInEccesso ? C.red : (incMancanti ? C.green : 'transparent')}`,
-                                borderRadius: 6,
-                                padding: (incInEccesso || incMancanti) ? '2px 7px' : '0',
                               }}
                             >
-                              {incInEccesso && <span>⚠️ +{nIncantiScelti - maxIncantesimi}</span>}
-                              {incMancanti && <span>✨ -{maxIncantesimi - nIncantiScelti}</span>}
+                              {incInEccesso && <span>+{nIncantiScelti - maxIncantesimi}</span>}
                               <span>({classePreparata ? t('spell.preparati') : t('spell.conosciuti')}: {nIncantiScelti} / <Editable value={maxIncantesimi} tipo="numero" width={32} title={lingua === 'en' ? 'Click to edit maximum (0 for auto)' : 'Click per modificare il massimo (0 per valore auto)'} onChange={(v) => aggiorna({ maxIncantesimi: Math.max(0, v) })} />)</span>
                               {nBonus > 0 && <span style={{ color: C.goldDark, fontWeight: 700, marginLeft: 2 }}>✦ {nBonus}</span>}
                             </span>
@@ -15577,18 +15583,25 @@ export default function App() {
                     </div>
                   );
                 };
-                // Candidati da preparare: blocco unico sotto tutti i livelli,
+                // Candidati da preparare: blocco sotto tutti i livelli,
                 // visibile solo quando il conteggio dei preparati e sotto il
-                // massimo. Una sola lista alfabetica (A-Z) invece dei gruppi
-                // per livello: compare da sola appena si libera un posto tra
-                // i preparati, senza tocchi in piu, e si nasconde di nuovo
-                // appena il conteggio torna al massimo.
+                // massimo. I candidati sono raggruppati per livello (gruppi in
+                // ordine crescente, A-Z dentro ciascun gruppo), mai un'unica
+                // lista con i livelli mischiati: compare da solo appena si
+                // libera un posto tra i preparati, senza tocchi in piu, e si
+                // nasconde di nuovo appena il conteggio torna al massimo.
                 const renderCandidati = () => {
                   if (!classePreparata || preparatiPieni) return null;
                   const candidati = incantesimiVisualizzati
                     .filter((s) => s.catalogo && Number(s.livello || 0) >= 1 && match(s))
-                    .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), lingua));
+                    .sort((a, b) => (Number(a.livello || 0) - Number(b.livello || 0)) || String(a.nome || '').localeCompare(String(b.nome || ''), lingua));
                   if (candidati.length === 0) return null;
+                  const gruppiCandidati = [];
+                  for (const s of candidati) {
+                    const livG = Number(s.livello || 0);
+                    if (!gruppiCandidati.length || gruppiCandidati[gruppiCandidati.length - 1].liv !== livG) gruppiCandidati.push({ liv: livG, spells: [] });
+                    gruppiCandidati[gruppiCandidati.length - 1].spells.push(s);
+                  }
                   return (
                     <div style={{ marginTop: 16 }}>
                       <div className="sottosezione-titolo" style={{ display: 'grid', gridTemplateColumns: 'minmax(28px, 1fr) auto minmax(28px, 1fr)', alignItems: 'center', columnGap: 6, marginBottom: 8 }}>
@@ -15598,9 +15611,16 @@ export default function App() {
                         </h3>
                         <div />
                       </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                        {candidati.map((s) => renderRigaIncantesimo(s, Number(s.livello || 0), false, incMancanti, true))}
-                      </div>
+                      {gruppiCandidati.map((g, gi) => (
+                        <div key={g.liv} style={{ marginTop: gi > 0 ? 12 : 0 }}>
+                          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 0.6, color: C.ink, textTransform: 'uppercase', marginBottom: 4 }}>
+                            {t('spell.n_livello', { n: g.liv })}
+                          </div>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                            {g.spells.map((s) => renderRigaIncantesimo(s, g.liv, false, incMancanti, true))}
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   );
                 };
@@ -15636,23 +15656,19 @@ export default function App() {
                       <div style={{ justifySelf: 'end', display: 'inline-flex', alignItems: 'center', gap: 6 }} onClick={(e) => e.stopPropagation()}>
                         {maxTrucchetti != null ? (
                           <span
+                            className={trucMancanti ? 'contatore-incantesimi-mancante' : undefined}
                             style={{
                               fontSize: 13,
-                              color: trucInEccesso ? C.red : (trucMancanti ? C.green : (trucchettiPieno ? C.goldDark : C.inkDim)),
+                              color: (trucInEccesso || trucMancanti) ? C.red : (trucchettiPieno ? C.goldDark : C.inkDim),
                               fontWeight: (trucInEccesso || trucMancanti) ? 700 : 'normal',
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: 5,
                               textTransform: 'none',
                               letterSpacing: 'normal',
-                              background: trucInEccesso ? 'rgba(239,68,68,0.1)' : (trucMancanti ? 'rgba(46,157,77,0.1)' : 'transparent'),
-                              border: `1px solid ${trucInEccesso ? C.red : (trucMancanti ? C.green : 'transparent')}`,
-                              borderRadius: 6,
-                              padding: (trucInEccesso || trucMancanti) ? '2px 7px' : '0',
                             }}
                           >
-                            {trucInEccesso && <span>⚠️ +{nTrucchetti - maxTrucchetti}</span>}
-                            {trucMancanti && <span>✨ -{maxTrucchetti - nTrucchetti}</span>}
+                            {trucInEccesso && <span>+{nTrucchetti - maxTrucchetti}</span>}
                             <span>{nTrucchetti} / <Editable value={maxTrucchetti} tipo="numero" width={32} title={lingua === 'en' ? 'Click to edit maximum (0 for auto)' : 'Click per modificare il massimo (0 per valore auto)'} onChange={(v) => aggiorna({ maxTrucchetti: Math.max(0, v) })} /></span>
                           </span>
                         ) : null}

@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.134.0',
+    voci: {
+      it: [
+        'Incantesimi: il menu «Aggiungi» sotto ogni livello ora mostra solo gli incantesimi di quel livello della tua classe (lista completa, in ordine alfabetico), e il blocco «Da preparare» è raggruppato per livello. Il selettore non è più verde, e il contatore «Preparati» non è più un riquadro: se ti manca un incantesimo diventa rosso e pulsa, al completo torna normale.',
+      ],
+      en: [
+        'Spells: the "Add" menu under each level now lists only spells of that level for your class (the full list, in alphabetical order), and the "Available to prepare" block is grouped by level. The selector is no longer green, and the "Prepared" counter is no longer a box: when you are one spell short it turns red and pulses, and goes back to normal at the cap.',
+      ],
+    },
+  },
+  {
     versione: '4.133.0',
     voci: {
       it: [

@@ -2,6 +2,15 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.134.0] – 2026-12-15
+
+### Cambiato
+- **Incantesimi: selettore «Aggiungi» per livello, candidati raggruppati per livello, contatore senza riquadro**:
+  - Il menu «Aggiungi… (da scegliere)» sotto ogni livello ora elenca solo gli incantesimi di quel livello della classe selezionata (la lista completa del database, non più solo i suggeriti più comuni), in ordine alfabetico: mai più livelli mischiati nella stessa lista.
+  - Il blocco «Da preparare» non è più un'unica lista alfabetica con tutti i livelli insieme: i candidati sono raggruppati per livello, con la loro intestazione e l'ordine alfabetico dentro ciascun livello.
+  - Il selettore «Aggiungi» non è più evidenziato in verde (il verde resta il colore dell'azione principale): usa lo stile neutro secondario degli altri controlli della sezione, come il blocco «Da preparare».
+  - Il contatore «Preparati» (e quello dei Trucchetti) non è più un riquadro verde con «✨ −1»: quando manca un incantesimo è il contatore stesso a diventare rosso e a pulsare leggermente; al massimo torna al colore normale, senza animazione. In eccesso resta rosso, con il «+N» accanto.
+
 ## [4.133.0] – 2026-12-15
 
 ### Cambiato

@@ -49,7 +49,7 @@ test.describe('Risorse, Poteri e Compagni', () => {
   });
 
   test('niente menu "Aggiungi…" sotto i livelli quando non manca nulla da scegliere', async ({ page }) => {
-    await expect(page.locator('select.add-spell:not(.incantesimo-mancante-controllo)')).toHaveCount(0);
+    await expect(page.locator('select.add-spell')).toHaveCount(0);
   });
 
   test('il riquadro Poteri resta visibile anche vuoto, senza il pulsante "Recupera dalla cronologia"', async ({ page }) => {
