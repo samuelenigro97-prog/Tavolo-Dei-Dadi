@@ -65,6 +65,7 @@ export function fixEquipaggiamentoVaelion(roster) {
           haMantelloElfico = true;
           o.equip = true;
           o.richiedeSintonia = true;
+          o.effettoMeccanico = 'vantaggio_furtivita';
         } else if (/mantello (?:della |di )?prot/i.test(o.nome || '')) {
           // Il Mantello della Protezione resta nell'inventario ma NON è più
           // indossato: al suo posto Vaelion porta il Mantello Elfico.
@@ -90,6 +91,7 @@ export function fixEquipaggiamentoVaelion(roster) {
           qta: 1,
           peso: 0.5,
           equip: true,
+          effettoMeccanico: 'vantaggio_furtivita',
           richiedeSintonia: true,
           categoria: 'Oggetto Magico',
           descrizione: 'Vantaggio alle prove di Furtività per nascondersi; le prove di Saggezza (Percezione) per vederti hanno svantaggio.',

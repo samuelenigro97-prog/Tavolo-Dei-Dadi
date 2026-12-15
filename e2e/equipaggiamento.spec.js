@@ -55,6 +55,21 @@ test.describe('Inventario', () => {
     await expect(contenitore).toHaveCount(0);
   });
 
+  test('il Mantello Elfico ha l\u2019effetto programmato: riga Effetto con vantaggio a Furtività e sintonia attiva', async ({ page }) => {
+    // Vaelion lo indossa ed è in sintonia: come per Guanti e Perla, la sua
+    // riga deve mostrare l'effetto meccanico (prima non ne aveva nessuna:
+    // l'effetto non era programmato).
+    const riga = page.locator('tr.inventario-riga').filter({ hasText: 'Mantello Elfico' });
+    await expect(riga).toHaveCount(1);
+    // La riga Effetto è la <tr> subito sotto quella dell'oggetto.
+    const rigaEffetto = riga.locator('xpath=following-sibling::tr[1]');
+    const select = rigaEffetto.locator('select').first();
+    await expect(select).toHaveValue('vantaggio_furtivita');
+    await expect(select.locator('option:checked')).toHaveText(/Vantaggio a Furtività/);
+    // Indossato e in sintonia: il pallino dell'effetto attivo è pieno.
+    await expect(rigaEffetto).toContainText('●');
+  });
+
   test('il tasto ✎ rinomina l\'oggetto (v4.98.0)', async ({ page }) => {
     const riga = page.locator('tr.inventario-riga').filter({ hasText: 'Antitossina' });
     await riga.getByRole('button', { name: '⋯' }).click();

@@ -2,6 +2,16 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.136.0] – 2026-12-15
+
+### Aggiunto
+- **Effetto del Mantello Elfico**: l'oggetto ora applica davvero il suo effetto ufficiale — vantaggio alle prove di Destrezza (Furtività) per nascondersi (il tiro «Nascondersi» usa il vantaggio e le prove di Percezione altrui per individuarlo sono a svantaggio, come da manuale). Nell'inventario la sua riga mostra la voce «Effetto:» come gli altri oggetti magici, e l'effetto vale solo se il mantello è indossato e sintonizzato.
+- **Anteprima incantesimi al passaggio del mouse**: passando il cursore sul nome di un incantesimo — tra i preparati o tra i non attivi mostrati nel gruppo del livello — compare una nuvoletta con l'effetto completo (dati essenziali e descrizione integrale), senza aprire la scheda. Sparisce spostando il mouse e non esce mai dallo schermo. Solo desktop: su touch resta il tocco sul nome, come prima.
+
+### Cambiato
+- **Preparazione incantesimi dentro il gruppo del livello**: eliminata del tutto la sezione «Da preparare». Espandendo un livello con la sua freccetta si vedono anche tutti gli incantesimi di quel livello non attivi, in ordine alfabetico, e cliccando il logo di uno di essi lo si prepara. Il limite resta il totale unico (livello + Saggezza); al massimo il click non prepara e l'unico segnale resta il contatore rosso pulsante.
+- **Barra in alto e tiro in una sezione unica**: quando parte un tiro, la barra superiore e il banner del risultato sono un solo riquadro, senza la linea che li divideva; con la barra a scomparsa attiva, al tiro è la barra stessa che scende e resta giù finché il risultato è visibile. Meccaniche e risultati dei tiri invariati.
+
 ## [4.135.0] – 2026-12-15
 
 ### Rimosso

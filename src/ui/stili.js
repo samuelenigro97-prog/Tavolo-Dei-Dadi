@@ -2410,18 +2410,52 @@ tbody tr:hover, .riga-azione:hover {
   border: 1.5px solid var(--c-bordo-barra, var(--c-border)) !important;
   border-radius: 12px !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.16), 0 1px 4px rgba(0, 0, 0, 0.08) !important;
-  /* Il risultato non è più un riquadro a parte: il pannello è agganciato alla
-     barra in alto (infila il bordo superiore sotto il suo bordo inferiore,
-     che lo copre grazie allo z-index maggiore) e all'apparizione scende da
-     lì con la stessa animazione della modalità a scomparsa (tiro-da-barra).
-     Il padding-top maggiorato compensa la parte infilata sotto la barra. */
-  margin-top: -19px !important;
-  padding-top: 19px !important;
+  /* Il risultato non è un riquadro a parte: barra in alto e banner del tiro
+     formano UNA sezione unica (regole «sezione unica» subito sotto): niente
+     linea di divisione, il banner si attacca sotto la barra e all'apparizione
+     scende da lì con la stessa animazione della modalità a scomparsa
+     (tiro-da-barra). */
   border-top: none !important;
   border-top-left-radius: 0 !important;
   border-top-right-radius: 0 !important;
   animation: tiro-da-barra 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
   will-change: transform, opacity;
+}
+
+/* Sezione unica barra + tiro: mentre c'è un tiro in corso o un risultato da
+   mostrare (classe barra-con-tiro sulla barra, messa da App.jsx), la barra
+   perde il bordo inferiore, gli angoli bassi e il margine sotto: il banner
+   del tiro si attacca direttamente e le due parti sono un solo riquadro.
+   A risultato chiuso la classe sparisce e tutto torna come prima. */
+.barra-superiore-fissa.barra-con-tiro {
+  border-bottom: none !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  margin-bottom: 0 !important;
+  box-shadow: none !important;
+}
+.barra-superiore-fissa + .barra-tiro {
+  margin-top: 0 !important;
+  padding-top: 8px !important;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 681px) {
+  /* Con la barra a scomparsa, un tiro la fa scendere e la tiene giù finché
+     il risultato è visibile: è la sezione stessa che si abbassa e il tiro
+     avviene dentro di lei, agganciato sotto come sua continuazione. */
+  :root[data-barra-a-scomparsa="si"] .barra-superiore-fissa.barra-con-tiro {
+    transform: translateY(0) !important;
+    margin-bottom: 0 !important;
+    box-shadow: none !important;
+  }
+  :root[data-barra-a-scomparsa="si"] .barra-superiore-fissa.barra-con-tiro > * {
+    opacity: 1 !important;
+  }
+  :root[data-barra-a-scomparsa="si"] .barra-superiore-fissa.barra-con-tiro::before {
+    opacity: 0 !important;
+  }
+  :root[data-barra-a-scomparsa="si"] .barra-superiore-fissa.barra-con-tiro + .barra-tiro {
+    top: 48px !important;
+  }
 }
 
 /* Banner di Forma Selvatica / Metamorfosi aperta: bordi, raggio e ombre allineati alla barra in alto */

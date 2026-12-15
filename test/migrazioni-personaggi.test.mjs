@@ -52,7 +52,7 @@ test('fixEquipaggiamentoVaelion: Mantello Elfico equipaggiato e in sintonia, Pro
   assert.equal(elfico.equip, true);
   assert.equal(elfico.richiedeSintonia, true);
   assert.equal(elfico.peso, 0.5);
-  assert.equal(elfico.effettoMeccanico, undefined);
+  assert.equal(elfico.effettoMeccanico, 'vantaggio_furtivita');
   // Sintonia: lo slot della Protezione passa all\u2019Elfico, gli altri due restano (3/3).
   assert.equal(s.sintonia.length, 3);
   assert.ok(s.sintonia.includes('Mantello Elfico'));

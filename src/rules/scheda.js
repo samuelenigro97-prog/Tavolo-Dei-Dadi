@@ -878,6 +878,9 @@ export function trovaVantaggioAbilita(scheda, abilitaKey) {
 
   // 2. Oggetti Equipaggiati nell'Inventario
   const oggettiEquip = (Array.isArray(scheda.inventario) ? scheda.inventario : []).filter((o) => o?.equip);
+  // L'effetto meccanico programmato (effettoMeccanico) vale solo se l'oggetto
+  // è attivo: indossato e, quando serve, in sintonia (oggettiConEffettoAttivo).
+  const oggettiAttivi = oggettiConEffettoAttivo(scheda);
   for (const o of oggettiEquip) {
     const nomeO = String(o.nome || '').toLowerCase();
     const noteO = String(o.note || '').toLowerCase();
@@ -885,11 +888,12 @@ export function trovaVantaggioAbilita(scheda, abilitaKey) {
     const testoO = `${nomeO} ${noteO} ${effO}`;
 
     const isMantelloElfico = testoO.includes('mantello elfico') || testoO.includes('mantella elfic') || testoO.includes('cloak of elvenkind');
-    if (abilitaKey === 'furtivita' && (testoO.includes('stivali elfici') || isMantelloElfico || testoO.includes('boots of elvenkind'))) {
+    const viaEffettoFurtivita = effO === 'vantaggio_furtivita' && oggettiAttivi.includes(o);
+    if (abilitaKey === 'furtivita' && (testoO.includes('stivali elfici') || isMantelloElfico || testoO.includes('boots of elvenkind') || viaEffettoFurtivita)) {
       return {
         attivo: true,
         fonte: o.nome,
-        dettaglio: isMantelloElfico
+        dettaglio: (isMantelloElfico || viaEffettoFurtivita)
           ? 'Vantaggio alle prove di Furtività per nascondersi; gli altri hanno svantaggio alle prove di Percezione per vederti.'
           : 'Vantaggio alle prove di Furtività concesso da questo oggetto.',
         tipo: 'oggetto',
@@ -911,7 +915,12 @@ export function trovaVantaggioAbilita(scheda, abilitaKey) {
         tipo: 'oggetto',
       };
     }
-    if (/(vantaggio|advantage)/i.test(testoO) && matchAbilitaNelTesto(abilitaKey, testoO)) {
+    // Ramo libero: solo nome e note dell'oggetto, NON il codice meccanico —
+    // un codice come 'vantaggio_furtivita' contiene già le parole chiave e
+    // farebbe scattare il vantaggio anche senza sintonia, mentre l'effetto
+    // programmato passa dal ramo dedicato sopra (viaEffettoFurtivita).
+    const testoLibero = `${nomeO} ${noteO}`;
+    if (/(vantaggio|advantage)/i.test(testoLibero) && matchAbilitaNelTesto(abilitaKey, testoLibero)) {
       return {
         attivo: true,
         fonte: o.nome,

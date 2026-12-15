@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.136.0',
+    voci: {
+      it: [
+        'Quattro ritocchi: il Mantello Elfico ora applica davvero il suo effetto (vantaggio a Furtività per nascondersi, con la riga «Effetto:» nell\'inventario come gli altri oggetti); la preparazione degli incantesimi si fa dentro il gruppo di ogni livello — espandi il livello, vedi anche gli incantesimi non attivi e li prepari cliccando la loro icona, niente più sezione separata «Da preparare»; barra in alto e risultato del tiro sono una sola sezione senza linea di divisione, e con la barra a scomparsa è lei che scende quando tiri il dado; passando il mouse sul nome di un incantesimo compare l\'anteprima con l\'effetto completo.',
+      ],
+      en: [
+        'Four touches: the Cloak of Elvenkind now truly applies its effect (advantage on Stealth to hide, with its «Effect:» line in the inventory like the other items); spell preparation now happens inside each level group — expand the level, see the inactive spells too and prepare them by clicking their icon, no more separate «Available to prepare» section; the top bar and the roll result are now a single section with no dividing line, and with the auto-hiding bar it is the bar itself that comes down when you roll; hovering a spell\'s name shows a preview with its full effect.',
+      ],
+    },
+  },
+  {
     versione: '4.135.0',
     voci: {
       it: [

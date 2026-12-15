@@ -1087,6 +1087,9 @@ function effettoOggettoNoto(nome) {
   if (/amuleto della salute/i.test(n)) {
     return { nome: 'Amuleto della Salute', effettoMeccanico: 'costituzione_impostata_19', richiedeSintonia: true };
   }
+  if (/mantello elfic|mantella elfic|cloak of elvenkind/i.test(n)) {
+    return { nome: 'Mantello Elfico', effettoMeccanico: 'vantaggio_furtivita', richiedeSintonia: true };
+  }
   if (/mantello (?:della |di )?prot(?:ezione|\.)?/i.test(n)) {
     return { nome: 'Mantello della Protezione', effettoMeccanico: 'classe_armatura_tiri_salvezza_1', richiedeSintonia: true };
   }
@@ -1153,6 +1156,7 @@ const EFFETTI_OGGETTO = [
   ['forza_impostata_19', 'Forza impostata a 19', 'Strength set to 19'],
   ['intelligenza_impostata_19', 'Intelligenza impostata a 19', 'Intelligence set to 19'],
   ['recupera_slot_3', 'Perla del Potere (recupera 1 slot fino al 3° liv.)', 'Pearl of Power (recover 1 slot up to 3rd lvl)'],
+  ['vantaggio_furtivita', 'Vantaggio a Furtività per nascondersi (Percezione altrui a svantaggio)', 'Advantage on Stealth to hide (others’ Perception at disadvantage)'],
 ];
 
 /** Arma da tiro che consuma munizioni (arco, balestra, fionda: proprietà "Munizioni"). */
@@ -2041,7 +2045,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.135.0';
+const APP_VERSION = '4.136.0';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -4246,6 +4250,28 @@ export default function App() {
   const [combatFloat, setCombatFloat] = useState(null); // feedback danno/cura fluttuante
   const [pfGhost, setPfGhost] = useState(null); // scia ghost ritardo danno
   const [info, setInfo] = useState(null); // nuvoletta esplicativa: { titolo, testo }
+  // Anteprima al passaggio del mouse sul nome di un incantesimo (solo
+  // desktop): { titolo, testo, left, top, bottom, sopra, pronto } — la
+  // posizione nasce dalla riga del nome, poi l'effetto qui sotto la misura
+  // e la gira sopra/sotto perché non esca mai dallo schermo.
+  const [anteprimaInc, setAnteprimaInc] = useState(null);
+  const anteprimaIncRef = useRef(null);
+  useEffect(() => {
+    if (!anteprimaInc) return undefined;
+    const chiudi = () => setAnteprimaInc(null);
+    window.addEventListener('scroll', chiudi, true);
+    if (!anteprimaInc.pronto && anteprimaIncRef.current) {
+      const r = anteprimaIncRef.current.getBoundingClientRect();
+      if (!anteprimaInc.sopra && r.bottom > window.innerHeight - 8) {
+        setAnteprimaInc((p) => (p ? { ...p, sopra: true, pronto: true } : p));
+      } else if (anteprimaInc.sopra && r.top < 8) {
+        setAnteprimaInc((p) => (p ? { ...p, sopra: false, pronto: true } : p));
+      } else {
+        setAnteprimaInc((p) => (p ? { ...p, pronto: true } : p));
+      }
+    }
+    return () => window.removeEventListener('scroll', chiudi, true);
+  }, [anteprimaInc]);
   const [checkConc, setCheckConc] = useState(null); // TS concentrazione automatico: { danno, cd, spell, esito }
   // Danno ad area nel Combat Tracker: { valore, tipo, magico, dettaglio, sel: {id: bool}, ts: {id: bool}, difese: {id: difesa} }
   const [areaDanno, setAreaDanno] = useState(null);
@@ -8004,6 +8030,37 @@ export default function App() {
         </div>
       )}
 
+      {anteprimaInc && (
+        <div
+          ref={anteprimaIncRef}
+          className="anteprima-incantesimo"
+          aria-hidden="true"
+          style={{
+            ...styles.panel,
+            position: 'fixed',
+            left: anteprimaInc.left,
+            ...(anteprimaInc.sopra
+              ? { bottom: Math.max(8, window.innerHeight - anteprimaInc.top + 8) }
+              : { top: anteprimaInc.bottom + 8 }),
+            width: Math.min(440, window.innerWidth - 16),
+            zIndex: 2900,
+            pointerEvents: 'none',
+            visibility: anteprimaInc.pronto ? 'visible' : 'hidden',
+            borderTop: `2px solid ${C.goldDark}`,
+            borderRadius: 10,
+            padding: '10px 12px',
+            boxShadow: '0 12px 35px rgba(0,0,0,0.4)',
+          }}
+        >
+          <strong style={{ display: 'block', color: C.goldDark, fontSize: 13.5, marginBottom: 4 }}>
+            {rimuoviEmoji(anteprimaInc.titolo)}
+          </strong>
+          <div style={{ fontSize: 12.5, lineHeight: 1.45, color: C.ink, whiteSpace: 'pre-wrap' }}>
+            {rimuoviEmoji(String(anteprimaInc.testo || '')).replace(/\*\*([^*]+)\*\*/g, '$1')}
+          </div>
+        </div>
+      )}
+
       {/* Modal Statblock Bestia Forma Selvatica */}
       {bestiaDettaglio && <BestiaDettaglioModal
            aggiorna={aggiorna}
@@ -9991,7 +10048,7 @@ export default function App() {
         <div className="barra-zona-apertura" aria-hidden="true" />
         {/* Barra superiore fissa: Desktop completa su 1 riga / Mobile super-compatta con Menu Hub */}
         <section
-          className="selettore-personaggio barra-superiore-fissa"
+          className={`selettore-personaggio barra-superiore-fissa${(rolling || tiro || danni) ? ' barra-con-tiro' : ''}`}
           style={{
             ...styles.panel,
             // Barra in alto sul tema del personaggio (colori della sua classe): niente tema generico.
@@ -10453,7 +10510,9 @@ export default function App() {
           })()}
         </section>
 
-        {/* Banner animato del tiro: scende dalla barra fissa, agganciato sotto di essa (vedi .barra-tiro in stili.js) */}
+        {/* Banner animato del tiro: è la continuazione della barra in alto
+            (sezione unica, classe barra-con-tiro sulla barra: niente linea di
+            divisione tra le due parti, vedi .barra-tiro in stili.js) */}
         {(rolling || tiro || danni) && (
           <div ref={barraTiroRef} className={`barra-tiro no-stampa ${!rolling && (tiro?.naturale === 20 || danni?.critico) ? 'critico-animato' : ''}`} style={{ ...styles.rollBar, marginBottom: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%' }}>
@@ -12690,15 +12749,32 @@ export default function App() {
                     } else {
                       setTurno({ azione: true });
                     }
-                    // Tira Destrezza (Furtività)
+                    // Tira Destrezza (Furtività), con vantaggio/svantaggio automatico
+                    // (es. Mantello Elfico indossato e in sintonia: vantaggio per
+                    // nascondersi; vantaggio e svantaggio insieme si annullano).
                     const modDes = modificatore(punteggioCaratteristica(scheda, 'destrezza'));
                     const comp = Number(scheda.abilita?.furtivita) || 0;
                     const bonusComp = scheda.bonusCompetenza || 2;
                     const totBonus = modDes + (comp === 1 || comp === 2 ? bonusComp : comp === 3 ? bonusComp * 2 : 0);
-                    const d20 = tiraDado(20);
+                    const vFurt = trovaVantaggioAbilita(scheda, 'furtivita');
+                    const sFurt = trovaSvantaggioAbilita(scheda, 'furtivita');
+                    let d20 = tiraDado(20);
+                    let dadiTxt = `[${d20}]`;
+                    let modoTxt = '';
+                    if (vFurt && !sFurt) {
+                      const altro = tiraDado(20);
+                      dadiTxt = `[${d20}, ${altro}]`;
+                      d20 = Math.max(d20, altro);
+                      modoTxt = tr(` con vantaggio (${vFurt.fonte})`, ` with advantage (${vFurt.fonteEn || vFurt.fonte})`);
+                    } else if (sFurt && !vFurt) {
+                      const altro = tiraDado(20);
+                      dadiTxt = `[${d20}, ${altro}]`;
+                      d20 = Math.min(d20, altro);
+                      modoTxt = tr(` con svantaggio (${sFurt.fonte})`, ` with disadvantage (${sFurt.fonteEn || sFurt.fonte})`);
+                    }
                     const tot = d20 + totBonus;
-                    registra({ etichetta: tr('Nascondersi', 'Hide'), tipo: 'prova', totale: tot, dettaglio: tr(`Prova di Furtività (Nascondersi): 1d20 [${d20}] ${conSegno(totBonus)} = ${tot}`, `Stealth check (Hide): 1d20 [${d20}] ${conSegno(totBonus)} = ${tot}`) });
-                    setInfo({ titolo: tr(`Furtività: ${tot}`, `Stealth: ${tot}`), testo: tr(`Hai tentato di nasconderti con un risultato di ${tot} (d20 [${d20}] ${conSegno(totBonus)}). Confrontalo con la Percezione Passiva dei nemici.`, `You tried to hide with a result of ${tot} (d20 [${d20}] ${conSegno(totBonus)}). Compare it with the enemies' Passive Perception.`) });
+                    registra({ etichetta: tr('Nascondersi', 'Hide'), tipo: 'prova', totale: tot, dettaglio: tr(`Prova di Furtività (Nascondersi)${modoTxt}: 1d20 ${dadiTxt} ${conSegno(totBonus)} = ${tot}`, `Stealth check (Hide)${modoTxt}: 1d20 ${dadiTxt} ${conSegno(totBonus)} = ${tot}`) });
+                    setInfo({ titolo: tr(`Furtività: ${tot}`, `Stealth: ${tot}`), testo: tr(`Hai tentato di nasconderti con un risultato di ${tot} (d20 ${dadiTxt} ${conSegno(totBonus)})${modoTxt}. Confrontalo con la Percezione Passiva dei nemici.`, `You tried to hide with a result of ${tot} (d20 ${dadiTxt} ${conSegno(totBonus)})${modoTxt}. Compare it with the enemies' Passive Perception.`) });
                   } else if (nomeTattica === 'aiuto') {
                     setTurno({ azione: true, tatticaAttiva: 'aiuto' });
                     registra({ etichetta: tr('Aiuto', 'Help'), tipo: 'tattica', dettaglio: tr(`${scheda.nome || 'PG'} compie l'azione di Aiuto: concede vantaggio al prossimo tiro per colpire o prova di caratteristica di un alleato.`, `${scheda.nome || 'PC'} takes the Help action: an ally gets advantage on their next attack roll or ability check.`) });
@@ -14744,12 +14820,12 @@ export default function App() {
                   // multiclasse, o mancante nel catalogo per quella classe).
                   if (filtroClasseInc && s.catalogo && !(d.classi || []).includes(filtroClasseInc)) return false;
                   if (soloRitualiInc && !(s.rituale === true || d.rituale === true || separaNotaIncantesimo(s.note).rituale)) return false;
-                  // Classi che preparano: a cap di preparazione pieno i candidati
-                  // del catalogo restano nascosti (la lista mostra solo gli
-                  // incantesimi del PG); sotto il cap compaiono da soli, in
-                  // grigio, nel blocco «Da preparare» sotto i livelli
-                  // (renderCandidati), raggruppati per livello.
-                  if (s.catalogo && classePreparata && preparatiPieni && Number(s.livello) >= 1) return false;
+                  // Classi che preparano: i candidati del catalogo vivono
+                  // DENTRO i gruppi per livello (renderLivello), visibili
+                  // quando il gruppo è espanso, anche a cap di preparazione
+                  // pieno: al cap il click sull'icona non prepara (blocco in
+                  // cambiaPreparazione e icona disabilitata), ma le righe
+                  // restano lì, in grigio come tutte le non attive.
                   if (soloPreparatiInc && !isPrep) return false;
                   if (soloConcInc && !isConc) return false;
                   if (filtroTempoInc === 'azione' && !isAzione) return false;
@@ -14787,10 +14863,12 @@ export default function App() {
                   }
                   aggiorna({ incantesimiLista: scheda.incantesimiLista.map((x) => (x.id === s.id ? { ...x, preparato: x.preparato === false } : x)) });
                 };
-                // Sotto i gruppi di livello non c'è più nessun menu a tendina:
-                // le scelte si fanno dalla lista «Da preparare» sotto i livelli
-                // (renderCandidati), che copre ogni livello con slot. Qui resta
-                // solo l'avviso neutro per i trucchetti, scelti nel Level Up.
+                // Sotto i gruppi di livello non c'è più nessun menu a tendina
+                // né un blocco separato dei candidati: le scelte si fanno
+                // dentro il gruppo del livello, cliccando l'icona delle righe
+                // non attive (renderLivello + renderRigaIncantesimo). Qui
+                // resta solo l'avviso neutro per i trucchetti, scelti nel
+                // Level Up.
                 const AddControl = (liv) => {
                   if (liv !== 0) return null;
                   const numMancanti = (maxTrucchetti || 0) - nTrucchetti;
@@ -14806,8 +14884,9 @@ export default function App() {
                   );
                 };
                 // Riga singola di un incantesimo (del PG o di catalogo):
-                // la usano sia i gruppi per livello sia il blocco dei
-                // candidati da preparare (renderCandidati, sotto).
+                // la usano i gruppi per livello (renderLivello, sotto); le
+                // righe di catalogo stanno nel gruppo del loro livello,
+                // dopo i preparati e i non preparati del PG.
                 const renderRigaIncantesimo = (s, liv, isEccessoLiv, isMancanteLiv, mostraLivello = false) => {
                   const d = datiIncantesimo(s.nome, versione);
                   const descDb = d?.desc || '';
@@ -14890,13 +14969,16 @@ export default function App() {
                   // contatore rosso pulsante dei preparati/trucchetti.
                   const attenuaGrigio = isNonSelezionata && !isRowInEccesso;
 
-                  // Icona-interruttore: per gli incantesimi del PG di una classe
-                  // che prepara (livello >= 1) l'icona a sinistra diventa il
+                  // Icona-interruttore: per gli incantesimi di una classe che
+                  // prepara (livello >= 1) l'icona a sinistra diventa il
                   // pulsante di preparazione — stessa azione e stessi blocchi
-                  // del tastino "Prep." (cambiaPreparazione). A colori pieni
-                  // se l'incantesimo è preparato, in grigio se è "disattivo".
+                  // del tastino "Prep." (cambiaPreparazione). Vale anche per
+                  // le righe di catalogo nel gruppo del livello: cliccare il
+                  // logo di un incantesimo non attivo lo prepara (e la riga
+                  // diventa una del PG). A colori pieni se l'incantesimo è
+                  // preparato, in grigio se è "disattivo".
                   const isPreparatoRow = s.preparato !== false;
-                  const iconaFaToggle = !s.catalogo && classePreparata && s.livello >= 1;
+                  const iconaFaToggle = classePreparata && s.livello >= 1;
                   const iconaToggleBloccata = s.preparato === false && preparatiPieni && !s.bonus;
                   const iconaIncantesimo = (
                     <IconaAzione
@@ -14909,6 +14991,13 @@ export default function App() {
                       style={iconaFaToggle && !isPreparatoRow ? { filter: 'grayscale(1)', opacity: 0.45 } : undefined}
                     />
                   );
+
+                  // Titolo e testo completo dell'incantesimo: li usano sia la
+                  // nuvoletta al tocco/click (setInfo) sia l'anteprima al
+                  // passaggio del mouse sul nome (solo desktop con mouse:
+                  // su touch resta solo il tocco, come sempre).
+                  const titoloInc = `${s.nome || 'Incantesimo'}${s.livello === 0 ? (en ? ' · Cantrip' : ' · Trucchetto') : (en ? ` · Level ${s.livello}` : ` · ${s.livello}° livello`)}`;
+                  const testoInc = testoModal || (en ? 'No description available for this spell.' : 'Nessuna descrizione disponibile per questo incantesimo.');
 
                   return (
                     <div
@@ -14948,11 +15037,29 @@ export default function App() {
                         ) : iconaIncantesimo}
                         <button
                           style={{ background: 'transparent', border: 'none', color: isRowInEccesso ? C.red : C.ink, fontWeight: 700, cursor: 'help', textAlign: 'left', padding: 0, fontSize: 13, lineHeight: 1.2, textDecoration: 'underline dotted', textUnderlineOffset: 3, whiteSpace: 'nowrap', flexShrink: 0 }}
-                          onClick={() => setInfo({
-                            titolo: `${s.nome || 'Incantesimo'}${s.livello === 0 ? (en ? ' · Cantrip' : ' · Trucchetto') : (en ? ` · Level ${s.livello}` : ` · ${s.livello}° livello`)}`,
-                            iconaProps: { nome: s.nome, isSpell: true, livello: s.livello, tipoDanno: s.tipoDanno || s.dannoTipo, tipoFonte: isAraldiSpell ? 'araldi' : '', dimensione: 22 },
-                            testo: testoModal || (en ? 'No description available for this spell.' : 'Nessuna descrizione disponibile per questo incantesimo.')
-                          })}
+                          onMouseEnter={(e) => {
+                            if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+                            const r = e.currentTarget.getBoundingClientRect();
+                            const larghezza = Math.min(440, window.innerWidth - 16);
+                            setAnteprimaInc({
+                              titolo: titoloInc,
+                              testo: testoInc,
+                              left: Math.max(8, Math.min(r.left, window.innerWidth - larghezza - 8)),
+                              top: r.top,
+                              bottom: r.bottom,
+                              sopra: r.bottom > window.innerHeight * 0.55,
+                              pronto: false,
+                            });
+                          }}
+                          onMouseLeave={() => setAnteprimaInc(null)}
+                          onClick={() => {
+                            setAnteprimaInc(null);
+                            setInfo({
+                              titolo: titoloInc,
+                              iconaProps: { nome: s.nome, isSpell: true, livello: s.livello, tipoDanno: s.tipoDanno || s.dannoTipo, tipoFonte: isAraldiSpell ? 'araldi' : '', dimensione: 22 },
+                              testo: testoInc
+                            });
+                          }}
                         >
                           {s.nome || t('menu.senza_nome')}
                         </button>
@@ -15252,12 +15359,22 @@ export default function App() {
                 const renderLivello = (liv) => {
                   const isEccessoLiv = liv === 0 ? trucInEccesso : incInEccesso;
                   const isMancanteLiv = liv === 0 ? trucMancanti : incMancanti;
+                  // Nel gruppo entrano anche le righe di catalogo del livello:
+                  // ordinaIncantesimiGruppo le mette in coda, dopo i preparati
+                  // e i non preparati del PG, A-Z dentro ciascun blocco. Da
+                  // minimizzato restano nascoste (spellsDaMostrare mostra
+                  // solo i preparati): è la freccetta del livello a far
+                  // comparire tutti i non attivi di quel livello.
                   const spells = ordinaIncantesimiGruppo(
-                    incantesimiVisualizzati.filter((s) => Number(s.livello || 0) === liv && match(s) && !(classePreparata && s.catalogo && liv >= 1))
+                    incantesimiVisualizzati.filter((s) => Number(s.livello || 0) === liv && match(s))
                   );
                   const slot = liv >= 1 ? (scheda.slotIncantesimo?.[liv] || { totale: 0, spesi: 0 }) : null;
-                  // Se non ci sono incantesimi e non ci sono slot per questo livello, non mostrarlo a meno che non ci sia una ricerca esplicita
-                  if (spells.length === 0 && (!slot || Number(slot.totale) === 0) && !filtriAttivi) return null;
+                  // Un livello senza incantesimi del PG e senza slot non si
+                  // mostra (anche se il catalogo avrebbe righe sue: senza
+                  // slot non sarebbero preparabili), a meno che non ci sia
+                  // una ricerca esplicita.
+                  const haProprie = spells.some((s) => !s.catalogo);
+                  if (!haProprie && (!slot || Number(slot.totale) === 0) && !filtriAttivi) return null;
                   if (filtriAttivi && spells.length === 0) return null;
 
                   const countLiv = spells.length;
@@ -15381,47 +15498,6 @@ export default function App() {
                     </div>
                   );
                 };
-                // Candidati da preparare: blocco sotto tutti i livelli,
-                // visibile solo quando il conteggio dei preparati e sotto il
-                // massimo. I candidati sono raggruppati per livello (gruppi in
-                // ordine crescente, A-Z dentro ciascun gruppo), mai un'unica
-                // lista con i livelli mischiati: compare da solo appena si
-                // libera un posto tra i preparati, senza tocchi in piu, e si
-                // nasconde di nuovo appena il conteggio torna al massimo.
-                const renderCandidati = () => {
-                  if (!classePreparata || preparatiPieni) return null;
-                  const candidati = incantesimiVisualizzati
-                    .filter((s) => s.catalogo && Number(s.livello || 0) >= 1 && match(s))
-                    .sort((a, b) => (Number(a.livello || 0) - Number(b.livello || 0)) || String(a.nome || '').localeCompare(String(b.nome || ''), lingua));
-                  if (candidati.length === 0) return null;
-                  const gruppiCandidati = [];
-                  for (const s of candidati) {
-                    const livG = Number(s.livello || 0);
-                    if (!gruppiCandidati.length || gruppiCandidati[gruppiCandidati.length - 1].liv !== livG) gruppiCandidati.push({ liv: livG, spells: [] });
-                    gruppiCandidati[gruppiCandidati.length - 1].spells.push(s);
-                  }
-                  return (
-                    <div style={{ marginTop: 16 }}>
-                      <div className="sottosezione-titolo" style={{ display: 'grid', gridTemplateColumns: 'minmax(28px, 1fr) auto minmax(28px, 1fr)', alignItems: 'center', columnGap: 6, marginBottom: 8 }}>
-                        <div />
-                        <h3 style={{ ...styles.panelTitle, margin: 0, padding: 0, color: C.ink, textAlign: 'center', justifySelf: 'center', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.6 }}>
-                          {lingua === 'en' ? 'Available to prepare' : 'Da preparare'}
-                        </h3>
-                        <div />
-                      </div>
-                      {gruppiCandidati.map((g, gi) => (
-                        <div key={g.liv} style={{ marginTop: gi > 0 ? 12 : 0 }}>
-                          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 0.6, color: C.ink, textTransform: 'uppercase', marginBottom: 4 }}>
-                            {t('spell.n_livello', { n: g.liv })}
-                          </div>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                            {g.spells.map((s) => renderRigaIncantesimo(s, g.liv, false, incMancanti, true))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  );
-                };
                 const livelliInc = Array.from({ length: maxLiv }, (_, i) => i + 1);
                 if (filtriAttivi && !incantesimiVisualizzati.some(match)) {
                   return <p style={{ ...styles.detail, textAlign: 'center', padding: '12px 0', opacity: 0.8 }}>{t('spell.nessun_risultato')}</p>;
@@ -15485,7 +15561,6 @@ export default function App() {
                       </div>
                     )}
                     {livelliInc.map((liv) => renderLivello(liv))}
-                    {renderCandidati()}
                   </>
                 );
                 })()}

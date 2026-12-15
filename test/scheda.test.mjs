@@ -996,6 +996,35 @@ test('trovaVantaggioAbilita: rileva vantaggi da debito Araldi (Intuizione a debi
   assert.equal(trovaVantaggioAbilita(schedaDebito15, 'atletica'), null);
 });
 
+test('trovaVantaggioAbilita: effetto programmato vantaggio_furtivita (Mantello Elfico) solo se indossato e in sintonia', async () => {
+  const { trovaVantaggioAbilita } = await import('../src/rules/scheda.js');
+
+  // Nome neutro: nessun riconoscimento dal nome, conta solo il codice
+  // effettoMeccanico — ed è attivo solo con la sintonia a posto.
+  const scheda = {
+    inventario: [{ id: 'x1', nome: 'Mantello del Crepuscolo', equip: true, effettoMeccanico: 'vantaggio_furtivita', richiedeSintonia: true }],
+    sintonia: ['Mantello del Crepuscolo'],
+  };
+  const v = trovaVantaggioAbilita(scheda, 'furtivita');
+  assert.ok(v, 'vantaggio a Furtività dall\u2019effetto programmato');
+  assert.equal(v.tipo, 'oggetto');
+  assert.equal(v.fonte, 'Mantello del Crepuscolo');
+  assert.equal(trovaVantaggioAbilita(scheda, 'percezione'), null);
+
+  // Senza sintonia l'effetto programmato NON si applica (come gli altri
+  // effetti meccanici): il codice da solo, nel testo, non basta.
+  assert.equal(trovaVantaggioAbilita({ ...scheda, sintonia: [] }, 'furtivita'), null);
+  // Nemmeno da disequipaggiato.
+  assert.equal(trovaVantaggioAbilita({ ...scheda, inventario: [{ ...scheda.inventario[0], equip: false }] }, 'furtivita'), null);
+
+  // Il Mantello Elfico di Vaelion (nome vero + effetto + sintonia): attivo.
+  const vaelion = {
+    inventario: [{ id: 'x2', nome: 'Mantello Elfico', equip: true, effettoMeccanico: 'vantaggio_furtivita', richiedeSintonia: true }],
+    sintonia: ['Mantello Elfico', 'Perla del Potere', 'Guanti della Forza Orchesca'],
+  };
+  assert.ok(trovaVantaggioAbilita(vaelion, 'furtivita'));
+});
+
 test('trovaVantaggioTiroSalvezza: rileva debito 35 (Saggezza), Barbaro (Destrezza), Resistenza alla Magia', async () => {
   const { trovaVantaggioTiroSalvezza } = await import('../src/rules/scheda.js');
 
