@@ -2,6 +2,15 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.132.0] – 2026-12-15
+
+### Cambiato
+- **Incantesimi: i candidati sceglibili compaiono solo quando c'è un posto libero tra i preparati**:
+  - Prima le voci del catalogo di classe stavano sempre mescolate nella lista (o non si vedevano affatto con i gruppi ridotti): a preparazione completa la lista mostrava molto più dei soli incantesimi del personaggio.
+  - Ora, per le classi che preparano (druido, mago, chierico, paladino, artefice), quando il conteggio «Preparati» è al massimo la lista mostra solo gli incantesimi del PG: preparati a colori, non preparati in grigio.
+  - Appena si disprepara un incantesimo, sotto ai suoi — gruppo per gruppo, in grigio — compaiono tutti gli altri incantesimi sceglibili di quel livello per la sua classe (lista completa del database), pronti da aggiungere e preparare con il pulsante «Aggiungi»; preparandone uno il conteggio torna al massimo e la lista dei candidati si nasconde di nuovo da sola.
+  - Trucchetti, incantesimi bonus/sempre preparati e classi che non preparano restano come prima; il blocco esistente «cap raggiunto» quando si prova a preparare oltre il massimo non cambia.
+
 ## [4.131.0] – 2026-12-15
 
 ### Corretto

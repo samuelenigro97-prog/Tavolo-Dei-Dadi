@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.132.0',
+    voci: {
+      it: [
+        'Incantesimi: quando i preparati sono al massimo, la lista mostra solo i tuoi. Se ne disprepari uno, sotto compaiono in grigio tutti gli altri incantesimi sceglibili di quel livello per la tua classe, pronti da preparare con un tocco; appena torni al massimo, la lista dei candidati si nasconde da sola.',
+      ],
+      en: [
+        'Spells: when your prepared spells are at the cap, the list shows only yours. Unprepare one and every other spell you could choose for that level appears below in grey, ready to prepare with one tap; once you are back at the cap, the candidate list hides itself again.',
+      ],
+    },
+  },
+  {
     versione: '4.131.0',
     voci: {
       it: [

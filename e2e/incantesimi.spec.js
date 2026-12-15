@@ -79,6 +79,17 @@ test.describe('Incantesimi', () => {
   });
 
   test('druido livello 10: ogni livello (Trucchetti e 1°-9°) fonde incantesimi del PG in alto (A-Z) e catalogo sotto (A-Z)', async ({ page }) => {
+    // Il PG di esempio è al cap di preparazione (15/15) e i candidati del
+    // catalogo compaiono solo sotto il cap: alzo il massimo salvato per
+    // portare il PG sotto il cap, come nel test del grigio qui sotto.
+    await page.evaluate(() => {
+      const r = JSON.parse(localStorage.getItem('scheda-interattiva:v1'));
+      const pg = r.personaggi[r.attivo];
+      pg.maxIncantesimi = 99;
+      localStorage.setItem('scheda-interattiva:v1', JSON.stringify(r));
+    });
+    await page.reload();
+    await chiudiMenuIniziale(page);
     for (let liv = 1; liv <= 9; liv += 1) {
       await expect(page.getByText(new RegExp(`^${liv}° livello$`, 'i')).last()).toBeVisible();
     }
@@ -136,6 +147,35 @@ test.describe('Incantesimi', () => {
     // Dalla stessa icona si riprepara.
     await icona.click();
     await expect(icona).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('a cap pieno i candidati del catalogo sono nascosti; dispreparando un incantesimo compaiono tutti, in grigio', async ({ page }) => {
+    // PG di esempio: druido liv. 10 al cap di preparazione (15/15).
+    const blocco1 = page.locator('div').filter({ has: page.locator('span', { hasText: /^1° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
+    const righeCatalogo = blocco1.locator('.spell-row').filter({ has: page.getByText('Catalogo', { exact: true }) });
+    await expect(righeCatalogo).toHaveCount(0);
+
+    // Disprepara Parola di Guarigione dall'icona: il conteggio scende sotto il cap.
+    const riga = blocco1.locator('.spell-row').filter({ has: page.getByRole('button', { name: 'Parola di Guarigione', exact: true }) });
+    await riga.locator('button.icona-prepara').click();
+    await expect(riga.locator('button.icona-prepara')).toHaveAttribute('aria-pressed', 'false');
+
+    // I candidati di 1° livello ci sono tutti: la lista del druido di 1°
+    // livello ha 22 incantesimi, 4 sono già del PG -> 18 righe di catalogo,
+    // attenuate in grigio come le altre righe non attive.
+    await expect(righeCatalogo).toHaveCount(18);
+    const stile = await righeCatalogo.first().evaluate((r) => {
+      const cs = getComputedStyle(r.parentElement);
+      return { opacity: cs.opacity, filter: cs.filter };
+    });
+    expect(stile.opacity).toBe('0.58');
+    expect(stile.filter).toContain('grayscale');
+
+    // Preparando un candidato con il suo pulsante "Aggiungi" si torna al
+    // cap (15/15): la lista dei candidati si nasconde di nuovo da sola,
+    // senza interruttori manuali.
+    await righeCatalogo.first().getByRole('button', { name: 'Aggiungi', exact: true }).click();
+    await expect(righeCatalogo).toHaveCount(0);
   });
 
   test('tutte le righe non attive sono in grigio, catalogo incluso, anche con incantesimi ancora da scegliere', async ({ page }) => {

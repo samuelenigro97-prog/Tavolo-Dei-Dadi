@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { catalogoIncantesimiPerClasse, ordinaIncantesimiGruppo } from '../src/rules/regole.js';
+import { catalogoIncantesimiPerClasse, catalogoIncantesimiPreparabili, ordinaIncantesimiGruppo } from '../src/rules/regole.js';
 import { VAELION_JSON } from '../src/data/esempi.js';
 
 test('druido livello 10: ogni livello (0-9) fonde incantesimi del PG e catalogo in ordine alfabetico', () => {
@@ -38,6 +38,28 @@ test('druido livello 10: ogni livello (0-9) fonde incantesimi del PG e catalogo 
       assert.ok(bloccoPg.length > 0, `livello ${liv} deve avere gli incantesimi del PG in alto`);
       assert.ok(bloccoCat.length > 0, `livello ${liv} deve mantenere il catalogo sotto`);
     }
+  }
+});
+
+test('candidati sceglibili: per ogni classe che prepara, il catalogo copre tutta la lista di classe', () => {
+  // Regressione segnalata da Samuele: nel gruppo di livello vedeva solo i
+  // suoi incantesimi e non gli altri sceglibili. I candidati mostrati sotto
+  // il cap di preparazione vengono da catalogoIncantesimiPerClasse: deve
+  // contenere TUTTA la lista di classe (database + liste curate).
+  const chiave = (s) => `${Number(s.livello || 0)}:${String(s.nome || '').trim().toLocaleLowerCase('it')}`;
+  for (const classe of ['Druido', 'Mago', 'Chierico', 'Paladino', 'Artefice']) {
+    const candidati = new Set(catalogoIncantesimiPerClasse([], classe).map(chiave));
+    for (const s of catalogoIncantesimiPreparabili(classe)) {
+      assert.ok(candidati.has(chiave(s)), `${classe}: «${s.nome}» (liv. ${s.livello}) manca dai candidati sceglibili`);
+    }
+  }
+});
+
+test('druido: i candidati di 1° livello sono la lista completa del database (22 incantesimi)', () => {
+  const nomi = catalogoIncantesimiPerClasse([], 'Druido').filter((s) => s.livello === 1).map((s) => s.nome);
+  assert.equal(nomi.length, 22);
+  for (const atteso of ['Fuoco Fatato', 'Bacche Nutrienti', 'Parlare con gli Animali', 'Salto']) {
+    assert.ok(nomi.includes(atteso), `manca «${atteso}» tra i candidati di 1° livello del druido`);
   }
 });
 

@@ -2041,7 +2041,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.131.0';
+const APP_VERSION = '4.132.0';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -14856,6 +14856,11 @@ export default function App() {
                   // multiclasse, o mancante nel catalogo per quella classe).
                   if (filtroClasseInc && s.catalogo && !(d.classi || []).includes(filtroClasseInc)) return false;
                   if (soloRitualiInc && !(s.rituale === true || d.rituale === true || separaNotaIncantesimo(s.note).rituale)) return false;
+                  // Classi che preparano: a cap di preparazione pieno i candidati
+                  // del catalogo restano nascosti (la lista mostra solo gli
+                  // incantesimi del PG); compaiono da soli, in grigio sotto i
+                  // suoi, appena il conteggio scende sotto il cap.
+                  if (s.catalogo && classePreparata && preparatiPieni && Number(s.livello) >= 1) return false;
                   if (soloPreparatiInc && !isPrep) return false;
                   if (soloConcInc && !isConc) return false;
                   if (filtroTempoInc === 'azione' && !isAzione) return false;
