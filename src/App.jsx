@@ -2041,7 +2041,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.132.0';
+const APP_VERSION = '4.133.0';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -14858,8 +14858,9 @@ export default function App() {
                   if (soloRitualiInc && !(s.rituale === true || d.rituale === true || separaNotaIncantesimo(s.note).rituale)) return false;
                   // Classi che preparano: a cap di preparazione pieno i candidati
                   // del catalogo restano nascosti (la lista mostra solo gli
-                  // incantesimi del PG); compaiono da soli, in grigio sotto i
-                  // suoi, appena il conteggio scende sotto il cap.
+                  // incantesimi del PG); sotto il cap compaiono da soli, in
+                  // grigio, nel blocco unico alfabetico sotto i livelli
+                  // (renderCandidati), non piu nei gruppi per livello.
                   if (s.catalogo && classePreparata && preparatiPieni && Number(s.livello) >= 1) return false;
                   if (soloPreparatiInc && !isPrep) return false;
                   if (soloConcInc && !isConc) return false;
@@ -14972,11 +14973,474 @@ export default function App() {
                     </div>
                   );
                 };
+                // Riga singola di un incantesimo (del PG o di catalogo):
+                // la usano sia i gruppi per livello sia il blocco unico dei
+                // candidati da preparare (renderCandidati, sotto).
+                const renderRigaIncantesimo = (s, liv, isEccessoLiv, isMancanteLiv, mostraLivello = false) => {
+                  const d = datiIncantesimo(s.nome, versione);
+                  const descDb = d?.desc || '';
+                  const spieg = (lingua === 'en' ? (spiegaIncantesimo(s.nome) || descDb) : (descDb || spiegaIncantesimo(s.nome))) || s.note || '';
+                  // Tempo/gittata/danno per l'edizione del PG (vedi valoreIncantesimoPerEdizione).
+                  const tempoLabel = traduciDato(valoreIncantesimoPerEdizione(s, 'tempo', versione));
+                  const gittata = valoreIncantesimoPerEdizione(s, 'gittata', versione);
+                  const scuola = s.scuola || d?.scuola || '';
+                  const area = s.area || d?.area || '';
+                  // "Conc."/"Rituale" scritti nella nota diventano solo il chip dedicato.
+                  const notaSeparata = separaNotaIncantesimo(s.note);
+                  const isConcRow = Boolean(s.conc || d?.conc || notaSeparata.conc);
+                  const isRitualeRow = Boolean(s.rituale || d?.rituale || notaSeparata.rituale);
+                  // Trucchetti: stesso danno di Combattimento (dannoTrucchettoScalato: livello,
+                  // e per Randello Incantato dado per edizione + mod da incantatore).
+                  const dannoBaseInc = valoreIncantesimoPerEdizione(s, 'danno', versione);
+                  const isTrucchettoRiga = s.livello === 0 || d?.livello === 0;
+                  const tipoDanno = valoreIncantesimoPerEdizione(s, 'tipoDanno', versione);
+                  const danno = isTrucchettoRiga && dannoBaseInc
+                    ? dannoTrucchettoScalato(s.nome, dannoBaseInc, { livello: scheda.livello || 1, versione, modIncantatore: modIncantatore || 0 })
+                    : tipoDanno === 'Guarigione'
+                      ? dannoCuraConModificatore(s.nome, dannoBaseInc, modIncantatore || 0)
+                      : dannoBaseInc;
+                  const note = notaSeparata.nota;
+                  // Incantesimo a tiro salvezza: badge della CD in riga (anche se non ha un dado di danno, es. Intralciare, Ammaliare Persone, Cecità/Sordità).
+                  const classeInc = classificaIncantesimoCombattimento(s);
+                  const isTSInc = tipoDanno !== 'Guarigione' && classeInc.isTS;
+                  const haDadoInc = Boolean(parseEspressioneDado(danno));
+                  // Assorbire Elementi, Marchio del Cacciatore, Dardo Incantato…: nessun tiro per colpire.
+                  const senzaTiroInc = Boolean(classeInc.senzaTiroPerColpire);
+
+                  const nomeNorm = String(s.nome || '').trim().toLowerCase();
+                  const isDuplicato = !s.catalogo && (conteggiNomi[nomeNorm] || 0) > 1;
+                  const isTroppoAlto = !s.catalogo && !s.bonus && s.livello > maxSlotLiv && maxSlotLiv > 0;
+                  const isRowInEccesso = (isEccessoLiv && !s.bonus && !s.catalogo && (liv === 0 || !classePreparata || s.preparato !== false)) || isDuplicato || isTroppoAlto;
+                  const isRowCatalogoMancante = isMancanteLiv && s.catalogo;
+                  const isRowUnpreparedMancante = isMancanteLiv && classePreparata && liv >= 1 && s.preparato === false;
+
+                  // Nuvoletta unica (tocco sul nome): prima l'essenziale, poi due frasi di descrizione.
+                  const en = lingua === 'en';
+                  const durataInc = d?.durata || '';
+                  const righeInfo = [
+                    tempoLabel && `${en ? 'Casting time' : 'Tempo di lancio'}: ${tempoLabel}`,
+                    gittata && `${en ? 'Range' : 'Distanza'}: ${traduciDato(gittata)}`,
+                    area && `${en ? 'Area' : 'Area'}: ${traduciDato(area)}`,
+                    durataInc && `${en ? 'Duration' : 'Durata'}: ${traduciDato(durataInc)}`,
+                    (isConcRow || /concentrazione/i.test(spieg)) && (en ? 'Concentration' : 'Concentrazione'),
+                    isRitualeRow && (en ? 'Ritual' : 'Rituale'),
+                    (danno || tipoDanno) && `${tipoDanno === 'Guarigione' ? (en ? 'Healing' : 'Cura') : (en ? 'Damage' : 'Danno')}: ${[danno, tipoDanno && tipoDanno !== 'Guarigione' ? traduciDato(tipoDanno) : ''].filter(Boolean).join(' ')}`,
+                    scuola && `${en ? 'School' : 'Scuola'}: ${traduciDato(scuola)}`,
+                    note && s.note !== spieg && `${en ? 'Notes' : 'Note'}: ${note}`,
+                  ];
+                  const essenziale = righeInfo.filter(Boolean).join('\n');
+                  const testoModal = [essenziale, spieg].filter(Boolean).join('\n\n');
+
+                  const chipIncantesimo = (icona, label, val, colore, classe, testoPieno) => val ? (
+                    <span
+                      key={label}
+                      className={classe}
+                      style={colore
+                        ? { fontSize: 11, background: `${colore}1f`, border: `1px solid ${colore}`, borderRadius: 4, padding: '1px 5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 3, color: colore, fontWeight: 700 }
+                        : { fontSize: 11, background: C.panel, border: `1px solid ${C.border}`, borderRadius: 4, padding: '1px 5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 3 }}
+                      title={testoPieno ? `${label}: ${testoPieno}` : `${label}: ${val}`}
+                    >
+                      {icona && <span aria-hidden="true">{icona}</span>}
+                      <span style={colore ? undefined : { color: C.inkDim }}>{val}</span>
+                    </span>
+                  ) : null;
+
+                  const isUltimoCritInc = ultimoAttaccoCritico && (ultimoAttaccoCritico.id === s.id || ultimoAttaccoCritico.nome === s.nome);
+                  const isAraldiSpell = Boolean(
+                    String(s.id ?? '').startsWith('araldi-') ||
+                    /araldi/i.test(s.note || '') ||
+                    (s.bonus && INCANTESIMI_ARALDI.some(([n]) => n.toLowerCase() === (s.nome || '').trim().toLowerCase()))
+                  );
+
+                  const isNonSelezionata = Boolean(s.catalogo || (classePreparata && s.livello >= 1 && s.preparato === false));
+                  // Grigio su TUTTE le righe non attive (non preparati del PG e
+                  // catalogo), anche nello stato "mancante": lì il bordo verde
+                  // continua a segnalare che resta un incantesimo da scegliere,
+                  // ma la riga è comunque attenuata come le altre non attive.
+                  const attenuaGrigio = isNonSelezionata && !isRowInEccesso;
+
+                  // Icona-interruttore: per gli incantesimi del PG di una classe
+                  // che prepara (livello >= 1) l'icona a sinistra diventa il
+                  // pulsante di preparazione — stessa azione e stessi blocchi
+                  // del tastino "Prep." (cambiaPreparazione). A colori pieni
+                  // se l'incantesimo è preparato, in grigio se è "disattivo".
+                  const isPreparatoRow = s.preparato !== false;
+                  const iconaFaToggle = !s.catalogo && classePreparata && s.livello >= 1;
+                  const iconaToggleBloccata = s.preparato === false && preparatiPieni && !s.bonus;
+                  const iconaIncantesimo = (
+                    <IconaAzione
+                      nome={s.nome}
+                      isSpell={true}
+                      livello={s.livello}
+                      tipoDanno={s.tipoDanno || s.dannoTipo}
+                      tipoFonte={isAraldiSpell ? 'araldi' : ''}
+                      dimensione={22}
+                      style={iconaFaToggle && !isPreparatoRow ? { filter: 'grayscale(1)', opacity: 0.45 } : undefined}
+                    />
+                  );
+
+                  return (
+                    <div
+                      key={s.id}
+                      className={
+                        isRowInEccesso
+                          ? 'incantesimo-in-eccesso'
+                          : (isRowCatalogoMancante || isRowUnpreparedMancante
+                            ? 'incantesimo-mancante-row'
+                            : '')
+                      }
+                      style={{
+                        border: isRowInEccesso
+                          ? '2px solid var(--c-red)'
+                          : (isRowCatalogoMancante
+                            ? '2px solid var(--c-green)'
+                            : (isRowUnpreparedMancante
+                              ? '1.5px dashed var(--c-green)'
+                              : `1px ${isNonSelezionata ? 'dashed' : 'solid'} ${C.border}`)),
+                        borderRadius: 6,
+                        padding: '4px 8px',
+                        background: isRowInEccesso
+                          ? 'rgba(239,68,68,0.1)'
+                          : (isRowCatalogoMancante
+                            ? 'rgba(46,157,77,0.1)'
+                            : (isRowUnpreparedMancante
+                              ? 'rgba(46,157,77,0.06)'
+                              : C.panelLight)),
+                        boxShadow: isRowInEccesso
+                          ? '0 0 10px rgba(239,68,68,0.3)'
+                          : (isRowCatalogoMancante
+                            ? '0 0 10px rgba(46,157,77,0.3)'
+                            : (isRowUnpreparedMancante
+                              ? '0 0 8px rgba(46,157,77,0.2)'
+                              : 'none')),
+                        opacity: attenuaGrigio ? 0.58 : 1,
+                        filter: attenuaGrigio ? 'grayscale(0.75)' : 'none',
+                        transition: 'all 0.2s ease',
+                      }}
+                    >
+                      <div className="spell-row" style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 6 }}>
+                        {iconaFaToggle ? (
+                          <button
+                            type="button"
+                            className="icona-prepara"
+                            onClick={() => cambiaPreparazione(s)}
+                            disabled={iconaToggleBloccata}
+                            title={iconaToggleBloccata ? t('spell.max_tooltip') : (isPreparatoRow ? t('spell.preparato_si') : t('spell.preparato_no'))}
+                            aria-label={`${isPreparatoRow ? t('spell.preparato_si') : t('spell.preparato_no')}: ${s.nome}`}
+                            aria-pressed={isPreparatoRow}
+                            style={{ background: 'transparent', border: 'none', padding: 0, margin: 0, display: 'inline-flex', flexShrink: 0, borderRadius: 6, cursor: iconaToggleBloccata ? 'not-allowed' : 'pointer' }}
+                          >
+                            {iconaIncantesimo}
+                          </button>
+                        ) : iconaIncantesimo}
+                        <button
+                          style={{ background: 'transparent', border: 'none', color: isRowInEccesso ? C.red : C.ink, fontWeight: 700, cursor: 'help', textAlign: 'left', padding: 0, fontSize: 13, lineHeight: 1.2, textDecoration: 'underline dotted', textUnderlineOffset: 3, whiteSpace: 'nowrap', flexShrink: 0 }}
+                          onClick={() => setInfo({
+                            titolo: `${s.nome || 'Incantesimo'}${s.livello === 0 ? (en ? ' · Cantrip' : ' · Trucchetto') : (en ? ` · Level ${s.livello}` : ` · ${s.livello}° livello`)}`,
+                            iconaProps: { nome: s.nome, isSpell: true, livello: s.livello, tipoDanno: s.tipoDanno || s.dannoTipo, tipoFonte: isAraldiSpell ? 'araldi' : '', dimensione: 22 },
+                            testo: testoModal || (en ? 'No description available for this spell.' : 'Nessuna descrizione disponibile per questo incantesimo.')
+                          })}
+                        >
+                          {s.nome || t('menu.senza_nome')}
+                        </button>
+                        {mostraLivello && (
+                          <span style={{ fontSize: 11, fontWeight: 700, color: C.inkDim, border: `1px solid ${C.border}`, background: C.panel, borderRadius: 6, padding: '0 4px', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                            {en ? `Lv ${liv}` : `${liv}\u00b0 liv.`}
+                          </span>
+                        )}
+                        {isDuplicato && (
+                          <span
+                            style={{
+                              fontSize: 11,
+                              fontWeight: 700,
+                              color: '#fff',
+                              border: '1px solid var(--c-red)',
+                              background: '#ef4444',
+                              borderRadius: 6,
+                              padding: '0 6px',
+                              whiteSpace: 'nowrap',
+                              flexShrink: 0,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 2,
+                            }}
+                            title={lingua === 'en' ? 'Duplicate spell: remove one copy' : 'Incantesimo duplicato: rimuovine una copia'}
+                          >
+                            {lingua === 'en' ? 'Duplicate' : 'Duplicato'}
+                          </span>
+                        )}
+                        {isTroppoAlto && (
+                          <span
+                            style={{
+                              fontSize: 11,
+                              fontWeight: 700,
+                              color: '#fff',
+                              border: '1px solid var(--c-red)',
+                              background: '#ef4444',
+                              borderRadius: 6,
+                              padding: '0 6px',
+                              whiteSpace: 'nowrap',
+                              flexShrink: 0,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 2,
+                            }}
+                            title={lingua === 'en' ? `Level too high: you only have slots up to level ${maxSlotLiv}` : `Livello troppo alto: disponi di slot solo fino al ${maxSlotLiv}° livello`}
+                          >
+                            {lingua === 'en' ? 'No slot' : 'Senza slot'}
+                          </span>
+                        )}
+                        {isRowInEccesso && !isDuplicato && !isTroppoAlto && (
+                          <span
+                            style={{
+                              fontSize: 11,
+                              fontWeight: 700,
+                              color: '#fff',
+                              border: '1px solid var(--c-red)',
+                              background: '#ef4444',
+                              borderRadius: 6,
+                              padding: '0 6px',
+                              whiteSpace: 'nowrap',
+                              flexShrink: 0,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 2,
+                            }}
+                            title={classePreparata && s.livello >= 1 ? (lingua === 'en' ? 'Excess spell: unprepare or delete' : 'Incantesimo in eccesso: deprepara o elimina') : (lingua === 'en' ? 'Excess spell: remove one' : 'Incantesimo in eccesso: rimuovine uno')}
+                          >
+                            {lingua === 'en' ? 'In excess' : 'In eccesso'}
+                          </span>
+                        )}
+                        {isRowUnpreparedMancante && (
+                          <span
+                            style={{
+                              fontSize: 11,
+                              fontWeight: 700,
+                              color: C.green,
+                              border: '1px solid var(--c-green)',
+                              background: 'rgba(46,157,77,0.14)',
+                              borderRadius: 6,
+                              padding: '0 6px',
+                              whiteSpace: 'nowrap',
+                              flexShrink: 0,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 2,
+                            }}
+                            title={lingua === 'en' ? 'Available to prepare' : 'Disponibile da preparare'}
+                          >
+                            {lingua === 'en' ? 'To prepare' : 'Da preparare'}
+                          </span>
+                        )}
+                        {s.catalogo && (
+                          <span
+                            style={{
+                              fontSize: 11,
+                              fontWeight: 700,
+                              color: isRowCatalogoMancante ? C.green : C.goldDark,
+                              border: `1px solid ${isRowCatalogoMancante ? C.green : C.goldDark}`,
+                              background: isRowCatalogoMancante ? 'rgba(46,157,77,0.14)' : 'rgba(201,162,39,0.12)',
+                              borderRadius: 6,
+                              padding: '0 4px',
+                              whiteSpace: 'nowrap',
+                              flexShrink: 0,
+                            }}
+                          >{lingua === 'en' ? 'Catalog' : 'Catalogo'}</span>
+                        )}
+                        {s.bonus && (
+                          <span role="button" tabIndex={0}
+                            title={isAraldiSpell ? (en ? 'Heralds of the Secret expanded spell list (does not count against class limit)' : 'Lista ampliata degli Araldi del Segreto (non conta nel limite di classe)') : t('spell.bonus_badge_tooltip')}
+                            style={{
+                              fontSize: 11,
+                              fontWeight: 700,
+                              color: isAraldiSpell ? 'var(--c-araldi, #a45a2a)' : C.goldDark,
+                              border: `1px solid ${isAraldiSpell ? 'var(--c-araldi-border, #a45a2a)' : C.goldDark}`,
+                              background: isAraldiSpell ? 'var(--c-araldi-bg, rgba(140, 74, 30, 0.12))' : undefined,
+                              borderRadius: 6,
+                              padding: '0 4px',
+                              cursor: 'pointer',
+                              whiteSpace: 'nowrap',
+                              flexShrink: 0,
+                            }}
+                            onClick={() => aggiorna({ incantesimiLista: scheda.incantesimiLista.map((x) => (x.id === s.id ? { ...x, bonus: false } : x)) })}
+                          >✦ {isAraldiSpell ? 'Araldi' : t('spell.bonus_badge')}</span>
+                        )}
+                        {/* Chip colorati come nelle Azioni (tempo, distanza, area, concentrazione, rituale, scuola); il resto nella nuvoletta del nome. */}
+                        <div className="spell-chips" tabIndex={0} role="group" aria-label={tr('Dettagli dell\'incantesimo', 'Spell details')} style={{ display: 'flex', flexWrap: 'nowrap', gap: 4, alignItems: 'center', overflowX: 'auto', flex: '1 1 auto', minWidth: 0, scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                          {chipIncantesimo('', t('spell.chip_tempo'), tempoLabel, coloreCategoria('tempo', notteAttiva), 'chip-tempo')}
+                          {chipIncantesimo('', t('spell.chip_gittata'), traduciDato(gittata), coloreCategoria('gittata', notteAttiva), 'chip-gittata')}
+                          {area && chipIncantesimo('', 'Area', traduciDato(area), coloreCategoria('gittata', notteAttiva), 'chip-area')}
+                          {isConcRow && chipIncantesimo('', en ? 'Concentration' : 'Concentrazione', en ? 'Concentration' : 'Concentrazione', coloreCategoria('concentrazione', notteAttiva), 'chip-concentrazione')}
+                          {isRitualeRow && chipIncantesimo('', en ? 'Ritual' : 'Rituale', en ? 'Ritual' : 'Rituale', coloreCategoria('rituale', notteAttiva), 'chip-rituale')}
+                          {(danno || tipoDanno) && !parseEspressioneDado(danno) && (
+                            chipIncantesimo(iconaTipoDanno(tipoDanno), 'Danno', [danno, tipoDanno].filter(Boolean).join(' '), coloreCategoria(tipoDanno === 'Guarigione' ? 'guarigione' : 'danno', notteAttiva))
+                          )}
+                          {note && (() => {
+                            const isAraldiNota = (/araldi del segreto.*senza slot.*segreto.*debito/i.test(note) || /lista ampliata araldi/i.test(note) || isAraldiSpell);
+                            const notaBreve = isAraldiNota
+                              ? (en ? 'Araldi: 1 Secret/lvl (+1 Debt)' : 'Araldi: 1 Segreto/liv (+1 Debito)')
+                              : note;
+                            return chipIncantesimo('', t('spell.chip_note'), notaBreve, isAraldiNota ? 'var(--c-araldi, #a45a2a)' : undefined, 'chip-nota', note);
+                          })()}
+                        </div>
+                        {(haDadoInc || (modIncantatore !== null && isTSInc)) && (
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+                            {modIncantatore !== null && isTSInc && (
+                              <BadgeTiroSalvezza cd={8 + scheda.bonusCompetenza + modIncantatore} caratteristica={caratteristicaTiroSalvezzaIncantesimo(s.nome, s.note)} colore={coloreCategoria('tiroSalvezza', notteAttiva)} />
+                            )}
+                            {/* Una cura non ha tiro per colpire: solo il badge del tiro di cura. */}
+                            {haDadoInc && modIncantatore !== null && !isTSInc && !senzaTiroInc && tipoDanno !== 'Guarigione' && (
+                              <BadgeTiroColpire
+                                bonus={scheda.bonusCompetenza + modIncantatore}
+                                colore={coloreCategoria('attacco', notteAttiva)}
+                                title={t('spell.tira_attacco')}
+                                onRoll={() => lanciaD20(`${t('spell.attacco_inc')}: ${s.nome}`, scheda.bonusCompetenza + modIncantatore, { magia: true, attacco: { id: s.id, nome: s.nome, danno, tipoDanno, isSpell: true }, tipoTiro: 'attacco' })}
+                              />
+                            )}
+                            {haDadoInc && (
+                              <BadgeTiroDanno
+                                danno={danno}
+                                tipoDanno={tipoDanno}
+                                colore={tipoDanno === 'Guarigione' ? coloreCategoria('guarigione', notteAttiva) : undefined}
+                                critico={!!isUltimoCritInc}
+                                title={isUltimoCritInc ? `Critico attivo: tira i danni del critico (${danno} ×2)` : t('tip.tira_danno_inc')}
+                                onRoll={() => {
+                                  tiraDanniPerAttacco({ id: s.id, nome: s.nome, danno, tipoDanno, isSpell: true }, !!isUltimoCritInc);
+                                  setUltimoAttaccoCritico(null);
+                                }}
+                              />
+                            )}
+                          </div>
+                        )}
+                        <div className="spell-azioni" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0, marginLeft: 'auto' }}>
+                          {/famiglio|evoca|spiriti|spirit|elementale|summon|conjure|destriero|steed|trova|omuncolo|guardiano/i.test(s.nome || '') && (
+                            <button
+                              type="button"
+                              style={{ ...styles.buttonRiga, color: C.goldDark, borderColor: C.gold, background: 'rgba(201,162,39,0.12)' }}
+                              title={lingua === 'en' ? 'Open the summon/companion catalog for this spell' : 'Apri il catalogo evocazioni/compagni per questo incantesimo'}
+                              aria-label={lingua === 'en' ? 'Summon: open the catalog' : 'Evoca: apri il catalogo'}
+                              onClick={() => {
+                                setFiltroCompagnoCat(/animal|bestie|beast/i.test(s.nome || '') ? 'bestie' : 'evocazioni');
+                                setCercaCompagnoText('');
+                                setMostraModalAggiungiCompagno(true);
+                              }}
+                            >
+                              {lingua === 'en' ? 'Summon' : 'Evoca'}
+                            </button>
+                          )}
+                          {/metamorfosi|polymorph/i.test(s.nome || '') && (
+                            <button
+                              type="button"
+                              style={{ ...styles.buttonRiga, color: C.goldDark, borderColor: C.gold, background: 'rgba(201,162,39,0.12)' }}
+                              title={lingua === 'en' ? 'Open the polymorph catalog (choose the creature to become)' : 'Apri il catalogo Metamorfosi (scegli la creatura da assumere)'}
+                              aria-label={lingua === 'en' ? 'Polymorph: open the catalog' : 'Metamorfosi: apri il catalogo'}
+                              onClick={() => setTabTrasformazione('metamorfosi')}
+                            >
+                              {lingua === 'en' ? 'Polymorph' : 'Metamorfosi'}
+                            </button>
+                          )}
+                          {/ingrandire|ridurre|enlarge|reduce/i.test(s.nome || '') && (
+                            <div style={{ display: 'inline-flex', gap: 3, alignItems: 'center' }}>
+                              <button
+                                type="button"
+                                style={{
+                                  ...styles.buttonRiga,
+                                  color: scheda.effettoTaglia === 'ingrandito' ? '#fff' : C.green,
+                                  background: scheda.effettoTaglia === 'ingrandito' ? (C.green || '#2e7d32') : 'transparent',
+                                  borderColor: C.green || C.green,
+                                }}
+                                title={tr('Attiva Ingrandire: +1 taglia, +1d4 danni armi, vantaggio prove/TS FOR, carico raddoppiato', 'Turn on Enlarge: +1 size, +1d4 weapon damage, advantage on STR checks/saves, carrying capacity doubled')}
+                                onClick={() => aggiorna({ effettoTaglia: scheda.effettoTaglia === 'ingrandito' ? null : 'ingrandito' })}
+                              >
+                                {scheda.effettoTaglia === 'ingrandito' ? 'Ingrandito' : 'Ingrandisci'}
+                              </button>
+                              <button
+                                type="button"
+                                style={{
+                                  ...styles.buttonRiga,
+                                  color: scheda.effettoTaglia === 'ridotto' ? '#fff' : C.red,
+                                  background: scheda.effettoTaglia === 'ridotto' ? (C.red || '#c0392b') : 'transparent',
+                                  borderColor: C.red || C.red,
+                                }}
+                                title={tr('Attiva Ridurre: -1 taglia, -1d4 danni armi, svantaggio prove/TS FOR, carico dimezzato', 'Turn on Reduce: -1 size, -1d4 weapon damage, disadvantage on STR checks/saves, carrying capacity halved')}
+                                onClick={() => aggiorna({ effettoTaglia: scheda.effettoTaglia === 'ridotto' ? null : 'ridotto' })}
+                              >
+                                {scheda.effettoTaglia === 'ridotto' ? 'Ridotto' : 'Riduci'}
+                              </button>
+                            </div>
+                          )}
+                          {s.catalogo ? (
+                            <button
+                              type="button"
+                              style={{
+                                ...styles.buttonRiga,
+                                color: isRowCatalogoMancante ? '#fff' : C.onGold,
+                                background: isRowCatalogoMancante ? '#2e9d4d' : C.goldDark,
+                                borderColor: isRowCatalogoMancante ? C.green : C.goldDark,
+                                boxShadow: isRowCatalogoMancante ? '0 0 6px rgba(46,157,77,0.4)' : 'none',
+                              }}
+                              title={lingua === 'en' ? 'Add this spell to your character sheet' : 'Aggiungi questo incantesimo alla tua scheda'}
+                              onClick={() => cambiaPreparazione(s)}
+                            >
+                              {lingua === 'en' ? 'Add' : 'Aggiungi'}
+                            </button>
+                          ) : (
+                            <>
+                              {classePreparata && s.livello >= 1 && (
+                                <button
+                                  type="button"
+                                  style={{
+                                    ...styles.buttonRiga,
+                                    color: isRowInEccesso ? '#fff' : (s.preparato !== false ? C.goldDark : (isRowUnpreparedMancante ? C.green : C.inkDim)),
+                                    background: isRowInEccesso ? '#ef4444' : (s.preparato !== false ? 'rgba(201,162,39,0.12)' : (isRowUnpreparedMancante ? 'rgba(46,157,77,0.15)' : 'transparent')),
+                                    borderColor: isRowInEccesso ? C.red : (s.preparato !== false ? C.goldDark : (isRowUnpreparedMancante ? C.green : C.border)),
+                                    boxShadow: isRowInEccesso ? '0 0 6px rgba(239,68,68,0.4)' : (isRowUnpreparedMancante ? '0 0 6px rgba(46,157,77,0.3)' : 'none'),
+                                  }}
+                                  title={s.preparato === false && preparatiPieni && !s.bonus ? t('spell.max_tooltip') : (s.preparato !== false ? t('spell.preparato_si') : t('spell.preparato_no'))}
+                                  disabled={s.preparato === false && preparatiPieni && !s.bonus}
+                                  onClick={() => cambiaPreparazione(s)}
+                                >
+                                  {s.preparato !== false ? (lingua === 'en' ? 'Prep.' : 'Prep.') : (isRowUnpreparedMancante ? (lingua === 'en' ? 'Prepare' : 'Prepara') : (lingua === 'en' ? 'Not prep.' : 'Non prep.'))}
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                className={isRowInEccesso ? undefined : 'btn-elimina-riga'}
+                                style={{
+                                  ...styles.buttonRiga,
+                                  // Staccato dagli altri pulsanti e neutro finché non serve:
+                                  // il rosso pieno resta solo se l'incantesimo è in eccesso.
+                                  marginLeft: 8,
+                                  color: isRowInEccesso ? '#fff' : C.inkDim,
+                                  background: isRowInEccesso ? '#ef4444' : 'transparent',
+                                  borderColor: isRowInEccesso ? C.red : C.border,
+                                  boxShadow: isRowInEccesso ? '0 0 6px rgba(239,68,68,0.4)' : 'none',
+                                }}
+                                title={t('tip.elimina_inc')}
+                                aria-label={`${t('tip.elimina_inc')}: ${s.nome}`}
+                                onClick={() => {
+                                  setConferma({
+                                    titolo: t('spell.elimina_titolo') || 'Elimina incantesimo',
+                                    testo: t('spell.elimina_testo', { nome: s.nome }),
+                                    onConferma: () => aggiorna({ incantesimiLista: scheda.incantesimiLista.filter((x) => x.id !== s.id) }),
+                                  });
+                                }}
+                              >
+                                {isRowInEccesso ? t('spell.rimuovi_btn') : t('spell.elimina_btn')}
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                };
+
                 const renderLivello = (liv) => {
                   const isEccessoLiv = liv === 0 ? trucInEccesso : incInEccesso;
                   const isMancanteLiv = liv === 0 ? trucMancanti : incMancanti;
                   const spells = ordinaIncantesimiGruppo(
-                    incantesimiVisualizzati.filter((s) => Number(s.livello || 0) === liv && match(s))
+                    incantesimiVisualizzati.filter((s) => Number(s.livello || 0) === liv && match(s) && !(classePreparata && s.catalogo && liv >= 1))
                   );
                   const slot = liv >= 1 ? (scheda.slotIncantesimo?.[liv] || { totale: 0, spesi: 0 }) : null;
                   // Se non ci sono incantesimi e non ci sono slot per questo livello, non mostrarlo a meno che non ci sia una ricerca esplicita
@@ -15101,460 +15565,7 @@ export default function App() {
                       {/* Lista incantesimi del livello */}
                       {spellsDaMostrare.length > 0 && (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                          {spellsDaMostrare.map((s) => {
-                            const d = datiIncantesimo(s.nome, versione);
-                            const descDb = d?.desc || '';
-                            const spieg = (lingua === 'en' ? (spiegaIncantesimo(s.nome) || descDb) : (descDb || spiegaIncantesimo(s.nome))) || s.note || '';
-                            // Tempo/gittata/danno per l'edizione del PG (vedi valoreIncantesimoPerEdizione).
-                            const tempoLabel = traduciDato(valoreIncantesimoPerEdizione(s, 'tempo', versione));
-                            const gittata = valoreIncantesimoPerEdizione(s, 'gittata', versione);
-                            const scuola = s.scuola || d?.scuola || '';
-                            const area = s.area || d?.area || '';
-                            // "Conc."/"Rituale" scritti nella nota diventano solo il chip dedicato.
-                            const notaSeparata = separaNotaIncantesimo(s.note);
-                            const isConcRow = Boolean(s.conc || d?.conc || notaSeparata.conc);
-                            const isRitualeRow = Boolean(s.rituale || d?.rituale || notaSeparata.rituale);
-                            // Trucchetti: stesso danno di Combattimento (dannoTrucchettoScalato: livello,
-                            // e per Randello Incantato dado per edizione + mod da incantatore).
-                            const dannoBaseInc = valoreIncantesimoPerEdizione(s, 'danno', versione);
-                            const isTrucchettoRiga = s.livello === 0 || d?.livello === 0;
-                            const tipoDanno = valoreIncantesimoPerEdizione(s, 'tipoDanno', versione);
-                            const danno = isTrucchettoRiga && dannoBaseInc
-                              ? dannoTrucchettoScalato(s.nome, dannoBaseInc, { livello: scheda.livello || 1, versione, modIncantatore: modIncantatore || 0 })
-                              : tipoDanno === 'Guarigione'
-                                ? dannoCuraConModificatore(s.nome, dannoBaseInc, modIncantatore || 0)
-                                : dannoBaseInc;
-                            const note = notaSeparata.nota;
-                            // Incantesimo a tiro salvezza: badge della CD in riga (anche se non ha un dado di danno, es. Intralciare, Ammaliare Persone, Cecità/Sordità).
-                            const classeInc = classificaIncantesimoCombattimento(s);
-                            const isTSInc = tipoDanno !== 'Guarigione' && classeInc.isTS;
-                            const haDadoInc = Boolean(parseEspressioneDado(danno));
-                            // Assorbire Elementi, Marchio del Cacciatore, Dardo Incantato…: nessun tiro per colpire.
-                            const senzaTiroInc = Boolean(classeInc.senzaTiroPerColpire);
-
-                            const nomeNorm = String(s.nome || '').trim().toLowerCase();
-                            const isDuplicato = !s.catalogo && (conteggiNomi[nomeNorm] || 0) > 1;
-                            const isTroppoAlto = !s.catalogo && !s.bonus && s.livello > maxSlotLiv && maxSlotLiv > 0;
-                            const isRowInEccesso = (isEccessoLiv && !s.bonus && !s.catalogo && (liv === 0 || !classePreparata || s.preparato !== false)) || isDuplicato || isTroppoAlto;
-                            const isRowCatalogoMancante = isMancanteLiv && s.catalogo;
-                            const isRowUnpreparedMancante = isMancanteLiv && classePreparata && liv >= 1 && s.preparato === false;
-
-                            // Nuvoletta unica (tocco sul nome): prima l'essenziale, poi due frasi di descrizione.
-                            const en = lingua === 'en';
-                            const durataInc = d?.durata || '';
-                            const righeInfo = [
-                              tempoLabel && `${en ? 'Casting time' : 'Tempo di lancio'}: ${tempoLabel}`,
-                              gittata && `${en ? 'Range' : 'Distanza'}: ${traduciDato(gittata)}`,
-                              area && `${en ? 'Area' : 'Area'}: ${traduciDato(area)}`,
-                              durataInc && `${en ? 'Duration' : 'Durata'}: ${traduciDato(durataInc)}`,
-                              (isConcRow || /concentrazione/i.test(spieg)) && (en ? 'Concentration' : 'Concentrazione'),
-                              isRitualeRow && (en ? 'Ritual' : 'Rituale'),
-                              (danno || tipoDanno) && `${tipoDanno === 'Guarigione' ? (en ? 'Healing' : 'Cura') : (en ? 'Damage' : 'Danno')}: ${[danno, tipoDanno && tipoDanno !== 'Guarigione' ? traduciDato(tipoDanno) : ''].filter(Boolean).join(' ')}`,
-                              scuola && `${en ? 'School' : 'Scuola'}: ${traduciDato(scuola)}`,
-                              note && s.note !== spieg && `${en ? 'Notes' : 'Note'}: ${note}`,
-                            ];
-                            const essenziale = righeInfo.filter(Boolean).join('\n');
-                            const testoModal = [essenziale, spieg].filter(Boolean).join('\n\n');
-
-                            const chipIncantesimo = (icona, label, val, colore, classe, testoPieno) => val ? (
-                              <span
-                                key={label}
-                                className={classe}
-                                style={colore
-                                  ? { fontSize: 11, background: `${colore}1f`, border: `1px solid ${colore}`, borderRadius: 4, padding: '1px 5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 3, color: colore, fontWeight: 700 }
-                                  : { fontSize: 11, background: C.panel, border: `1px solid ${C.border}`, borderRadius: 4, padding: '1px 5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 3 }}
-                                title={testoPieno ? `${label}: ${testoPieno}` : `${label}: ${val}`}
-                              >
-                                {icona && <span aria-hidden="true">{icona}</span>}
-                                <span style={colore ? undefined : { color: C.inkDim }}>{val}</span>
-                              </span>
-                            ) : null;
-
-                            const isUltimoCritInc = ultimoAttaccoCritico && (ultimoAttaccoCritico.id === s.id || ultimoAttaccoCritico.nome === s.nome);
-                            const isAraldiSpell = Boolean(
-                              String(s.id ?? '').startsWith('araldi-') ||
-                              /araldi/i.test(s.note || '') ||
-                              (s.bonus && INCANTESIMI_ARALDI.some(([n]) => n.toLowerCase() === (s.nome || '').trim().toLowerCase()))
-                            );
-
-                            const isNonSelezionata = Boolean(s.catalogo || (classePreparata && s.livello >= 1 && s.preparato === false));
-                            // Grigio su TUTTE le righe non attive (non preparati del PG e
-                            // catalogo), anche nello stato "mancante": lì il bordo verde
-                            // continua a segnalare che resta un incantesimo da scegliere,
-                            // ma la riga è comunque attenuata come le altre non attive.
-                            const attenuaGrigio = isNonSelezionata && !isRowInEccesso;
-
-                            // Icona-interruttore: per gli incantesimi del PG di una classe
-                            // che prepara (livello >= 1) l'icona a sinistra diventa il
-                            // pulsante di preparazione — stessa azione e stessi blocchi
-                            // del tastino "Prep." (cambiaPreparazione). A colori pieni
-                            // se l'incantesimo è preparato, in grigio se è "disattivo".
-                            const isPreparatoRow = s.preparato !== false;
-                            const iconaFaToggle = !s.catalogo && classePreparata && s.livello >= 1;
-                            const iconaToggleBloccata = s.preparato === false && preparatiPieni && !s.bonus;
-                            const iconaIncantesimo = (
-                              <IconaAzione
-                                nome={s.nome}
-                                isSpell={true}
-                                livello={s.livello}
-                                tipoDanno={s.tipoDanno || s.dannoTipo}
-                                tipoFonte={isAraldiSpell ? 'araldi' : ''}
-                                dimensione={22}
-                                style={iconaFaToggle && !isPreparatoRow ? { filter: 'grayscale(1)', opacity: 0.45 } : undefined}
-                              />
-                            );
-
-                            return (
-                              <div
-                                key={s.id}
-                                className={
-                                  isRowInEccesso
-                                    ? 'incantesimo-in-eccesso'
-                                    : (isRowCatalogoMancante || isRowUnpreparedMancante
-                                      ? 'incantesimo-mancante-row'
-                                      : '')
-                                }
-                                style={{
-                                  border: isRowInEccesso
-                                    ? '2px solid var(--c-red)'
-                                    : (isRowCatalogoMancante
-                                      ? '2px solid var(--c-green)'
-                                      : (isRowUnpreparedMancante
-                                        ? '1.5px dashed var(--c-green)'
-                                        : `1px ${isNonSelezionata ? 'dashed' : 'solid'} ${C.border}`)),
-                                  borderRadius: 6,
-                                  padding: '4px 8px',
-                                  background: isRowInEccesso
-                                    ? 'rgba(239,68,68,0.1)'
-                                    : (isRowCatalogoMancante
-                                      ? 'rgba(46,157,77,0.1)'
-                                      : (isRowUnpreparedMancante
-                                        ? 'rgba(46,157,77,0.06)'
-                                        : C.panelLight)),
-                                  boxShadow: isRowInEccesso
-                                    ? '0 0 10px rgba(239,68,68,0.3)'
-                                    : (isRowCatalogoMancante
-                                      ? '0 0 10px rgba(46,157,77,0.3)'
-                                      : (isRowUnpreparedMancante
-                                        ? '0 0 8px rgba(46,157,77,0.2)'
-                                        : 'none')),
-                                  opacity: attenuaGrigio ? 0.58 : 1,
-                                  filter: attenuaGrigio ? 'grayscale(0.75)' : 'none',
-                                  transition: 'all 0.2s ease',
-                                }}
-                              >
-                                <div className="spell-row" style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 6 }}>
-                                  {iconaFaToggle ? (
-                                    <button
-                                      type="button"
-                                      className="icona-prepara"
-                                      onClick={() => cambiaPreparazione(s)}
-                                      disabled={iconaToggleBloccata}
-                                      title={iconaToggleBloccata ? t('spell.max_tooltip') : (isPreparatoRow ? t('spell.preparato_si') : t('spell.preparato_no'))}
-                                      aria-label={`${isPreparatoRow ? t('spell.preparato_si') : t('spell.preparato_no')}: ${s.nome}`}
-                                      aria-pressed={isPreparatoRow}
-                                      style={{ background: 'transparent', border: 'none', padding: 0, margin: 0, display: 'inline-flex', flexShrink: 0, borderRadius: 6, cursor: iconaToggleBloccata ? 'not-allowed' : 'pointer' }}
-                                    >
-                                      {iconaIncantesimo}
-                                    </button>
-                                  ) : iconaIncantesimo}
-                                  <button
-                                    style={{ background: 'transparent', border: 'none', color: isRowInEccesso ? C.red : C.ink, fontWeight: 700, cursor: 'help', textAlign: 'left', padding: 0, fontSize: 13, lineHeight: 1.2, textDecoration: 'underline dotted', textUnderlineOffset: 3, whiteSpace: 'nowrap', flexShrink: 0 }}
-                                    onClick={() => setInfo({
-                                      titolo: `${s.nome || 'Incantesimo'}${s.livello === 0 ? (en ? ' · Cantrip' : ' · Trucchetto') : (en ? ` · Level ${s.livello}` : ` · ${s.livello}° livello`)}`,
-                                      iconaProps: { nome: s.nome, isSpell: true, livello: s.livello, tipoDanno: s.tipoDanno || s.dannoTipo, tipoFonte: isAraldiSpell ? 'araldi' : '', dimensione: 22 },
-                                      testo: testoModal || (en ? 'No description available for this spell.' : 'Nessuna descrizione disponibile per questo incantesimo.')
-                                    })}
-                                  >
-                                    {s.nome || t('menu.senza_nome')}
-                                  </button>
-                                  {isDuplicato && (
-                                    <span
-                                      style={{
-                                        fontSize: 11,
-                                        fontWeight: 700,
-                                        color: '#fff',
-                                        border: '1px solid var(--c-red)',
-                                        background: '#ef4444',
-                                        borderRadius: 6,
-                                        padding: '0 6px',
-                                        whiteSpace: 'nowrap',
-                                        flexShrink: 0,
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: 2,
-                                      }}
-                                      title={lingua === 'en' ? 'Duplicate spell: remove one copy' : 'Incantesimo duplicato: rimuovine una copia'}
-                                    >
-                                      {lingua === 'en' ? 'Duplicate' : 'Duplicato'}
-                                    </span>
-                                  )}
-                                  {isTroppoAlto && (
-                                    <span
-                                      style={{
-                                        fontSize: 11,
-                                        fontWeight: 700,
-                                        color: '#fff',
-                                        border: '1px solid var(--c-red)',
-                                        background: '#ef4444',
-                                        borderRadius: 6,
-                                        padding: '0 6px',
-                                        whiteSpace: 'nowrap',
-                                        flexShrink: 0,
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: 2,
-                                      }}
-                                      title={lingua === 'en' ? `Level too high: you only have slots up to level ${maxSlotLiv}` : `Livello troppo alto: disponi di slot solo fino al ${maxSlotLiv}° livello`}
-                                    >
-                                      {lingua === 'en' ? 'No slot' : 'Senza slot'}
-                                    </span>
-                                  )}
-                                  {isRowInEccesso && !isDuplicato && !isTroppoAlto && (
-                                    <span
-                                      style={{
-                                        fontSize: 11,
-                                        fontWeight: 700,
-                                        color: '#fff',
-                                        border: '1px solid var(--c-red)',
-                                        background: '#ef4444',
-                                        borderRadius: 6,
-                                        padding: '0 6px',
-                                        whiteSpace: 'nowrap',
-                                        flexShrink: 0,
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: 2,
-                                      }}
-                                      title={classePreparata && s.livello >= 1 ? (lingua === 'en' ? 'Excess spell: unprepare or delete' : 'Incantesimo in eccesso: deprepara o elimina') : (lingua === 'en' ? 'Excess spell: remove one' : 'Incantesimo in eccesso: rimuovine uno')}
-                                    >
-                                      {lingua === 'en' ? 'In excess' : 'In eccesso'}
-                                    </span>
-                                  )}
-                                  {isRowUnpreparedMancante && (
-                                    <span
-                                      style={{
-                                        fontSize: 11,
-                                        fontWeight: 700,
-                                        color: C.green,
-                                        border: '1px solid var(--c-green)',
-                                        background: 'rgba(46,157,77,0.14)',
-                                        borderRadius: 6,
-                                        padding: '0 6px',
-                                        whiteSpace: 'nowrap',
-                                        flexShrink: 0,
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: 2,
-                                      }}
-                                      title={lingua === 'en' ? 'Available to prepare' : 'Disponibile da preparare'}
-                                    >
-                                      {lingua === 'en' ? 'To prepare' : 'Da preparare'}
-                                    </span>
-                                  )}
-                                  {s.catalogo && (
-                                    <span
-                                      style={{
-                                        fontSize: 11,
-                                        fontWeight: 700,
-                                        color: isRowCatalogoMancante ? C.green : C.goldDark,
-                                        border: `1px solid ${isRowCatalogoMancante ? C.green : C.goldDark}`,
-                                        background: isRowCatalogoMancante ? 'rgba(46,157,77,0.14)' : 'rgba(201,162,39,0.12)',
-                                        borderRadius: 6,
-                                        padding: '0 4px',
-                                        whiteSpace: 'nowrap',
-                                        flexShrink: 0,
-                                      }}
-                                    >{lingua === 'en' ? 'Catalog' : 'Catalogo'}</span>
-                                  )}
-                                  {s.bonus && (
-                                    <span role="button" tabIndex={0}
-                                      title={isAraldiSpell ? (en ? 'Heralds of the Secret expanded spell list (does not count against class limit)' : 'Lista ampliata degli Araldi del Segreto (non conta nel limite di classe)') : t('spell.bonus_badge_tooltip')}
-                                      style={{
-                                        fontSize: 11,
-                                        fontWeight: 700,
-                                        color: isAraldiSpell ? 'var(--c-araldi, #a45a2a)' : C.goldDark,
-                                        border: `1px solid ${isAraldiSpell ? 'var(--c-araldi-border, #a45a2a)' : C.goldDark}`,
-                                        background: isAraldiSpell ? 'var(--c-araldi-bg, rgba(140, 74, 30, 0.12))' : undefined,
-                                        borderRadius: 6,
-                                        padding: '0 4px',
-                                        cursor: 'pointer',
-                                        whiteSpace: 'nowrap',
-                                        flexShrink: 0,
-                                      }}
-                                      onClick={() => aggiorna({ incantesimiLista: scheda.incantesimiLista.map((x) => (x.id === s.id ? { ...x, bonus: false } : x)) })}
-                                    >✦ {isAraldiSpell ? 'Araldi' : t('spell.bonus_badge')}</span>
-                                  )}
-                                  {/* Chip colorati come nelle Azioni (tempo, distanza, area, concentrazione, rituale, scuola); il resto nella nuvoletta del nome. */}
-                                  <div className="spell-chips" tabIndex={0} role="group" aria-label={tr('Dettagli dell\'incantesimo', 'Spell details')} style={{ display: 'flex', flexWrap: 'nowrap', gap: 4, alignItems: 'center', overflowX: 'auto', flex: '1 1 auto', minWidth: 0, scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                                    {chipIncantesimo('', t('spell.chip_tempo'), tempoLabel, coloreCategoria('tempo', notteAttiva), 'chip-tempo')}
-                                    {chipIncantesimo('', t('spell.chip_gittata'), traduciDato(gittata), coloreCategoria('gittata', notteAttiva), 'chip-gittata')}
-                                    {area && chipIncantesimo('', 'Area', traduciDato(area), coloreCategoria('gittata', notteAttiva), 'chip-area')}
-                                    {isConcRow && chipIncantesimo('', en ? 'Concentration' : 'Concentrazione', en ? 'Concentration' : 'Concentrazione', coloreCategoria('concentrazione', notteAttiva), 'chip-concentrazione')}
-                                    {isRitualeRow && chipIncantesimo('', en ? 'Ritual' : 'Rituale', en ? 'Ritual' : 'Rituale', coloreCategoria('rituale', notteAttiva), 'chip-rituale')}
-                                    {(danno || tipoDanno) && !parseEspressioneDado(danno) && (
-                                      chipIncantesimo(iconaTipoDanno(tipoDanno), 'Danno', [danno, tipoDanno].filter(Boolean).join(' '), coloreCategoria(tipoDanno === 'Guarigione' ? 'guarigione' : 'danno', notteAttiva))
-                                    )}
-                                    {note && (() => {
-                                      const isAraldiNota = (/araldi del segreto.*senza slot.*segreto.*debito/i.test(note) || /lista ampliata araldi/i.test(note) || isAraldiSpell);
-                                      const notaBreve = isAraldiNota
-                                        ? (en ? 'Araldi: 1 Secret/lvl (+1 Debt)' : 'Araldi: 1 Segreto/liv (+1 Debito)')
-                                        : note;
-                                      return chipIncantesimo('', t('spell.chip_note'), notaBreve, isAraldiNota ? 'var(--c-araldi, #a45a2a)' : undefined, 'chip-nota', note);
-                                    })()}
-                                  </div>
-                                  {(haDadoInc || (modIncantatore !== null && isTSInc)) && (
-                                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
-                                      {modIncantatore !== null && isTSInc && (
-                                        <BadgeTiroSalvezza cd={8 + scheda.bonusCompetenza + modIncantatore} caratteristica={caratteristicaTiroSalvezzaIncantesimo(s.nome, s.note)} colore={coloreCategoria('tiroSalvezza', notteAttiva)} />
-                                      )}
-                                      {/* Una cura non ha tiro per colpire: solo il badge del tiro di cura. */}
-                                      {haDadoInc && modIncantatore !== null && !isTSInc && !senzaTiroInc && tipoDanno !== 'Guarigione' && (
-                                        <BadgeTiroColpire
-                                          bonus={scheda.bonusCompetenza + modIncantatore}
-                                          colore={coloreCategoria('attacco', notteAttiva)}
-                                          title={t('spell.tira_attacco')}
-                                          onRoll={() => lanciaD20(`${t('spell.attacco_inc')}: ${s.nome}`, scheda.bonusCompetenza + modIncantatore, { magia: true, attacco: { id: s.id, nome: s.nome, danno, tipoDanno, isSpell: true }, tipoTiro: 'attacco' })}
-                                        />
-                                      )}
-                                      {haDadoInc && (
-                                        <BadgeTiroDanno
-                                          danno={danno}
-                                          tipoDanno={tipoDanno}
-                                          colore={tipoDanno === 'Guarigione' ? coloreCategoria('guarigione', notteAttiva) : undefined}
-                                          critico={!!isUltimoCritInc}
-                                          title={isUltimoCritInc ? `Critico attivo: tira i danni del critico (${danno} ×2)` : t('tip.tira_danno_inc')}
-                                          onRoll={() => {
-                                            tiraDanniPerAttacco({ id: s.id, nome: s.nome, danno, tipoDanno, isSpell: true }, !!isUltimoCritInc);
-                                            setUltimoAttaccoCritico(null);
-                                          }}
-                                        />
-                                      )}
-                                    </div>
-                                  )}
-                                  <div className="spell-azioni" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0, marginLeft: 'auto' }}>
-                                    {/famiglio|evoca|spiriti|spirit|elementale|summon|conjure|destriero|steed|trova|omuncolo|guardiano/i.test(s.nome || '') && (
-                                      <button
-                                        type="button"
-                                        style={{ ...styles.buttonRiga, color: C.goldDark, borderColor: C.gold, background: 'rgba(201,162,39,0.12)' }}
-                                        title={lingua === 'en' ? 'Open the summon/companion catalog for this spell' : 'Apri il catalogo evocazioni/compagni per questo incantesimo'}
-                                        aria-label={lingua === 'en' ? 'Summon: open the catalog' : 'Evoca: apri il catalogo'}
-                                        onClick={() => {
-                                          setFiltroCompagnoCat(/animal|bestie|beast/i.test(s.nome || '') ? 'bestie' : 'evocazioni');
-                                          setCercaCompagnoText('');
-                                          setMostraModalAggiungiCompagno(true);
-                                        }}
-                                      >
-                                        {lingua === 'en' ? 'Summon' : 'Evoca'}
-                                      </button>
-                                    )}
-                                    {/metamorfosi|polymorph/i.test(s.nome || '') && (
-                                      <button
-                                        type="button"
-                                        style={{ ...styles.buttonRiga, color: C.goldDark, borderColor: C.gold, background: 'rgba(201,162,39,0.12)' }}
-                                        title={lingua === 'en' ? 'Open the polymorph catalog (choose the creature to become)' : 'Apri il catalogo Metamorfosi (scegli la creatura da assumere)'}
-                                        aria-label={lingua === 'en' ? 'Polymorph: open the catalog' : 'Metamorfosi: apri il catalogo'}
-                                        onClick={() => setTabTrasformazione('metamorfosi')}
-                                      >
-                                        {lingua === 'en' ? 'Polymorph' : 'Metamorfosi'}
-                                      </button>
-                                    )}
-                                    {/ingrandire|ridurre|enlarge|reduce/i.test(s.nome || '') && (
-                                      <div style={{ display: 'inline-flex', gap: 3, alignItems: 'center' }}>
-                                        <button
-                                          type="button"
-                                          style={{
-                                            ...styles.buttonRiga,
-                                            color: scheda.effettoTaglia === 'ingrandito' ? '#fff' : C.green,
-                                            background: scheda.effettoTaglia === 'ingrandito' ? (C.green || '#2e7d32') : 'transparent',
-                                            borderColor: C.green || C.green,
-                                          }}
-                                          title={tr('Attiva Ingrandire: +1 taglia, +1d4 danni armi, vantaggio prove/TS FOR, carico raddoppiato', 'Turn on Enlarge: +1 size, +1d4 weapon damage, advantage on STR checks/saves, carrying capacity doubled')}
-                                          onClick={() => aggiorna({ effettoTaglia: scheda.effettoTaglia === 'ingrandito' ? null : 'ingrandito' })}
-                                        >
-                                          {scheda.effettoTaglia === 'ingrandito' ? 'Ingrandito' : 'Ingrandisci'}
-                                        </button>
-                                        <button
-                                          type="button"
-                                          style={{
-                                            ...styles.buttonRiga,
-                                            color: scheda.effettoTaglia === 'ridotto' ? '#fff' : C.red,
-                                            background: scheda.effettoTaglia === 'ridotto' ? (C.red || '#c0392b') : 'transparent',
-                                            borderColor: C.red || C.red,
-                                          }}
-                                          title={tr('Attiva Ridurre: -1 taglia, -1d4 danni armi, svantaggio prove/TS FOR, carico dimezzato', 'Turn on Reduce: -1 size, -1d4 weapon damage, disadvantage on STR checks/saves, carrying capacity halved')}
-                                          onClick={() => aggiorna({ effettoTaglia: scheda.effettoTaglia === 'ridotto' ? null : 'ridotto' })}
-                                        >
-                                          {scheda.effettoTaglia === 'ridotto' ? 'Ridotto' : 'Riduci'}
-                                        </button>
-                                      </div>
-                                    )}
-                                    {s.catalogo ? (
-                                      <button
-                                        type="button"
-                                        style={{
-                                          ...styles.buttonRiga,
-                                          color: isRowCatalogoMancante ? '#fff' : C.onGold,
-                                          background: isRowCatalogoMancante ? '#2e9d4d' : C.goldDark,
-                                          borderColor: isRowCatalogoMancante ? C.green : C.goldDark,
-                                          boxShadow: isRowCatalogoMancante ? '0 0 6px rgba(46,157,77,0.4)' : 'none',
-                                        }}
-                                        title={lingua === 'en' ? 'Add this spell to your character sheet' : 'Aggiungi questo incantesimo alla tua scheda'}
-                                        onClick={() => cambiaPreparazione(s)}
-                                      >
-                                        {lingua === 'en' ? 'Add' : 'Aggiungi'}
-                                      </button>
-                                    ) : (
-                                      <>
-                                        {classePreparata && s.livello >= 1 && (
-                                          <button
-                                            type="button"
-                                            style={{
-                                              ...styles.buttonRiga,
-                                              color: isRowInEccesso ? '#fff' : (s.preparato !== false ? C.goldDark : (isRowUnpreparedMancante ? C.green : C.inkDim)),
-                                              background: isRowInEccesso ? '#ef4444' : (s.preparato !== false ? 'rgba(201,162,39,0.12)' : (isRowUnpreparedMancante ? 'rgba(46,157,77,0.15)' : 'transparent')),
-                                              borderColor: isRowInEccesso ? C.red : (s.preparato !== false ? C.goldDark : (isRowUnpreparedMancante ? C.green : C.border)),
-                                              boxShadow: isRowInEccesso ? '0 0 6px rgba(239,68,68,0.4)' : (isRowUnpreparedMancante ? '0 0 6px rgba(46,157,77,0.3)' : 'none'),
-                                            }}
-                                            title={s.preparato === false && preparatiPieni && !s.bonus ? t('spell.max_tooltip') : (s.preparato !== false ? t('spell.preparato_si') : t('spell.preparato_no'))}
-                                            disabled={s.preparato === false && preparatiPieni && !s.bonus}
-                                            onClick={() => cambiaPreparazione(s)}
-                                          >
-                                            {s.preparato !== false ? (lingua === 'en' ? 'Prep.' : 'Prep.') : (isRowUnpreparedMancante ? (lingua === 'en' ? 'Prepare' : 'Prepara') : (lingua === 'en' ? 'Not prep.' : 'Non prep.'))}
-                                          </button>
-                                        )}
-                                        <button
-                                          type="button"
-                                          className={isRowInEccesso ? undefined : 'btn-elimina-riga'}
-                                          style={{
-                                            ...styles.buttonRiga,
-                                            // Staccato dagli altri pulsanti e neutro finché non serve:
-                                            // il rosso pieno resta solo se l'incantesimo è in eccesso.
-                                            marginLeft: 8,
-                                            color: isRowInEccesso ? '#fff' : C.inkDim,
-                                            background: isRowInEccesso ? '#ef4444' : 'transparent',
-                                            borderColor: isRowInEccesso ? C.red : C.border,
-                                            boxShadow: isRowInEccesso ? '0 0 6px rgba(239,68,68,0.4)' : 'none',
-                                          }}
-                                          title={t('tip.elimina_inc')}
-                                          aria-label={`${t('tip.elimina_inc')}: ${s.nome}`}
-                                          onClick={() => {
-                                            setConferma({
-                                              titolo: t('spell.elimina_titolo') || 'Elimina incantesimo',
-                                              testo: t('spell.elimina_testo', { nome: s.nome }),
-                                              onConferma: () => aggiorna({ incantesimiLista: scheda.incantesimiLista.filter((x) => x.id !== s.id) }),
-                                            });
-                                          }}
-                                        >
-                                          {isRowInEccesso ? t('spell.rimuovi_btn') : t('spell.elimina_btn')}
-                                        </button>
-                                      </>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          })}
+                          {spellsDaMostrare.map((s) => renderRigaIncantesimo(s, liv, isEccessoLiv, isMancanteLiv))}
                           {!chiuso && AddControl(liv)}
                         </div>
                       )}
@@ -15563,6 +15574,33 @@ export default function App() {
                           {AddControl(liv)}
                         </div>
                       )}
+                    </div>
+                  );
+                };
+                // Candidati da preparare: blocco unico sotto tutti i livelli,
+                // visibile solo quando il conteggio dei preparati e sotto il
+                // massimo. Una sola lista alfabetica (A-Z) invece dei gruppi
+                // per livello: compare da sola appena si libera un posto tra
+                // i preparati, senza tocchi in piu, e si nasconde di nuovo
+                // appena il conteggio torna al massimo.
+                const renderCandidati = () => {
+                  if (!classePreparata || preparatiPieni) return null;
+                  const candidati = incantesimiVisualizzati
+                    .filter((s) => s.catalogo && Number(s.livello || 0) >= 1 && match(s))
+                    .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), lingua));
+                  if (candidati.length === 0) return null;
+                  return (
+                    <div style={{ marginTop: 16 }}>
+                      <div className="sottosezione-titolo" style={{ display: 'grid', gridTemplateColumns: 'minmax(28px, 1fr) auto minmax(28px, 1fr)', alignItems: 'center', columnGap: 6, marginBottom: 8 }}>
+                        <div />
+                        <h3 style={{ ...styles.panelTitle, margin: 0, padding: 0, color: C.ink, textAlign: 'center', justifySelf: 'center', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+                          {lingua === 'en' ? 'Available to prepare' : 'Da preparare'}
+                        </h3>
+                        <div />
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                        {candidati.map((s) => renderRigaIncantesimo(s, Number(s.livello || 0), false, incMancanti, true))}
+                      </div>
                     </div>
                   );
                 };
@@ -15633,6 +15671,7 @@ export default function App() {
                       </div>
                     )}
                     {livelliInc.map((liv) => renderLivello(liv))}
+                    {renderCandidati()}
                   </>
                 );
                 })()}

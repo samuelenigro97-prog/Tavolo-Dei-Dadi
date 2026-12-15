@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.133.0',
+    voci: {
+      it: [
+        'Incantesimi: quando hai un posto libero tra i preparati, sotto i livelli si apre da solo il blocco «Da preparare»: una sola lista alfabetica (A-Z) di tutti gli incantesimi sceglibili della tua classe, con il livello indicato su ogni riga, pronti da preparare con un tocco.',
+      ],
+      en: [
+        'Spells: when you have a free prepared slot, an "Available to prepare" block now opens by itself below the levels: a single alphabetical (A-Z) list of every spell your class can choose, with the level shown on each row, ready to prepare with one tap.',
+      ],
+    },
+  },
+  {
     versione: '4.132.0',
     voci: {
       it: [

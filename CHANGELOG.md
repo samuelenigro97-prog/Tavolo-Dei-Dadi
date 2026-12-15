@@ -2,6 +2,14 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.133.0] – 2026-12-15
+
+### Cambiato
+- **Incantesimi: i candidati da preparare stanno in un unico blocco alfabetico sotto i livelli**:
+  - Prima, sotto il cap di preparazione, gli incantesimi sceglibili comparivano divisi nei gruppi di ogni livello, e nei gruppi ridotti restavano nascosti finché non si espandeva il livello.
+  - Ora, appena si libera un posto tra i preparati, sotto tutti i livelli si apre da solo il blocco «Da preparare»: una sola lista con tutti gli incantesimi sceglibili della classe, in ordine alfabetico (A-Z) invece che per livello, ognuno con l'etichetta del suo livello e il pulsante «Aggiungi».
+  - Nei gruppi per livello restano solo gli incantesimi del personaggio; quando il conteggio dei preparati torna al massimo, il blocco dei candidati si nasconde di nuovo da solo, come prima.
+
 ## [4.132.0] – 2026-12-15
 
 ### Cambiato

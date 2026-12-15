@@ -78,7 +78,7 @@ test.describe('Incantesimi', () => {
     await expect(page.locator('.spell-row').filter({ has: page.getByRole('button', { name: 'Metamorfosi', exact: true }) })).toHaveCount(1);
   });
 
-  test('druido livello 10: ogni livello (Trucchetti e 1°-9°) fonde incantesimi del PG in alto (A-Z) e catalogo sotto (A-Z)', async ({ page }) => {
+  test('druido livello 10: nei gruppi per livello solo gli incantesimi del PG (A-Z); i candidati in un unico blocco alfabetico sotto i livelli', async ({ page }) => {
     // Il PG di esempio è al cap di preparazione (15/15) e i candidati del
     // catalogo compaiono solo sotto il cap: alzo il massimo salvato per
     // portare il PG sotto il cap, come nel test del grigio qui sotto.
@@ -90,32 +90,33 @@ test.describe('Incantesimi', () => {
     });
     await page.reload();
     await chiudiMenuIniziale(page);
-    for (let liv = 1; liv <= 9; liv += 1) {
-      await expect(page.getByText(new RegExp(`^${liv}° livello$`, 'i')).last()).toBeVisible();
-    }
+    await expect(page.getByText(/^1° livello$/i).last()).toBeVisible();
+
+    // Nel gruppo di 1° livello non ci sono più righe di catalogo: solo gli
+    // incantesimi del PG, in ordine alfabetico (il nome sta nel bottone con
+    // la sottolineatura puntinata: il primo bottone della riga è l'icona
+    // di preparazione, senza testo).
     const blocco1 = page.locator('div').filter({ has: page.locator('span', { hasText: /^1° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
-    await expect(blocco1.getByText('Catalogo', { exact: true }).first()).toBeVisible();
-    const blocco9 = page.locator('div').filter({ has: page.locator('span', { hasText: /^9° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
-    await expect(blocco9.getByText('Catalogo', { exact: true }).first()).toBeVisible();
-
-    const primoCatalogoIdx = await blocco1.locator('.spell-row').evaluateAll((rows) =>
-      rows.findIndex((r) => r.textContent?.includes('Catalogo'))
-    );
-    expect(primoCatalogoIdx).toBeGreaterThan(0);
-
-    // Il nome sta nel bottone con la sottolineatura puntinata (il primo bottone
-    // della riga ora è l'icona-interruttore di preparazione, senza testo).
-    const nomiPg = await blocco1.locator('.spell-row').evaluateAll(
-      (rows, idx) => rows.slice(0, idx).map((r) => [...r.querySelectorAll('button')].find((b) => (b.style.textDecoration || '').includes('underline'))?.textContent?.trim() || ''),
-      primoCatalogoIdx
+    await expect(blocco1.getByText('Catalogo', { exact: true })).toHaveCount(0);
+    const nomiPg = await blocco1.locator('.spell-row').evaluateAll((rows) =>
+      rows.map((r) => [...r.querySelectorAll('button')].find((b) => (b.style.textDecoration || '').includes('underline'))?.textContent?.trim() || '')
     );
     const nomiPgOrdinati = [...nomiPg].sort((a, b) => a.localeCompare(b, 'it'));
     expect(nomiPg).toEqual(nomiPgOrdinati);
 
-    const nomiCat = await blocco1.locator('.spell-row').evaluateAll(
-      (rows, idx) => rows.slice(idx).map((r) => [...r.querySelectorAll('button')].find((b) => (b.style.textDecoration || '').includes('underline'))?.textContent?.trim() || ''),
-      primoCatalogoIdx
-    );
+    // I candidati stanno in UN SOLO blocco sotto i livelli, con la sua
+    // intestazione: tutti di catalogo, in un unico ordine alfabetico A-Z
+    // (non più divisi per livello), ognuno con l'etichetta del suo livello.
+    const bloccoCandidati = page.locator('div').filter({ has: page.getByRole('heading', { name: 'Da preparare' }) }).filter({ has: page.locator('.spell-row') }).last();
+    await expect(bloccoCandidati).toBeVisible();
+    const righe = await bloccoCandidati.locator('.spell-row').evaluateAll((rows) => rows.map((r) => ({
+      nome: [...r.querySelectorAll('button')].find((b) => (b.style.textDecoration || '').includes('underline'))?.textContent?.trim() || '',
+      testo: r.textContent || '',
+    })));
+    expect(righe.length).toBeGreaterThan(18); // più dei soli candidati di 1° livello (18)
+    expect(righe.every((x) => x.testo.includes('Catalogo'))).toBe(true);
+    expect(righe.every((x) => /° liv\./.test(x.testo))).toBe(true);
+    const nomiCat = righe.map((x) => x.nome);
     const nomiCatOrdinati = [...nomiCat].sort((a, b) => a.localeCompare(b, 'it'));
     expect(nomiCat).toEqual(nomiCatOrdinati);
   });
@@ -132,38 +133,50 @@ test.describe('Incantesimi', () => {
     await expect(riga).toHaveCount(1);
     await expect(icona).toHaveAttribute('aria-pressed', 'false');
 
-    // Nel gruppo il disattivo sta sotto tutti i preparati del PG e sopra il catalogo.
+    // Nel gruppo il disattivo sta sotto tutti i preparati del PG.
     const stato = await blocco1.locator('.spell-row').evaluateAll((rows) => rows.map((r) => ({
       nome: [...r.querySelectorAll('button')].find((b) => (b.style.textDecoration || '').includes('underline'))?.textContent?.trim() || '',
-      catalogo: (r.textContent || '').includes('Catalogo'),
       pressed: r.querySelector('button.icona-prepara')?.getAttribute('aria-pressed') ?? null,
     })));
     const idxDisattivo = stato.findIndex((x) => x.nome === 'Parola di Guarigione');
-    const idxCatalogo = stato.findIndex((x) => x.catalogo);
     expect(idxDisattivo).toBeGreaterThanOrEqual(0);
-    expect(idxCatalogo).toBeGreaterThan(idxDisattivo);
-    expect(stato.slice(0, idxDisattivo).every((x) => x.catalogo || x.pressed !== 'false')).toBe(true);
+    expect(stato.slice(0, idxDisattivo).every((x) => x.pressed !== 'false')).toBe(true);
 
-    // Dalla stessa icona si riprepara.
+    // I candidati NON stanno più nel gruppo: sotto il cap compaiono nel
+    // blocco unico «Da preparare» sotto i livelli.
+    await expect(blocco1.getByText('Catalogo', { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Da preparare' })).toBeVisible();
+
+    // Dalla stessa icona si riprepara: tornati al cap (15/15) il blocco dei
+    // candidati si nasconde di nuovo da solo.
     await icona.click();
     await expect(icona).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('heading', { name: 'Da preparare' })).toHaveCount(0);
   });
 
-  test('a cap pieno i candidati del catalogo sono nascosti; dispreparando un incantesimo compaiono tutti, in grigio', async ({ page }) => {
+  test('a cap pieno i candidati del catalogo sono nascosti; dispreparando un incantesimo compaiono tutti insieme nel blocco unico, in grigio', async ({ page }) => {
     // PG di esempio: druido liv. 10 al cap di preparazione (15/15).
     const blocco1 = page.locator('div').filter({ has: page.locator('span', { hasText: /^1° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
-    const righeCatalogo = blocco1.locator('.spell-row').filter({ has: page.getByText('Catalogo', { exact: true }) });
+    // Le righe di catalogo si contano DENTRO il blocco dei candidati: nel
+    // gruppo dei Trucchetti restano sempre le voci di catalogo di livello 0
+    // (non sono candidati da preparare e non seguono il cap).
+    const bloccoCandidati = page.locator('div').filter({ has: page.getByRole('heading', { name: 'Da preparare' }) }).filter({ has: page.locator('.spell-row') }).last();
+    const righeCatalogo = bloccoCandidati.locator('.spell-row');
     await expect(righeCatalogo).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Da preparare' })).toHaveCount(0);
 
     // Disprepara Parola di Guarigione dall'icona: il conteggio scende sotto il cap.
     const riga = blocco1.locator('.spell-row').filter({ has: page.getByRole('button', { name: 'Parola di Guarigione', exact: true }) });
     await riga.locator('button.icona-prepara').click();
     await expect(riga.locator('button.icona-prepara')).toHaveAttribute('aria-pressed', 'false');
 
-    // I candidati di 1° livello ci sono tutti: la lista del druido di 1°
-    // livello ha 22 incantesimi, 4 sono già del PG -> 18 righe di catalogo,
-    // attenuate in grigio come le altre righe non attive.
-    await expect(righeCatalogo).toHaveCount(18);
+    // I candidati compaiono tutti insieme nel blocco unico sotto i livelli:
+    // sono più dei soli 18 di 1° livello (la lista del druido di 1° livello
+    // ha 22 incantesimi, 4 già del PG), perché ora coprono tutti i livelli,
+    // e sono attenuati in grigio come le altre righe non attive.
+    await expect(page.getByRole('heading', { name: 'Da preparare' })).toBeVisible();
+    await expect(righeCatalogo.first()).toBeVisible();
+    expect(await righeCatalogo.count()).toBeGreaterThan(18);
     const stile = await righeCatalogo.first().evaluate((r) => {
       const cs = getComputedStyle(r.parentElement);
       return { opacity: cs.opacity, filter: cs.filter };
@@ -172,7 +185,7 @@ test.describe('Incantesimi', () => {
     expect(stile.filter).toContain('grayscale');
 
     // Preparando un candidato con il suo pulsante "Aggiungi" si torna al
-    // cap (15/15): la lista dei candidati si nasconde di nuovo da sola,
+    // cap (15/15): il blocco dei candidati si nasconde di nuovo da solo,
     // senza interruttori manuali.
     await righeCatalogo.first().getByRole('button', { name: 'Aggiungi', exact: true }).click();
     await expect(righeCatalogo).toHaveCount(0);
@@ -196,8 +209,14 @@ test.describe('Incantesimi', () => {
       const cs = getComputedStyle(r.parentElement);
       return { catalogo: (r.textContent || '').includes('Catalogo'), opacity: cs.opacity, filter: cs.filter };
     }));
-    const rigaCatalogo = stili.find((x) => x.catalogo);
     const rigaPreparata = stili.find((x) => !x.catalogo);
+    // Le righe di catalogo ora stanno nel blocco unico dei candidati.
+    const bloccoCandidati = page.locator('div').filter({ has: page.getByRole('heading', { name: 'Da preparare' }) }).filter({ has: page.locator('.spell-row') }).last();
+    const stiliCat = await bloccoCandidati.locator('.spell-row').evaluateAll((rows) => rows.map((r) => {
+      const cs = getComputedStyle(r.parentElement);
+      return { opacity: cs.opacity, filter: cs.filter };
+    }));
+    const rigaCatalogo = stiliCat[0];
     expect(rigaCatalogo).toBeTruthy();
     expect(rigaCatalogo.opacity).toBe('0.58');
     expect(rigaCatalogo.filter).toContain('grayscale');
