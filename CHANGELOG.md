@@ -2,6 +2,21 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.130.4] – 2026-12-15
+
+### Cambiato
+- **Il risultato del tiro scende dalla barra in alto**:
+  - Il pannello con dado e totale non è più un riquadro separato: è agganciato sotto la barra superiore e, quando tiri, scende da lì con un'animazione di apertura.
+  - Contenuto, pulsante di chiusura e chiusura toccando fuori dal pannello restano quelli di prima.
+- **Incantesimi: in grigio tutte le righe non attive, catalogo incluso**:
+  - Anche le righe del catalogo ora sono attenuate in grigio come gli incantesimi non preparati, in ogni livello e anche quando restano incantesimi da scegliere (il bordo verde continua a segnalarlo, ma la riga è in grigio).
+  - Le righe preparate restano a colori pieni.
+
+### Aggiunto
+- **Vaelion: Mantello Elfico equipaggiato**:
+  - Vaelion ora indossa il Mantello Elfico (vantaggio alle prove di Furtività per nascondersi; chi cerca di vederlo ha svantaggio a Percezione), in sintonia al posto del Mantello della Protezione.
+  - Il Mantello della Protezione resta nell'inventario, non indossato: senza il suo +1 la CA di Vaelion scende di 1.
+
 ## [4.130.3] – 2026-12-15
 
 ### Aggiunto

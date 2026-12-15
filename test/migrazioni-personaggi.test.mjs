@@ -27,23 +27,56 @@ function personaggioBase(overrides = {}) {
   };
 }
 
-test('fixEquipaggiamentoVaelion: equipaggia e imposta la sintonia per Mantello/Perla/Guanti', () => {
+test('fixEquipaggiamentoVaelion: Mantello Elfico equipaggiato e in sintonia, Protezione in inventario disequipaggiata', () => {
   const s = personaggioBase({
     inventario: [
-      { nome: 'Mantello della Protezione' },
+      { nome: 'Mantello della Protezione', equip: true },
       { nome: 'Guanti del Potere' },
       { nome: 'Perla del Potere' },
     ],
+    sintonia: ['Mantello della Protezione', 'Perla del Potere', 'Guanti della Forza Orchesca'],
   });
   const roster = { personaggi: { pg1: s } };
   fixEquipaggiamentoVaelion(roster);
 
-  assert.equal(s.inventario[0].equip, true);
+  // La Protezione resta in inventario, disequipaggiata, con i suoi campi intatti.
+  assert.equal(s.inventario[0].equip, false);
   assert.equal(s.inventario[0].effettoMeccanico, 'classe_armatura_tiri_salvezza_1');
+  assert.equal(s.inventario[0].richiedeSintonia, true);
   assert.equal(s.inventario[1].nome, 'Guanti della Forza Orchesca'); // rinominati
   assert.equal(s.inventario[1].effettoMeccanico, 'forza_impostata_19');
   assert.equal(s.inventario[2].equip, true);
-  assert.deepEqual(s.sintonia, ['Mantello della Protezione', 'Perla del Potere', 'Guanti della Forza Orchesca']);
+  // Il Mantello Elfico viene aggiunto, equipaggiato e sintonizzato.
+  const elfico = s.inventario.find((o) => o.nome === 'Mantello Elfico');
+  assert.ok(elfico, 'il Mantello Elfico deve essere aggiunto all\u2019inventario');
+  assert.equal(elfico.equip, true);
+  assert.equal(elfico.richiedeSintonia, true);
+  assert.equal(elfico.peso, 0.5);
+  assert.equal(elfico.effettoMeccanico, undefined);
+  // Sintonia: lo slot della Protezione passa all\u2019Elfico, gli altri due restano (3/3).
+  assert.equal(s.sintonia.length, 3);
+  assert.ok(s.sintonia.includes('Mantello Elfico'));
+  assert.ok(s.sintonia.includes('Perla del Potere'));
+  assert.ok(s.sintonia.includes('Guanti della Forza Orchesca'));
+  assert.ok(!s.sintonia.some((x) => /protezione/i.test(x)));
+});
+
+test('fixEquipaggiamentoVaelion: idempotente — una seconda passata non duplica il Mantello Elfico', async () => {
+  const { VAELION_JSON } = await import('../src/data/esempi.js');
+  const s = JSON.parse(JSON.stringify(VAELION_JSON));
+  // Nel salvataggio reale la sintonia è già un array (normalizzata al caricamento).
+  s.sintonia = ['Mantello della Protezione', 'Perla del Potere', 'Guanti della Forza Orchesca'];
+  const vecchioMantello = s.inventario.find((o) => /mantello (?:della |di )?prot/i.test(o.nome));
+  vecchioMantello.equip = true;
+  s.inventario = s.inventario.filter((o) => o.nome !== 'Mantello Elfico');
+  const roster = { personaggi: { 'pg-vaelion': s } };
+  fixEquipaggiamentoVaelion(roster);
+  fixEquipaggiamentoVaelion(roster);
+
+  assert.equal(s.inventario.filter((o) => o.nome === 'Mantello Elfico').length, 1);
+  assert.equal(s.inventario.find((o) => o.nome === 'Mantello Elfico').equip, true);
+  assert.equal(s.inventario.find((o) => /mantello (?:della |di )?prot/i.test(o.nome)).equip, false);
+  assert.deepEqual([...s.sintonia].sort(), ['Guanti della Forza Orchesca', 'Mantello Elfico', 'Perla del Potere']);
 });
 
 test('fixEquipaggiamentoVaelion: non tocca personaggi con un altro nome', () => {

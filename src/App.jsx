@@ -2041,7 +2041,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.130.3';
+const APP_VERSION = '4.130.4';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -10435,7 +10435,7 @@ export default function App() {
           })()}
         </section>
 
-        {/* Banner animato del tiro (appare sempre ordinatamente SOTTO la barra fissa) */}
+        {/* Banner animato del tiro: scende dalla barra fissa, agganciato sotto di essa (vedi .barra-tiro in stili.js) */}
         {(rolling || tiro || danni) && (
           <div ref={barraTiroRef} className={`barra-tiro no-stampa ${!rolling && (tiro?.naturale === 20 || danni?.critico) ? 'critico-animato' : ''}`} style={{ ...styles.rollBar, marginBottom: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%' }}>
@@ -15155,7 +15155,11 @@ export default function App() {
                             );
 
                             const isNonSelezionata = Boolean(s.catalogo || (classePreparata && s.livello >= 1 && s.preparato === false));
-                            const attenuaGrigio = isNonSelezionata && !isRowCatalogoMancante && !isRowUnpreparedMancante && !isRowInEccesso;
+                            // Grigio su TUTTE le righe non attive (non preparati del PG e
+                            // catalogo), anche nello stato "mancante": lì il bordo verde
+                            // continua a segnalare che resta un incantesimo da scegliere,
+                            // ma la riga è comunque attenuata come le altre non attive.
+                            const attenuaGrigio = isNonSelezionata && !isRowInEccesso;
 
                             // Icona-interruttore: per gli incantesimi del PG di una classe
                             // che prepara (livello >= 1) l'icona a sinistra diventa il

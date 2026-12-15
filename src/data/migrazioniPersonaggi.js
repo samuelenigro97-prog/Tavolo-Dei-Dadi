@@ -53,15 +53,24 @@ export const FORMA_AQUILA_GIGANTE_VAELION = {
   ritratto: RITRATTO_AQUILA_GIGANTE_VAELION,
 };
 
-/** Assicura equipaggiamento e sintonia corretti per Mantello, Perla e Guanti di Vaelion. */
+/** Assicura equipaggiamento e sintonia corretti per i mantelli, la Perla e i Guanti di Vaelion. */
 export function fixEquipaggiamentoVaelion(roster) {
   for (const k of Object.keys(roster.personaggi)) {
     const s = roster.personaggi[k];
     if (!s || !/vaelion/i.test(s.nome || '')) continue;
     if (Array.isArray(s.inventario)) {
+      let haMantelloElfico = false;
       for (const o of s.inventario) {
-        if (/mantello (?:della |di )?prot/i.test(o.nome || '')) {
+        if (/mantello elfico|mantella elfic|cloak of elvenkind/i.test(o.nome || '')) {
+          haMantelloElfico = true;
           o.equip = true;
+          o.richiedeSintonia = true;
+        } else if (/mantello (?:della |di )?prot/i.test(o.nome || '')) {
+          // Il Mantello della Protezione resta nell'inventario ma NON è più
+          // indossato: al suo posto Vaelion porta il Mantello Elfico.
+          // effettoMeccanico e richiedeSintonia restano sulla voce: descrivono
+          // l'oggetto e sono inerti finché non è equipaggiato e in sintonia.
+          o.equip = false;
           o.richiedeSintonia = true;
           o.effettoMeccanico = 'classe_armatura_tiri_salvezza_1';
         } else if (/guanti/i.test(o.nome || '')) {
@@ -74,9 +83,25 @@ export function fixEquipaggiamentoVaelion(roster) {
           o.richiedeSintonia = true;
         }
       }
+      if (!haMantelloElfico) {
+        s.inventario.push({
+          id: 'v-inv-mantello-elfico',
+          nome: 'Mantello Elfico',
+          qta: 1,
+          peso: 0.5,
+          equip: true,
+          richiedeSintonia: true,
+          categoria: 'Oggetto Magico',
+          descrizione: 'Vantaggio alle prove di Furtività per nascondersi; le prove di Saggezza (Percezione) per vederti hanno svantaggio.',
+        });
+      }
     }
-    const defaultSintoniaVaelion = ['Mantello della Protezione', 'Perla del Potere', 'Guanti della Forza Orchesca'];
-    if (!Array.isArray(s.sintonia) || s.sintonia.length === 0) {
+    // Sintonia: lo slot del Mantello della Protezione passa al Mantello Elfico
+    // (gli slot restano 3/3: Elfico, Perla del Potere, Guanti della Forza Orchesca).
+    if (!Array.isArray(s.sintonia)) s.sintonia = [];
+    s.sintonia = s.sintonia.filter((x) => !/mantello (?:della |di )?prot/i.test(String(x)));
+    const defaultSintoniaVaelion = ['Mantello Elfico', 'Perla del Potere', 'Guanti della Forza Orchesca'];
+    if (s.sintonia.length === 0) {
       s.sintonia = [...defaultSintoniaVaelion];
     } else {
       for (const voce of defaultSintoniaVaelion) {

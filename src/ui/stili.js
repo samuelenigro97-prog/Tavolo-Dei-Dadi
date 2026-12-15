@@ -2410,7 +2410,17 @@ tbody tr:hover, .riga-azione:hover {
   border: 1.5px solid var(--c-bordo-barra, var(--c-border)) !important;
   border-radius: 12px !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.16), 0 1px 4px rgba(0, 0, 0, 0.08) !important;
-  animation: apparizioneDolce 0.24s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  /* Il risultato non è più un riquadro a parte: il pannello è agganciato alla
+     barra in alto (infila il bordo superiore sotto il suo bordo inferiore,
+     che lo copre grazie allo z-index maggiore) e all'apparizione scende da
+     lì con la stessa animazione della modalità a scomparsa (tiro-da-barra).
+     Il padding-top maggiorato compensa la parte infilata sotto la barra. */
+  margin-top: -19px !important;
+  padding-top: 19px !important;
+  border-top: none !important;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+  animation: tiro-da-barra 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
   will-change: transform, opacity;
 }
 

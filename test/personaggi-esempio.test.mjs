@@ -32,7 +32,10 @@ test('Vaelion (5.0): attacchi di Forza con i Guanti (FOR 19), Morsa del Gelo 2d6
   assert.equal(livelliSpell(VAELION_JSON).length, mod(20) + 10);
   assert.equal(trucchetti(VAELION_JSON).length, 4);
   assert.deepEqual(slotTot(VAELION_JSON), slotAttesi(slotDaClasseLivello('Druido', 10)));
-  assert.equal(caTotale(VAELION_JSON), 19);
+  // CA 18: corazza media 14 + DES (+2, tetto media) + scudo +2. Il Mantello
+  // della Protezione non è più indossato (al suo posto il Mantello Elfico,
+  // che non dà bonus alla CA): il suo +1 non si conta più.
+  assert.equal(caTotale(VAELION_JSON), 18);
   assert.match(VAELION_JSON.addestramento.armi, /randelli/);
 });
 

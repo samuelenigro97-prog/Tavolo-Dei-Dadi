@@ -137,6 +137,33 @@ test.describe('Incantesimi', () => {
     await icona.click();
     await expect(icona).toHaveAttribute('aria-pressed', 'true');
   });
+
+  test('tutte le righe non attive sono in grigio, catalogo incluso, anche con incantesimi ancora da scegliere', async ({ page }) => {
+    // Forza lo stato "mancante" (massimo altissimo: restano incantesimi da
+    // scegliere). In quello stato le righe di catalogo prima NON erano
+    // attenuate: ora devono essere in grigio come tutte le altre non attive,
+    // mentre le preparate restano a colori pieni.
+    await page.evaluate(() => {
+      const r = JSON.parse(localStorage.getItem('scheda-interattiva:v1'));
+      const pg = r.personaggi[r.attivo];
+      pg.maxIncantesimi = 99;
+      localStorage.setItem('scheda-interattiva:v1', JSON.stringify(r));
+    });
+    await page.reload();
+    await chiudiMenuIniziale(page);
+    const blocco1 = page.locator('div').filter({ has: page.locator('span', { hasText: /^1° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
+    const stili = await blocco1.locator('.spell-row').evaluateAll((rows) => rows.map((r) => {
+      const cs = getComputedStyle(r.parentElement);
+      return { catalogo: (r.textContent || '').includes('Catalogo'), opacity: cs.opacity, filter: cs.filter };
+    }));
+    const rigaCatalogo = stili.find((x) => x.catalogo);
+    const rigaPreparata = stili.find((x) => !x.catalogo);
+    expect(rigaCatalogo).toBeTruthy();
+    expect(rigaCatalogo.opacity).toBe('0.58');
+    expect(rigaCatalogo.filter).toContain('grayscale');
+    expect(rigaPreparata.opacity).toBe('1');
+    expect(rigaPreparata.filter).toBe('none');
+  });
 });
 
 test('incantesimi con id numerico (schede vecchie) non mandano in errore la scheda (v4.95.4)', async ({ page }) => {

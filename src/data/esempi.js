@@ -331,11 +331,12 @@ export const VAELION_JSON = {
     { id: "vi-51", nome: "Cura Ferite di Massa", livello: 5, preparato: true },
     { id: "vi-52", nome: "Evocare Elementale", livello: 5, preparato: true, conc: true }
   ],
-  sintonia: "Mantello della Protezione, Perla del Potere, Guanti della Forza Orchesca",
+  sintonia: "Mantello Elfico, Perla del Potere, Guanti della Forza Orchesca",
   inventario: [
     { id: "v-inv-01", nome: "Corazza a Piastre in Legnoferro (CA 14)", qta: 1, peso: 20, equip: true, categoria: "Armatura" },
     { id: "v-inv-02", nome: "Scudo in Legno", qta: 1, peso: 3, equip: true, categoria: "Scudo" },
-    { id: "v-inv-03", nome: "Mantello della Protezione", qta: 1, peso: 1.5, equip: true, effettoMeccanico: "classe_armatura_tiri_salvezza_1", richiedeSintonia: true, categoria: "Oggetto Magico", descrizione: "+1 alla CA e +1 a tutti i Tiri Salvezza (in sintonia)" },
+    { id: "v-inv-03", nome: "Mantello della Protezione", qta: 1, peso: 1.5, equip: false, effettoMeccanico: "classe_armatura_tiri_salvezza_1", richiedeSintonia: true, categoria: "Oggetto Magico", descrizione: "+1 alla CA e +1 a tutti i Tiri Salvezza (in sintonia)" },
+    { id: "v-inv-mantello-elfico", nome: "Mantello Elfico", qta: 1, peso: 0.5, equip: true, richiedeSintonia: true, categoria: "Oggetto Magico", descrizione: "Vantaggio alle prove di Furtività per nascondersi; le prove di Saggezza (Percezione) per vederti hanno svantaggio." },
     { id: "v-inv-04", nome: "Perla del Potere", qta: 1, peso: 0.1, equip: true, categoria: "Oggetto Magico", usi: 1, usiMax: 1, ricarica: "alba", descrizione: "Come azione permette di recuperare 1 slot incantesimo speso fino al 3° livello (1 volta al giorno, ricarica all'alba/riposo lungo)." },
     { id: "v-inv-05", nome: "Guanti della Forza Orchesca", qta: 1, peso: 1, equip: true, effettoMeccanico: "forza_impostata_19", richiedeSintonia: true, categoria: "Oggetto Magico", descrizione: "Imposta la Forza del portatore a 19 (+4) se inferiore (in sintonia)." },
     { id: "v-inv-06", nome: "Borsa da Erborista", qta: 1, peso: 1.5, equip: false, categoria: "Strumenti" },

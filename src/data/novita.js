@@ -5,6 +5,21 @@
 
 export const NOVITA = [
   {
+    versione: '4.130.4',
+    voci: {
+      it: [
+        'Tiri: il risultato non compare più in un riquadro a parte: scende dalla barra in alto, come se si abbassasse.',
+        'Incantesimi: ora sono in grigio tutte le righe non attive, anche quelle del catalogo.',
+        'Vaelion: ora indossa il Mantello Elfico (vantaggio a Furtività); il Mantello della Protezione resta in inventario, non indossato.',
+      ],
+      en: [
+        'Rolls: the result no longer appears in a separate box: it drops down from the top bar, as if the bar lowered.',
+        'Spells: every inactive row is now grey, catalog rows included.',
+        'Vaelion: he now wears the Cloak of Elvenkind (advantage on Stealth); the Cloak of Protection stays in his inventory, unworn.',
+      ],
+    },
+  },
+  {
     versione: '4.130.3',
     voci: {
       it: [
