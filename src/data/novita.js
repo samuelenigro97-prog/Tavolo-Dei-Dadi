@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.131.0',
+    voci: {
+      it: [
+        'Sincronizzazione: se chiudi l’app o blocchi il telefono pochi secondi dopo una modifica, ora il salvataggio online parte subito invece di aspettare il timer — le ultime modifiche non restano più indietro su un solo dispositivo.',
+      ],
+      en: [
+        'Sync: if you close the app or lock your phone a few seconds after an edit, the online save now starts right away instead of waiting for the timer — your latest changes no longer stay behind on a single device.',
+      ],
+    },
+  },
+  {
     versione: '4.130.4',
     voci: {
       it: [

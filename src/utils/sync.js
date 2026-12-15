@@ -43,10 +43,15 @@ async function leggiRisposta(res) {
 export async function salvaSync(baseUrl, codice, roster, updatedAt, fetchImpl = fetch, opzioni = {}) {
   const pulito = normalizzaCodiceStanza(codice);
   if (pulito.length !== 10) throw new Error('SYNC_INVALID_CODE');
+  const corpo = JSON.stringify({ roster, updatedAt, ...(opzioni.baseUpdatedAt !== undefined ? { baseUpdatedAt: opzioni.baseUpdatedAt } : {}) });
   const res = await fetchImpl(endpoint(baseUrl, `/sync/${encodeURIComponent(pulito)}`), {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ roster, updatedAt, ...(opzioni.baseUpdatedAt !== undefined ? { baseUpdatedAt: opzioni.baseUpdatedAt } : {}) }),
+    body: corpo,
+    // keepalive lascia completare l'invio anche mentre la pagina si chiude
+    // (blocco del telefono, cambio app): il browser lo accetta solo sotto
+    // ~64 KB, con ritratti grandi si resta all'invio normale.
+    ...(new TextEncoder().encode(corpo).length < 60000 ? { keepalive: true } : {}),
   });
   const dati = await leggiRisposta(res);
   return { updatedAt: dati?.updatedAt ?? updatedAt };

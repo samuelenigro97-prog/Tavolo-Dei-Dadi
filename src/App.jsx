@@ -2041,7 +2041,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.130.4';
+const APP_VERSION = '4.131.0';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -7572,6 +7572,16 @@ export default function App() {
     if (tokenSyncRef.current && gistSyncRef.current) salvaSuCloud(true, { soloLettura: !autoSyncRef.current });
     if (codiceSyncRef.current) salvaSuCodiceSync(true, { soloLettura: !autoSyncCodiceRef.current });
   };
+  // Uscita dall'app (scheda nascosta, telefono bloccato, app chiusa): ultimo
+  // tentativo di invio delle modifiche pendenti. Senza, una modifica fatta
+  // pochi secondi prima di bloccare il telefono restava sul dispositivo fino
+  // alla riapertura: su mobile i timer del debounce si fermano in background
+  // e il processo può essere chiuso prima che scadano.
+  const verificaUscitaRef = useRef(null);
+  verificaUscitaRef.current = () => {
+    if (tokenSyncRef.current && gistSyncRef.current && autoSyncRef.current) salvaSuCloud(true);
+    if (codiceSyncRef.current && autoSyncCodiceRef.current) salvaSuCodiceSync(true);
+  };
   useEffect(() => {
     let ultimo = Date.now();
     const verifica = (e) => {
@@ -7580,16 +7590,24 @@ export default function App() {
       ultimo = Date.now();
       verificaRitornoRef.current?.();
     };
+    const alNascondersi = () => {
+      if (document.visibilityState === 'hidden') verificaUscitaRef.current?.();
+    };
+    const allaChiusura = () => verificaUscitaRef.current?.();
     // Anche con l'app aperta e ferma: ogni 10 minuti (solo se in primo piano) si guarda
     // se un altro dispositivo ha salvato. Non più spesso: ogni controllo è una
     // richiesta al servizio online, che ha un limite giornaliero gratuito.
     const periodico = setInterval(() => verifica({ type: 'intervallo' }), 10 * 60 * 1000);
     document.addEventListener('visibilitychange', verifica);
+    document.addEventListener('visibilitychange', alNascondersi);
+    window.addEventListener('pagehide', allaChiusura);
     window.addEventListener('focus', verifica);
     window.addEventListener('online', verifica);
     return () => {
       clearInterval(periodico);
       document.removeEventListener('visibilitychange', verifica);
+      document.removeEventListener('visibilitychange', alNascondersi);
+      window.removeEventListener('pagehide', allaChiusura);
       window.removeEventListener('focus', verifica);
       window.removeEventListener('online', verifica);
     };

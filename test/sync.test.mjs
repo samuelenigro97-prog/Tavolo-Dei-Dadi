@@ -84,6 +84,19 @@ test('sync client: salva e carica senza alcun token GitHub, non tocca nulla di G
   assert.equal(ricaricato.updatedAt, 222);
 });
 
+test('sync client: invio con keepalive solo se il corpo è piccolo (chiusura pagina)', async () => {
+  const visti = [];
+  const fakeFetch = async (url, init) => {
+    visti.push(init);
+    return new Response(JSON.stringify({ ok: true, updatedAt: 1 }), { status: 200, headers });
+  };
+  await salvaSync('https://worker.example', codice, roster, 1, fakeFetch);
+  assert.equal(visti[0].keepalive, true);
+  const enorme = { attivo: 'pg-1', personaggi: { 'pg-1': { nome: 'Vaelion', ritratto: 'x'.repeat(70000) } } };
+  await salvaSync('https://worker.example', codice, enorme, 1, fakeFetch);
+  assert.equal(visti[1].keepalive, undefined);
+});
+
 test('sync client: codice generato ha sempre 10 caratteri nell\'alfabeto atteso', () => {
   for (let i = 0; i < 20; i++) {
     const c = generaCodiceSync();

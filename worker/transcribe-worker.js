@@ -359,7 +359,11 @@ export async function gestisciSync(request, env, headers, percorso) {
   if (!env.SCHEDE) {
     return new Response(JSON.stringify({ error: 'SYNC_SERVICE_UNAVAILABLE', dettaglio: 'Servizio sync non configurato' }), { status: 500, headers });
   }
-  if (!(await superaRateLimit(request, env))) {
+  // Bucket dedicato e tetto più alto delle Stanze: ogni salvataggio dell'app
+  // è una coppia lettura+scrittura e i dispositivi di casa condividono lo
+  // stesso IP, quindi il limite generico da 10/min faceva scattare 429
+  // durante il gioco, rimandando i salvataggi in silenzio.
+  if (!(await superaRateLimit(request, env, { bucket: 'sync', massimo: 30 }))) {
     return new Response(JSON.stringify({ error: 'SYNC_RATE_LIMITED' }), { status: 429, headers: { ...headers, 'Retry-After': '60' } });
   }
   const codice = codiceSyncValido(percorso);

@@ -2,6 +2,14 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.131.0] – 2026-12-15
+
+### Corretto
+- **Sincronizzazione: le ultime modifiche partono anche chiudendo l'app**:
+  - Prima l'invio online aspettava solo il timer di attesa (10 secondi per il codice, 2,5 per il backup GitHub): bloccando il telefono o cambiando app entro quel tempo, su mobile i timer si fermano e le modifiche restavano sul dispositivo fino alla riapertura — nel frattempo un altro dispositivo poteva mostrare (e salvare) la scheda vecchia.
+  - Ora, quando l'app va in secondo piano o la pagina si chiude, i salvataggi pendenti partono subito; per i roster piccoli l'invio usa anche `keepalive`, così arriva a destinazione pure a pagina in chiusura.
+  - Nel Worker, la sincronizzazione ha un limite di richieste dedicato (30/min per IP invece dei 10/min condivisi con le Stanze): durante il gioco le coppie lettura+scrittura da più dispositivi di casa non fanno più scattare rifiuti (429) che rimandavano i salvataggi in silenzio. (Richiede la ripubblicazione del Worker.)
+
 ## [4.130.4] – 2026-12-15
 
 ### Cambiato
