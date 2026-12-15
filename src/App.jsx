@@ -2041,7 +2041,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.134.0';
+const APP_VERSION = '4.135.0';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -14518,118 +14518,6 @@ export default function App() {
                 })()}
               </div>
 
-              {/* Banner Guida Allineamento Magia (Mancanti vs In Eccesso) */}
-              {(() => {
-                const maxSpellLiv = Math.max(0, ...(incantesimiVisualizzati || []).map((s) => s.livello || 0));
-                const maxSlotLiv = Math.max(0, ...Object.entries(scheda?.slotIncantesimo || {}).filter(([_, v]) => Number(v?.totale) > 0).map(([k]) => parseInt(k, 10)));
-                const nIncantiScelti = classePreparata ? nPreparati : nIncantesimi;
-                const trucInEccesso = maxTrucchetti != null && maxTrucchetti > 0 && nTrucchetti > maxTrucchetti;
-                const trucMancanti = maxTrucchetti != null && maxTrucchetti > 0 && nTrucchetti < maxTrucchetti;
-                const incInEccesso = maxIncantesimi != null && maxIncantesimi > 0 && nIncantiScelti > maxIncantesimi;
-                const incMancanti = maxIncantesimi != null && maxIncantesimi > 0 && nIncantiScelti < maxIncantesimi;
-
-                const conteggiNomi = {};
-                for (const s of incLista) {
-                  const nm = String(s.nome || '').trim().toLowerCase();
-                  if (nm) conteggiNomi[nm] = (conteggiNomi[nm] || 0) + 1;
-                }
-                const incDuplicati = Object.keys(conteggiNomi).filter((nm) => conteggiNomi[nm] > 1);
-                const incTroppoAlti = incLista.filter((s) => s.livello > maxSlotLiv && maxSlotLiv > 0 && !s.bonus && !s.catalogo);
-
-                const haProblemi = trucInEccesso || trucMancanti || incInEccesso || incMancanti || incDuplicati.length > 0 || incTroppoAlti.length > 0;
-                if (!haProblemi) return null;
-
-                const haErroriGravi = trucInEccesso || incInEccesso || incDuplicati.length > 0 || incTroppoAlti.length > 0;
-
-                return (
-                  <div
-                    style={{
-                      marginTop: 10,
-                      marginBottom: 10,
-                      padding: '12px 14px',
-                      borderRadius: 8,
-                      border: `2px solid ${haErroriGravi ? C.red : C.green}`,
-                      background: haErroriGravi ? 'rgba(239, 68, 68, 0.09)' : 'rgba(46, 157, 77, 0.09)',
-                      boxShadow: haErroriGravi ? '0 0 14px rgba(239, 68, 68, 0.25)' : '0 0 14px rgba(46, 157, 77, 0.25)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 8,
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
-                      <span style={{ fontSize: 13, fontWeight: 800, color: haErroriGravi ? C.red : C.green, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                        {haErroriGravi ? '🔴' : '🟢'}
-                        {lingua === 'en' ? 'Spell list check' : 'Verifica di incantesimi e trucchetti'}
-                      </span>
-                      {classePreparata && incInEccesso && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const diff = nIncantiScelti - maxIncantesimi;
-                            let rimanenti = diff;
-                            const nuovaLista = [...(scheda.incantesimiLista || [])].reverse().map((x) => {
-                              if (rimanenti > 0 && x.livello >= 1 && !x.bonus && x.preparato !== false) {
-                                rimanenti--;
-                                return { ...x, preparato: false };
-                              }
-                              return x;
-                            }).reverse();
-                            aggiorna({ incantesimiLista: nuovaLista });
-                          }}
-                          style={{
-                            ...styles.buttonMini,
-                            fontSize: 11,
-                            padding: '3px 8px',
-                            background: '#ef4444',
-                            color: '#fff',
-                            borderColor: C.red,
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                          }}
-                          title={lingua === 'en' ? 'Automatically unprepare excess spells' : 'Deprepara automaticamente gli incantesimi in eccesso'}
-                        >
-                          {lingua === 'en' ? `Auto-unprepare ${nIncantiScelti - maxIncantesimi} excess` : `Deprepara ${nIncantiScelti - maxIncantesimi} in eccesso`}
-                        </button>
-                      )}
-                    </div>
-
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12, lineHeight: 1.45, color: C.ink }}>
-                      {trucInEccesso && (
-                        <div>
-                          🔴 <strong>{t('spell.trucchetti')} ({nTrucchetti}/{maxTrucchetti})</strong>: hai <strong>+{nTrucchetti - maxTrucchetti} trucchett{nTrucchetti - maxTrucchetti > 1 ? 'i' : 'o'} in più</strong> rispetto al limite. Clicca su <strong style={{ color: C.red }}>🗑️ Rimuovi</strong> su quelli evidenziati in rosso.
-                        </div>
-                      )}
-                      {trucMancanti && (
-                        <div>
-                          <strong>{t('spell.trucchetti')} ({nTrucchetti}/{maxTrucchetti})</strong>: mancano <strong>{maxTrucchetti - nTrucchetti} trucchett{maxTrucchetti - nTrucchetti > 1 ? 'i' : 'o'} da scegliere</strong>. Seleziona dai menu a tendina <strong>Aggiungi… (da scegliere)</strong> nella sezione Trucchetti qui sotto.
-                        </div>
-                      )}
-                      {incInEccesso && (
-                        <div>
-                          🔴 <strong>{t('spell.incantesimi')} ({nIncantiScelti}/{maxIncantesimi})</strong>: hai <strong>+{nIncantiScelti - maxIncantesimi} incantesim{nIncantiScelti - maxIncantesimi > 1 ? 'i' : 'o'} {classePreparata ? 'preparati' : 'conosciuti'} in eccesso</strong>. {classePreparata ? 'Deprepara (☆ Non prep.) o elimina (🗑️ Rimuovi) quelli evidenziati in rosso.' : 'Elimina (🗑️ Rimuovi) quelli evidenziati in rosso.'}
-                        </div>
-                      )}
-                      {incMancanti && (
-                        <div>
-                          <strong>{t('spell.incantesimi')} ({nIncantiScelti}/{maxIncantesimi})</strong>: puoi {classePreparata ? 'preparare o scegliere' : 'scegliere'} altri <strong>{maxIncantesimi - nIncantiScelti} incantesim{maxIncantesimi - nIncantiScelti > 1 ? 'i' : 'o'}</strong>. Usa i selettori <strong>Aggiungi… (da scegliere)</strong> sotto ciascun livello {classePreparata ? 'o clicca Prep. su quelli nel libro.' : '.'}
-                        </div>
-                      )}
-                      {incDuplicati.length > 0 && (
-                        <div>
-                          🔴 <strong>{lingua === 'en' ? 'Duplicate Spells' : 'Incantesimi Duplicati'}</strong>: {incDuplicati.map((d) => `"${d}"`).join(', ')} {incDuplicati.length > 1 ? 'sono presenti' : 'è presente'} più volte nella lista. Rimuovi le copie con <strong style={{ color: C.red }}>🗑️ Rimuovi</strong>.
-                        </div>
-                      )}
-                      {incTroppoAlti.length > 0 && (
-                        <div>
-                          🔴 <strong>{lingua === 'en' ? 'Spells without slots' : 'Incantesimi di livello superiore agli slot'}</strong>: {incTroppoAlti.map((d) => `"${d.nome}" (${d.livello}°)`).join(', ')} {incTroppoAlti.length > 1 ? 'richiedono slot non ancora disponibili' : 'richiede slot non ancora disponibili'} (max slot attuale: {maxSlotLiv}° liv).
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* Ricerca + filtri incantesimi */}
               <div style={{ marginTop: 14, marginBottom: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div className="spell-filters" style={{ display: 'grid', gridTemplateColumns: 'minmax(150px, 2fr) repeat(3, minmax(105px, 1fr))', gap: 6, alignItems: 'center' }}>
                   <input
@@ -14885,11 +14773,6 @@ export default function App() {
                   if (nm) conteggiNomi[nm] = (conteggiNomi[nm] || 0) + 1;
                 }
 
-                const aggiungiInc = (nome, liv, manuale, bonus) => {
-                  const d = dettagliIncantesimo(nome) || { tempo: manuale ? '1 Az.' : 'AZ', gittata: '', note: '' };
-                  aggiorna({ incantesimiLista: [...scheda.incantesimiLista,
-                    { id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, livello: liv, nome, tempo: d.tempo, gittata: d.gittata, note: d.note, scuola: d.scuola || '', area: d.area || '', danno: d.danno || '', tipoDanno: d.tipoDanno || '', preparato: true, ...(bonus ? { bonus: true } : {}) }] });
-                };
                 const cambiaPreparazione = (s) => {
                   const staPreparando = s.preparato === false;
                   if (staPreparando && preparatiPieni && !s.bonus && Number(s.livello || 0) > 0) return;
@@ -14904,82 +14787,21 @@ export default function App() {
                   }
                   aggiorna({ incantesimiLista: scheda.incantesimiLista.map((x) => (x.id === s.id ? { ...x, preparato: x.preparato === false } : x)) });
                 };
-                // Tastino di aggiunta sotto ogni livello
+                // Sotto i gruppi di livello non c'è più nessun menu a tendina:
+                // le scelte si fanno dalla lista «Da preparare» sotto i livelli
+                // (renderCandidati), che copre ogni livello con slot. Qui resta
+                // solo l'avviso neutro per i trucchetti, scelti nel Level Up.
                 const AddControl = (liv) => {
-                  const isLivMancante = liv === 0 ? trucMancanti : incMancanti;
-                  const numMancanti = liv === 0 ? (maxTrucchetti - nTrucchetti) : (maxIncantesimi - nIncantiScelti);
-                  // I trucchetti si scelgono solo nel Level Up (non più un menu qui): niente
-                  // bottone qui, solo l'avviso quando ce n'è ancora qualcuno da scegliere.
-                  if (liv === 0) {
-                    if (!(isLivMancante && numMancanti > 0)) return null;
-                    return (
-                      <div style={{ fontSize: 11, fontWeight: 700, color: C.green, display: 'flex', alignItems: 'center', gap: 4, marginTop: 8 }}>
-                        <span>
-                          {lingua === 'en'
-                            ? `${numMancanti} cantrip${numMancanti > 1 ? 's' : ''} to choose: pick ${numMancanti > 1 ? 'them' : 'it'} when you level up`
-                            : `${numMancanti} trucchett${numMancanti > 1 ? 'i' : 'o'} da scegliere durante l’avanzamento di livello`}
-                        </span>
-                      </div>
-                    );
-                  }
-                  // Il menu di aggiunta compare solo quando mancano incantesimi da scegliere:
-                  // altrimenti la lista resta pulita, senza barre vuote.
-                  if (!(isLivMancante && numMancanti > 0)) return null;
-                  // Il selettore di QUESTO livello mostra solo gli incantesimi di
-                  // quel livello della classe selezionata (filtro classe attivo o
-                  // classe del PG): catalogo completo del database, con la lista
-                  // curata come copertura per i nomi fuori database (es. terzi
-                  // incantatori). Mai livelli mischiati nella stessa lista.
-                  const classeSelezionata = targetFiltroClasse || scheda.classe || '';
-                  const dalCatalogo = classeSelezionata
-                    ? catalogoIncantesimiPerClasse(scheda.incantesimiLista, classeSelezionata)
-                      .filter((s) => Number(s.livello || 0) === liv)
-                      .map((s) => s.nome)
-                    : [];
-                  const suggeriti = [...new Map(
-                    [...dalCatalogo, ...incantesimiClasseLivello(scheda.classe, liv, scheda.sottoclasse, versione)]
-                      .map((n) => [String(n).toLowerCase(), n])
-                  ).values()];
-                  const gia = new Set(scheda.incantesimiLista.filter((s) => s.livello === liv).map((s) => (s.nome || '').toLowerCase()));
+                  if (liv !== 0) return null;
+                  const numMancanti = (maxTrucchetti || 0) - nTrucchetti;
+                  if (!(trucMancanti && numMancanti > 0)) return null;
                   return (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
-                      {isLivMancante && numMancanti > 0 && (
-                        <div style={{ fontSize: 11, fontWeight: 700, color: C.inkDim, display: 'flex', alignItems: 'center', gap: 4 }}>
-                          <span>
-                            {lingua === 'en'
-                              ? `${numMancanti} ${liv === 0 ? 'cantrip' : 'spell'}${numMancanti > 1 ? 's' : ''} to choose: select from class suggestions below`
-                              : `${numMancanti} ${liv === 0 ? 'trucchetto' : 'incantesimo'}${numMancanti > 1 ? (liv === 0 ? 'i' : 'i') : ''} da scegliere: seleziona dai suggeriti qui sotto`}
-                          </span>
-                        </div>
-                      )}
-                      <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-                        <select
-                          className="add-spell"
-                          aria-label={liv === 0 ? t('spell.aggiungi_trucchetto') : t('spell.aggiungi_incantesimo_liv').replace('{n}', liv)}
-                          value=""
-                          style={{
-                            ...styles.buttonMini,
-                            fontSize: 12,
-                            padding: '6px 14px',
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                            maxWidth: '100%',
-                          }}
-                          onChange={(e) => { const v = e.target.value; if (!v) return; aggiungiInc(v === '__manuale__' ? 'Nuovo incantesimo' : v, liv, v === '__manuale__', addBonusIncantesimo); e.target.value = ''; }}
-                        >
-                          <option value="">
-                            {isLivMancante
-                              ? `${t('spell.aggiungi')} (${numMancanti} ${lingua === 'en' ? 'missing' : 'da scegliere'})…`
-                              : `${t('spell.aggiungi')}…`}
-                          </option>
-                          <option value="__manuale__">{t('spell.scrivi_mano')}</option>
-                          {suggeriti.length > 0 && (
-                            <optgroup label={t('spell.incantesimi_da', { classe: classeSelezionata })}>
-                              {[...suggeriti].sort((a, b) => a.localeCompare(b, lingua)).map((n) => <option key={n} value={n} disabled={gia.has(n.toLowerCase())}>{gia.has(n.toLowerCase()) ? `✓ ${n} (${lingua === 'en' ? 'already added' : 'già presente'})` : `${n}`}</option>)}
-                            </optgroup>
-                          )}
-                        </select>
-                      </div>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: C.inkDim, display: 'flex', alignItems: 'center', gap: 4, marginTop: 8 }}>
+                      <span>
+                        {lingua === 'en'
+                          ? `${numMancanti} cantrip${numMancanti > 1 ? 's' : ''} to choose: pick ${numMancanti > 1 ? 'them' : 'it'} when you level up`
+                          : `${numMancanti} trucchett${numMancanti > 1 ? 'i' : 'o'} da scegliere durante l’avanzamento di livello`}
+                      </span>
                     </div>
                   );
                 };
@@ -15021,7 +14843,6 @@ export default function App() {
                   const isDuplicato = !s.catalogo && (conteggiNomi[nomeNorm] || 0) > 1;
                   const isTroppoAlto = !s.catalogo && !s.bonus && s.livello > maxSlotLiv && maxSlotLiv > 0;
                   const isRowInEccesso = (isEccessoLiv && !s.bonus && !s.catalogo && (liv === 0 || !classePreparata || s.preparato !== false)) || isDuplicato || isTroppoAlto;
-                  const isRowCatalogoMancante = isMancanteLiv && s.catalogo;
                   const isRowUnpreparedMancante = isMancanteLiv && classePreparata && liv >= 1 && s.preparato === false;
 
                   // Nuvoletta unica (tocco sul nome): prima l'essenziale, poi due frasi di descrizione.
@@ -15064,9 +14885,9 @@ export default function App() {
 
                   const isNonSelezionata = Boolean(s.catalogo || (classePreparata && s.livello >= 1 && s.preparato === false));
                   // Grigio su TUTTE le righe non attive (non preparati del PG e
-                  // catalogo), anche nello stato "mancante": lì il bordo verde
-                  // continua a segnalare che resta un incantesimo da scegliere,
-                  // ma la riga è comunque attenuata come le altre non attive.
+                  // catalogo), anche nello stato "mancante": nessun colore
+                  // speciale per le righe da scegliere, l'unico segnale è il
+                  // contatore rosso pulsante dei preparati/trucchetti.
                   const attenuaGrigio = isNonSelezionata && !isRowInEccesso;
 
                   // Icona-interruttore: per gli incantesimi del PG di una classe
@@ -15092,37 +14913,19 @@ export default function App() {
                   return (
                     <div
                       key={s.id}
-                      className={
-                        isRowInEccesso
-                          ? 'incantesimo-in-eccesso'
-                          : (isRowCatalogoMancante || isRowUnpreparedMancante
-                            ? 'incantesimo-mancante-row'
-                            : '')
-                      }
+                      className={isRowInEccesso ? 'incantesimo-in-eccesso' : ''}
                       style={{
                         border: isRowInEccesso
                           ? '2px solid var(--c-red)'
-                          : (isRowCatalogoMancante
-                            ? '2px solid var(--c-green)'
-                            : (isRowUnpreparedMancante
-                              ? '1.5px dashed var(--c-green)'
-                              : `1px ${isNonSelezionata ? 'dashed' : 'solid'} ${C.border}`)),
+                          : `1px ${isNonSelezionata ? 'dashed' : 'solid'} ${C.border}`,
                         borderRadius: 6,
                         padding: '4px 8px',
                         background: isRowInEccesso
                           ? 'rgba(239,68,68,0.1)'
-                          : (isRowCatalogoMancante
-                            ? 'rgba(46,157,77,0.1)'
-                            : (isRowUnpreparedMancante
-                              ? 'rgba(46,157,77,0.06)'
-                              : C.panelLight)),
+                          : C.panelLight,
                         boxShadow: isRowInEccesso
                           ? '0 0 10px rgba(239,68,68,0.3)'
-                          : (isRowCatalogoMancante
-                            ? '0 0 10px rgba(46,157,77,0.3)'
-                            : (isRowUnpreparedMancante
-                              ? '0 0 8px rgba(46,157,77,0.2)'
-                              : 'none')),
+                          : 'none',
                         opacity: attenuaGrigio ? 0.58 : 1,
                         filter: attenuaGrigio ? 'grayscale(0.75)' : 'none',
                         transition: 'all 0.2s ease',
@@ -15226,9 +15029,9 @@ export default function App() {
                             style={{
                               fontSize: 11,
                               fontWeight: 700,
-                              color: C.green,
-                              border: '1px solid var(--c-green)',
-                              background: 'rgba(46,157,77,0.14)',
+                              color: C.inkDim,
+                              border: `1px solid ${C.border}`,
+                              background: C.panel,
                               borderRadius: 6,
                               padding: '0 6px',
                               whiteSpace: 'nowrap',
@@ -15247,9 +15050,9 @@ export default function App() {
                             style={{
                               fontSize: 11,
                               fontWeight: 700,
-                              color: isRowCatalogoMancante ? C.green : C.goldDark,
-                              border: `1px solid ${isRowCatalogoMancante ? C.green : C.goldDark}`,
-                              background: isRowCatalogoMancante ? 'rgba(46,157,77,0.14)' : 'rgba(201,162,39,0.12)',
+                              color: C.goldDark,
+                              border: `1px solid ${C.goldDark}`,
+                              background: 'rgba(201,162,39,0.12)',
                               borderRadius: 6,
                               padding: '0 4px',
                               whiteSpace: 'nowrap',
@@ -15384,10 +15187,10 @@ export default function App() {
                               type="button"
                               style={{
                                 ...styles.buttonRiga,
-                                color: isRowCatalogoMancante ? '#fff' : C.onGold,
-                                background: isRowCatalogoMancante ? '#2e9d4d' : C.goldDark,
-                                borderColor: isRowCatalogoMancante ? C.green : C.goldDark,
-                                boxShadow: isRowCatalogoMancante ? '0 0 6px rgba(46,157,77,0.4)' : 'none',
+                                color: C.onGold,
+                                background: C.goldDark,
+                                borderColor: C.goldDark,
+                                boxShadow: 'none',
                               }}
                               title={lingua === 'en' ? 'Add this spell to your character sheet' : 'Aggiungi questo incantesimo alla tua scheda'}
                               onClick={() => cambiaPreparazione(s)}
@@ -15401,10 +15204,10 @@ export default function App() {
                                   type="button"
                                   style={{
                                     ...styles.buttonRiga,
-                                    color: isRowInEccesso ? '#fff' : (s.preparato !== false ? C.goldDark : (isRowUnpreparedMancante ? C.green : C.inkDim)),
-                                    background: isRowInEccesso ? '#ef4444' : (s.preparato !== false ? 'rgba(201,162,39,0.12)' : (isRowUnpreparedMancante ? 'rgba(46,157,77,0.15)' : 'transparent')),
-                                    borderColor: isRowInEccesso ? C.red : (s.preparato !== false ? C.goldDark : (isRowUnpreparedMancante ? C.green : C.border)),
-                                    boxShadow: isRowInEccesso ? '0 0 6px rgba(239,68,68,0.4)' : (isRowUnpreparedMancante ? '0 0 6px rgba(46,157,77,0.3)' : 'none'),
+                                    color: isRowInEccesso ? '#fff' : (s.preparato !== false ? C.goldDark : C.inkDim),
+                                    background: isRowInEccesso ? '#ef4444' : (s.preparato !== false ? 'rgba(201,162,39,0.12)' : 'transparent'),
+                                    borderColor: isRowInEccesso ? C.red : (s.preparato !== false ? C.goldDark : C.border),
+                                    boxShadow: isRowInEccesso ? '0 0 6px rgba(239,68,68,0.4)' : 'none',
                                   }}
                                   title={s.preparato === false && preparatiPieni && !s.bonus ? t('spell.max_tooltip') : (s.preparato !== false ? t('spell.preparato_si') : t('spell.preparato_no'))}
                                   disabled={s.preparato === false && preparatiPieni && !s.bonus}
@@ -15536,11 +15339,6 @@ export default function App() {
                             {isEccessoLiv && (
                               <span style={{ fontSize: 11, fontWeight: 700, color: '#fff', background: '#ef4444', border: '1px solid #ef4444', borderRadius: 6, padding: '1px 6px' }}>
                                 {lingua === 'en' ? 'Over the limit' : 'Oltre il limite'}
-                              </span>
-                            )}
-                            {isMancanteLiv && (
-                              <span style={{ fontSize: 11, fontWeight: 700, color: C.green, background: 'rgba(46,157,77,0.15)', border: '1px solid var(--c-green)', borderRadius: 6, padding: '1px 6px' }}>
-                                {lingua === 'en' ? 'Choices available' : 'Scelte disponibili'}
                               </span>
                             )}
                           </div>
@@ -19347,7 +19145,7 @@ export default function App() {
 /** Indicatore discreto della versione: posizionato a filo sfondo, leggibile e copiabile con un tocco. */
 function VersioneWatermark({ versione, onAggiorna }) {
   const [hover, setHover] = useState(false);
-  const [copiato, setCopiato] = useState(false);
+  const [flash, setFlash] = useState(false);
   const [nuovaVersioneVista, setNuovaVersioneVista] = useState(() => {
     try {
       return localStorage.getItem('scheda-interattiva:versione-vista') !== versione;
@@ -19369,12 +19167,14 @@ function VersioneWatermark({ versione, onAggiorna }) {
         // ignore storage errors
       }
     }
-    setCopiato(true);
-    setTimeout(() => setCopiato(false), 2000);
+    // Al tocco il badge si illumina appena (opacità piena per un attimo):
+    // nessun riquadro colorato e nessuna scritta «copiato», la copia è silenziosa.
+    setFlash(true);
+    setTimeout(() => setFlash(false), 900);
     if (onAggiorna) onAggiorna();
   };
 
-  const evidenzia = nuovaVersioneVista || copiato;
+  const evidenzia = nuovaVersioneVista || flash || hover;
 
   return (
     <div
@@ -19389,17 +19189,15 @@ function VersioneWatermark({ versione, onAggiorna }) {
         zIndex: 1400,
         fontSize: 10,
         fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-        fontWeight: evidenzia ? 700 : 600,
+        fontWeight: nuovaVersioneVista || flash ? 700 : 600,
         letterSpacing: 0.5,
-        color: nuovaVersioneVista ? '#4ade80' : (copiato ? 'var(--c-green, #2e9d4d)' : 'var(--c-ink, currentColor)'),
-        opacity: evidenzia ? 1 : (hover ? 0.9 : 0.42),
-        background: nuovaVersioneVista ? 'rgba(20, 83, 45, 0.72)' : 'rgba(0,0,0,0.18)',
+        color: 'var(--c-ink, currentColor)',
+        opacity: evidenzia ? 1 : 0.42,
+        background: 'rgba(0,0,0,0.18)',
         backdropFilter: 'blur(2px)',
         padding: '1px 5px',
         borderRadius: 4,
-        border: nuovaVersioneVista ? '1px solid rgba(74, 222, 128, 0.65)' : 'none',
-        boxShadow: nuovaVersioneVista ? '0 0 10px rgba(74, 222, 128, 0.55)' : 'none',
-        textShadow: nuovaVersioneVista ? '0 0 6px rgba(74, 222, 128, 0.65)' : 'none',
+        border: 'none',
         margin: 0,
         userSelect: 'all',
         cursor: 'pointer',
@@ -19410,7 +19208,7 @@ function VersioneWatermark({ versione, onAggiorna }) {
         : `Tavolo dei Dadi v${versione} (clicca per copiare e verificare aggiornamenti)`}
       aria-hidden="true"
     >
-      {copiato ? `v${versione} (copiato!)` : `v${versione}`}
+      {`v${versione}`}
     </div>
   );
 }

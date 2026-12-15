@@ -2,6 +2,17 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.135.0] – 2026-12-15
+
+### Rimosso
+- **Banner «Verifica di incantesimi e trucchetti»**: il grande riquadro verde (o rosso) in cima alla sezione Magia non c'è più. L'unico segnale quando manca un incantesimo resta il contatore «Preparati» (e quello dei Trucchetti) che diventa rosso e pulsa.
+- **Menu a tendina «Aggiungi… (da scegliere)» sotto i livelli**: eliminato, insieme al testo «seleziona dai suggeriti qui sotto». Le scelte si fanno solo dalla lista «Da preparare» sotto i livelli: righe complete con icona, chip e pulsante «Aggiungi», raggruppate per livello crescente e in ordine alfabetico dentro il livello.
+
+### Cambiato
+- **Niente più verde nel flusso di scelta/preparazione**: via la pill «Scelte disponibili» nelle intestazioni di livello e via bordi, sfondi, bagliori e pulsanti verdi sulle righe da scegliere o da preparare: ora sono neutri come il resto della sezione (il verde resta solo dove è colore funzionale storico fuori da questo flusso, es. il pulsante «Ingrandisci»).
+- **Scelte da qualsiasi livello**: il numero di incantesimi preparati è un totale unico (livello da druido + modificatore di Saggezza): i posti liberi si riempiono con incantesimi di qualunque livello dalla lista «Da preparare», non più solo dal livello da cui si è tolto un incantesimo.
+- **Badge versione**: al tocco copia la versione in silenzio e si illumina appena per un attimo; niente più riquadro verde di «nuova versione» né la scritta «copiato!».
+
 ## [4.134.0] – 2026-12-15
 
 ### Cambiato

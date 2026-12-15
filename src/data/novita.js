@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.135.0',
+    voci: {
+      it: [
+        'Incantesimi: via il grande riquadro verde «Verifica» e via i menu a tendina sotto i livelli. Le scelte si fanno solo dalla lista «Da preparare» (righe complete con pulsante «Aggiungi», raggruppate per livello) e i posti liberi tra i preparati si riempiono da qualsiasi livello: il totale è unico. Niente più verde sulle righe da scegliere: l\'unico segnale resta il contatore rosso che pulsa. Il badge della versione ora copia in silenzio, senza riquadro verde né scritta «copiato».',
+      ],
+      en: [
+        'Spells: the big green "Spell list check" box and the drop-down menus under each level are gone. Choices now happen only in the "Available to prepare" list (full rows with an "Add" button, grouped by level), and free prepared slots can be filled from any level: the count is a single total. No more green on choosable rows: the only signal left is the red pulsing counter. The version badge now copies silently, with no green box and no "copied" text.',
+      ],
+    },
+  },
+  {
     versione: '4.134.0',
     voci: {
       it: [

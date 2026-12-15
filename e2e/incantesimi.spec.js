@@ -232,8 +232,8 @@ test.describe('Incantesimi', () => {
     expect(rigaPreparata.filter).toBe('none');
   });
 
-  test('selettore «Aggiungi» del livello: solo incantesimi di quel livello della classe; contatore Preparati rosso pulsante, niente pill verde', async ({ page }) => {
-    // Sotto il cap compaiono i selettori di aggiunta sotto i gruppi di livello.
+  test('niente menu a tendina né banner verde: le scelte stanno nella lista «Da preparare» per tutti i livelli; contatore Preparati rosso pulsante', async ({ page }) => {
+    // Sotto il cap (massimo altissimo: restano incantesimi da scegliere).
     await page.evaluate(() => {
       const r = JSON.parse(localStorage.getItem('scheda-interattiva:v1'));
       const pg = r.personaggi[r.attivo];
@@ -242,18 +242,37 @@ test.describe('Incantesimi', () => {
     });
     await page.reload();
     await chiudiMenuIniziale(page);
-    const blocco1 = page.locator('div').filter({ has: page.locator('span', { hasText: /^1° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
-    const selettore = blocco1.locator('select.add-spell');
-    await expect(selettore).toHaveCount(1);
-    const opzioni = await selettore.locator('option').allTextContents();
-    // Un incantesimo di 1° livello da druido non ancora in lista c'è…
-    expect(opzioni.some((o) => o.includes('Fuoco Fatato'))).toBe(true);
-    // …uno di 2° livello no: mai livelli mischiati nella stessa lista.
-    expect(opzioni.some((o) => o.includes('Raggio di Luna'))).toBe(false);
-    // Il selettore non ha più l'evidenziazione verde speciale.
-    await expect(selettore).not.toHaveClass(/incantesimo-mancante-controllo/);
-    const stileSelettore = await selettore.evaluate((el) => getComputedStyle(el).borderColor);
-    expect(stileSelettore).not.toBe('rgb(46, 157, 77)');
+    // Nessun menu a tendina di aggiunta sotto i livelli, nessun banner di
+    // verifica, nessuna pill «Scelte disponibili», nessun testo «suggeriti».
+    await expect(page.locator('select.add-spell')).toHaveCount(0);
+    await expect(page.getByText('Verifica di incantesimi e trucchetti')).toHaveCount(0);
+    await expect(page.getByText('Scelte disponibili')).toHaveCount(0);
+    await expect(page.getByText(/suggeriti qui sotto/)).toHaveCount(0);
+
+    // La lista di scelta è il blocco «Da preparare»: righe ricche con
+    // pulsante «Aggiungi», raggruppate per livello crescente. Il totale da
+    // scegliere è globale (regola del druido): nella stessa lista ci sono
+    // candidati di più livelli, non solo di quello da cui si è tolto un
+    // incantesimo — un 1° livello (Fuoco Fatato) viene prima di un 2°
+    // (Raggio di Luna) perché i gruppi sono in ordine di livello.
+    const bloccoCandidati = page.locator('div').filter({ has: page.getByRole('heading', { name: 'Da preparare' }) }).filter({ has: page.locator('.spell-row') }).last();
+    await expect(bloccoCandidati).toBeVisible();
+    const testoCandidati = await bloccoCandidati.textContent();
+    expect(testoCandidati).toContain('Fuoco Fatato');
+    expect(testoCandidati).toContain('Raggio di Luna');
+    expect(testoCandidati.indexOf('Fuoco Fatato')).toBeLessThan(testoCandidati.indexOf('Raggio di Luna'));
+    await expect(bloccoCandidati.getByRole('button', { name: 'Aggiungi', exact: true }).first()).toBeVisible();
+
+    // Nessun verde sulle righe dei candidati: niente classe «mancante»,
+    // bordo non verde, nessuna ombra verde.
+    const stileRiga = await bloccoCandidati.locator('.spell-row').first().evaluate((r) => {
+      const el = r.parentElement;
+      const cs = getComputedStyle(el);
+      return { classe: el.className, borderColor: cs.borderColor, boxShadow: cs.boxShadow };
+    });
+    expect(stileRiga.classe).not.toContain('incantesimo-mancante-row');
+    expect(stileRiga.borderColor).not.toBe('rgb(46, 157, 77)');
+    expect(stileRiga.boxShadow).toBe('none');
 
     // Il contatore Preparati sotto il cap: niente pill (sfondo trasparente,
     // niente ✨), solo il testo rosso con l'animazione pulsante.
