@@ -267,7 +267,7 @@ export function AraldiPannello({ scheda, aggiorna, lingua = 'it', registra, onMo
                     abilita: m.abilita || '',
                     tratti: Array.isArray(m.tratti) ? m.tratti : [],
                     azioni: parseAzioniCompagno(m.azioni || []),
-                    note: m.note || 'Evocato per 1d6 turni (10 Segreti).',
+                    note: m.note || 'Evocato per 1d6 round (10 Segreti).',
                     car: m.car || { forza: 20, destrezza: 22, costituzione: 20, intelligenza: 14, saggezza: 18, carisma: 22 },
                     gs: m.gs || '17',
                     ritratto: m.ritratto || generaAvatarBestia(m),
@@ -277,9 +277,9 @@ export function AraldiPannello({ scheda, aggiorna, lingua = 'it', registra, onMo
               }
               const patch = patchVariaContatori(scheda, [{ nome: 'Segreti', delta: -SEGRETI_MYRDHAL_ARALDI }]);
               aggiorna({ ...(patch || {}), alleati: alleatiNuovi });
-              if (registra) registra({ etichetta: 'Myrdhal', tipo: 'evoca', dettaglio: en ? 'Summoned Myrdhal for 1d6 turns (−10 Secrets).' : 'Evocato Myrdhal per 1d6 turni (−10 Segreti).' });
+              if (registra) registra({ etichetta: 'Myrdhal', tipo: 'evoca', dettaglio: en ? 'Summoned Myrdhal for 1d6 rounds (−10 Secrets).' : 'Evocato Myrdhal per 1d6 round (−10 Segreti).' });
             }}
-            title={en ? 'Summon Myrdhal for 1d6 turns (10 Secrets, the group can pool them).' : 'Evocate Myrdhal per 1d6 turni (10 Segreti, anche di gruppo).'}
+            title={en ? 'Summon Myrdhal for 1d6 rounds (10 Secrets, the group can pool them).' : 'Evocate Myrdhal per 1d6 round (10 Segreti, anche di gruppo).'}
           >
             Myrdhal <span style={{ color: C.inkDim }}>(−{SEGRETI_MYRDHAL_ARALDI})</span>
           </button>

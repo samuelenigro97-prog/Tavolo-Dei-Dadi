@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.136.9',
+    voci: {
+      it: [
+        'Manuale di campagna «Araldi del Segreto» aggiornato alla Player 1.3: Inquisire e Trasferimento Empatico ora usano la prova di Carisma contrapposta, Affabilità fa guadagnare 1 Debito a uso, la scheda di Myrdhal è corretta (Lama del Vuoto +12, incantesimi innati 3/giorno in totale, Dito della Morte). I poteri già sulla scheda si aggiornano da soli.',
+      ],
+      en: [
+        'Campaign handbook "Heralds of the Secret" updated to Player 1.3: Inquire and Empathic Transfer now use an opposed Charisma check, Affability grants 1 Debt per use, Myrdhal\'s stat block is corrected (Void Blade +12, innate spells 3/day in total, Finger of Death). Powers already on your sheet update on their own.',
+      ],
+    },
+  },
+  {
     versione: '4.136.8',
     voci: {
       it: [

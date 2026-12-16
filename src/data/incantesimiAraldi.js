@@ -1,7 +1,11 @@
-// Lista ampliata degli incantesimi del manuale Araldi del Segreto (Player 1.1):
+// Lista ampliata degli incantesimi del manuale Araldi del Segreto (Player 1.3):
 // si usano quando il personaggio sblocca il relativo cerchio e si lanciano senza
 // slot, spendendo 1 Segreto per livello dell'incantesimo (+1 Debito). Qui sono
 // pronti da aggiungere agli incantesimi conosciuti della scheda.
+// Sblocco per livello del personaggio (manuale): cerchio 1 dal 1°, 2 dal 3°,
+// 3 dal 5°, 4 dal 7°, 5 dal 9°. Nel manuale 1.3 l'incantesimo di 5° si chiama
+// «Conoscenza delle leggende»: qui resta «Storia Leggendaria», il nome con cui
+// lo stesso incantesimo è registrato nel catalogo dell'app.
 import { datiIncantesimo } from './incantesimi.js';
 
 /** [nome nel catalogo, cerchio]: due incantesimi per cerchio, dal 1° al 5°. */

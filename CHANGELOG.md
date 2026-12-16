@@ -2,6 +2,11 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.136.9] – 2026-12-16
+
+### Cambiato
+- **Manuale di campagna «Araldi del Segreto» aggiornato alla Player 1.3** (etichetta aggiornata in Manuali e fonti): le regole generali sono ora riassunte nel potere «Segreti e Debito» (CD dei Segreti e Attacco con i Segreti basati sul Carisma, prove contrapposte con parità al bersaglio, Segno del Patto, poteri che non sono incantesimi); **Inquisire** e **Trasferimento Empatico** usano la prova di Carisma contrapposta (se l'Araldo perde Inquisire è lui a subire 1d6 danni psichici ogni 2 livelli; per Trasferimento Empatico doppio tetto: i PF che mancano e mai più della metà dei PF massimi); **Affabilità** fa guadagnare 1 Debito a ogni uso e si ricarica con riposo breve o lungo; **Braccare!** precisa resistenze, immunità e vulnerabilità ai danni; lista ampliata con i livelli del personaggio di sblocco (1°/3°/5°/7°/9°) e «Conoscenza delle leggende» al 5° cerchio; evocazione di Myrdhal per 1d6 round e senza guadagnare Debito. Scheda di **Myrdhal** corretta: Lama del Vuoto +12 (era +13), incantesimi innati 3/giorno in totale fra i tre (erano 3/giorno ciascuno) e Dito della Morte al posto di «fatale», immunità alla condizione accecato fra le immunità alle condizioni. I poteri già presenti sulle schede si aggiornano da soli ai nuovi testi.
+
 ## [4.136.8] – 2026-12-16
 
 ### Aggiunto

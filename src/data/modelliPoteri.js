@@ -16,9 +16,9 @@ export const SOGLIE_DEBITO_ARALDI = [
 export const ID_MODELLO_ARALDI = 'araldi-del-segreto';
 
 /** Debito guadagnato a ogni uso di un privilegio degli Araldi (dal manuale). */
-export const DEBITO_PER_USO_ARALDI = { 'Inquisire': 1, 'Trasferire Empatico': 2, 'Braccare!': 1 };
+export const DEBITO_PER_USO_ARALDI = { 'Affabilità': 1, 'Inquisire': 1, 'Trasferire Empatico': 2, 'Braccare!': 1 };
 
-/** Segreti per evocare Myrdhal (manuale 1.1): si possono mettere in comune fra i giocatori. */
+/** Segreti per evocare Myrdhal (manuale Player 1.3): si possono mettere in comune fra i giocatori. */
 export const SEGRETI_MYRDHAL_ARALDI = 10;
 
 /** Segreti da spendere per recuperare un uso di un privilegio (dal manuale). */
@@ -42,14 +42,21 @@ export const AZIONI_PRIVILEGI_ARALDI = {
   ],
 };
 
-/** Incantesimi della lista ampliata per cerchio (si lanciano spendendo Segreti). */
+/**
+ * Incantesimi della lista ampliata per cerchio (si lanciano spendendo Segreti).
+ * Nomi come nel manuale Player 1.3; il livello del personaggio da cui ogni
+ * cerchio si sblocca è in LIVELLO_LISTA_AMPLIATA_ARALDI.
+ */
 export const LISTA_AMPLIATA_ARALDI = {
-  1: ['Charme su persone', 'Camuffare sé stessi'],
+  1: ['Charme su persone', 'Camuffare se stesso'],
   2: ['Individuazione dei pensieri', 'Cecità/Sordità'],
   3: ['Parlare con i morti', 'Chiaroveggenza'],
   4: ['Occhio arcano', 'Localizza creatura'],
-  5: ['Dominare persone', 'Storia leggendaria'],
+  5: ['Dominare persone', 'Conoscenza delle leggende'],
 };
+
+/** Livello del personaggio da cui si sblocca ogni cerchio della lista ampliata (Player 1.3). */
+export const LIVELLO_LISTA_AMPLIATA_ARALDI = { 1: 1, 2: 3, 3: 5, 4: 7, 5: 9 };
 
 export const MODELLI_POTERI = [
   {
@@ -64,19 +71,23 @@ export const MODELLI_POTERI = [
         nome: 'Araldi del Segreto · Segreti e Debito',
         livelloMin: 1,
         descrizione: [
+          'Regole generali: i privilegi si ottengono in base al livello totale del personaggio (per i multiclasse conta il totale). Tutti i poteri da Araldo usano il Carisma: CD dei Segreti = 8 + bonus di competenza + modificatore di Carisma; Attacco con i Segreti = bonus di competenza + modificatore di Carisma. Nelle prove di Carisma contrapposte, in caso di parità vince il bersaglio.',
+          'I poteri da Araldo non sono incantesimi: non richiedono componenti, funzionano anche se sei imbavagliato, legato o avvolto dal silenzio e non possono essere bloccati da controincantesimo; restano magia, quindi un campo anti-magia li sopprime. A ogni uso il Segno del Patto si risveglia per un istante: chi ti sta guardando capisce che sta accadendo qualcosa di soprannaturale, anche se non sa cosa.',
+          'Un Segreto è un frammento di verità strappato a qualcuno: sai da chi proviene, ma non ne conosci il contenuto finché non rompi il sigillo. Si ottiene con Inquisire e Trasferimento Empatico, o in altri modi durante il gioco a discrezione del DM. Ogni Segreto si usa una volta sola: aprirlo, sfruttarlo, venderlo o spenderlo lo consuma.',
+          '',
           'Spendere i Segreti (massimo pari al doppio del bonus di competenza):',
           '• Aprire (1 Segreto): rompi il sigillo e leggi l\'informazione; il DM garantisce che sia vera e utile.',
-          '• Leva (1 Segreto): usi il Segreto contro la sua fonte, o contro chi ne è coinvolto, in un\'interazione sociale: una prova di Carisma contro di lei ha successo automatico (CD massima 20).',
+          '• Leva (1 Segreto): usi il Segreto contro la sua fonte, o contro chi vi è coinvolto, in un\'interazione sociale: una prova di Carisma contro quella creatura ha successo automatico, se la CD non supera 20.',
           '• Incantare con i segreti (1 Segreto per livello dell\'incantesimo): lanci un incantesimo della lista ampliata senza spendere slot e guadagni 1 Debito.',
           '• Mercato (in gioco): i Segreti sono moneta: informatori, culti e nobili pagano in favori, accessi o oro un biglietto che non possono ancora leggere. Venderlo lo consuma.',
-          '• Myrdhal (10 Segreti, anche di gruppo): evocate Myrdhal per 1d6 turni.',
+          '• Myrdhal (10 Segreti, anche di gruppo): con un\'azione evocate Myrdhal per 1d6 round. L\'Araldo che compie l\'azione è il suo evocatore. Non fa guadagnare Debito.',
           '',
-          'Lista ampliata (si sblocca col relativo cerchio):',
-          '1°: charme su persone, camuffare sé stessi',
-          '2°: individuazione dei pensieri, cecità/sordità',
-          '3°: parlare con i morti, chiaroveggenza',
-          '4°: occhio arcano, localizza creatura',
-          '5°: dominare persone, storia leggendaria',
+          'Lista ampliata (dal livello del personaggio indicato; la caratteristica da incantatore è il Carisma):',
+          '1° cerchio, dal 1° livello: charme su persone, camuffare se stesso',
+          '2° cerchio, dal 3° livello: individuazione dei pensieri, cecità/sordità',
+          '3° cerchio, dal 5° livello: parlare con i morti, chiaroveggenza',
+          '4° cerchio, dal 7° livello: occhio arcano, localizza creatura',
+          '5° cerchio, dal 9° livello: dominare persone, conoscenza delle leggende',
         ].join('\n'),
         attivo: true,
         contatori: [
@@ -119,8 +130,9 @@ export const MODELLI_POTERI = [
         nome: 'Affabilità (1° livello)',
         livelloMin: 1,
         descrizione: [
-          'Usi: una volta per riposo breve. Puoi recuperare l\'uso spendendo 1 Segreto.',
-          'Ottieni successo automatico in una prova di Carisma (Inganno, Persuasione o Intimidire) quando la CD stabilita dal DM sarebbe 15 o meno. Contro CD più alte, tiri con vantaggio. Non funziona su una creatura ostile in combattimento, né per ottenere qualcosa contrario alla natura del bersaglio. La discrezione del DM ha l\'ultima parola.',
+          'Usi: una volta per riposo breve o lungo. Puoi recuperare l\'uso spendendo 1 Segreto. Guadagni 1 Debito ad ogni uso.',
+          'Quando effettui una prova di Carisma (Inganno, Intimidire o Persuasione), se la CD stabilita dal DM è 15 o meno ottieni un successo automatico; se è più alta, tiri con vantaggio. Non funziona su una creatura ostile in combattimento, né per ottenere qualcosa contrario alla natura del bersaglio. La discrezione del DM ha l\'ultima parola.',
+          'Segno: chi è presente può notare il Segno del Patto, ma il bersaglio non si accorge di essere stato influenzato; ripensandoci a mente fredda, può sospettarlo.',
         ].join('\n'),
         attivo: true,
         contatori: [{ nome: 'Affabilità', attuali: 1, max: 1, ricarica: 'breve' }],
@@ -130,13 +142,14 @@ export const MODELLI_POTERI = [
         nome: 'Inquisire (6° livello)',
         livelloMin: 6,
         descrizione: [
-          'Usi: un numero di volte pari al tuo bonus di competenza per riposo lungo (aggiorna il massimo quando sale). Guadagni 1 Debito a ogni uso.',
-          'Con un\'azione bonus, scegli una creatura che vedi entro 18 metri e che abbia Intelligenza 4 o superiore. Effettua un TS su Carisma contro la CD del nemico.',
-          'Se fallisce: subisce 1d6 danni psichici ogni 2 livelli del personaggio.',
-          'Se superi la prova scegli:',
-          '• Occhi: hai vantaggio ai tiri per colpire contro di essa fino alla fine del tuo prossimo turno.',
-          '• Cervello: prendi un ricordo della creatura; ottieni 1 Segreto conosciuto dalla creatura (massimo Segreti pari al doppio della competenza).',
-          '• Cuore: recuperi 2d6 + il tuo livello PF (solo se la creatura non è un costrutto né un non morto).',
+          'Usi: un numero di volte pari al tuo bonus di competenza per riposo lungo. Guadagni 1 Debito ad ogni uso.',
+          'Con un\'azione bonus, scegli una creatura che puoi vedere entro 18 metri e che abbia Intelligenza 4 o superiore. Effettui una prova di Carisma contrapposta a una prova di Carisma del bersaglio (in caso di parità vince il bersaglio).',
+          'Se perdi: subisci 1d6 danni psichici ogni 2 livelli del personaggio.',
+          'Se vinci, scegli uno di questi effetti:',
+          '• Occhi: hai vantaggio ai tiri per colpire contro la creatura fino alla fine del tuo turno successivo.',
+          '• Cervello: prendi un ricordo della creatura e ottieni 1 Segreto conosciuto da lei.',
+          '• Cuore: recuperi punti ferita pari a 2d6 + il tuo livello del personaggio (solo se la creatura non è un costrutto né un non morto).',
+          'Segno: il bersaglio avverte sempre il tentativo di intrusione nella propria mente, sia che tu vinca sia che tu perda.',
         ].join('\n'),
         attivo: true,
         contatori: [{ nome: 'Inquisire', attuali: 3, max: 3, maxAuto: 'competenza', ricarica: 'lungo' }],
@@ -146,10 +159,11 @@ export const MODELLI_POTERI = [
         nome: 'Trasferire Empatico (10° livello)',
         livelloMin: 10,
         descrizione: [
-          'Usi: 1 per riposo lungo. Dopo un riposo breve puoi spendere 2 Segreti per recuperare l\'uso. Guadagni 2 Debiti a ogni uso.',
-          'Con un\'azione, scegli una creatura che vedi entro 18 metri. Dichiara quanti PF in ferite vuoi trasferire (massimo la metà del tuo massimale) ed effettua un TS su Carisma contro la CD del nemico.',
-          'Se fallisce: subisce metà di quell\'ammontare in danni necrotici.',
-          'Se riesce: trasferisci quell\'ammontare di ferite al bersaglio in danni necrotici e ti curi di metà di quelle ferite. Se con quest\'azione il nemico muore prendi 1 Segreto.',
+          'Usi: 1 per riposo lungo. Dopo un riposo breve puoi spendere 2 Segreti per recuperare l\'uso. Guadagni 2 Debiti ad ogni uso.',
+          'Con un\'azione, scegli una creatura che puoi vedere entro 18 metri e dichiara quante ferite vuoi trasferirle: al massimo quanti punti ferita ti mancano, e mai più della metà dei tuoi punti ferita massimi. Poi effettui una prova di Carisma contrapposta a una prova di Carisma del bersaglio (in caso di parità vince il bersaglio).',
+          'Se vinci: il bersaglio subisce danni necrotici pari all\'ammontare dichiarato e tu recuperi punti ferita pari alla metà di quell\'ammontare. Se il bersaglio muore per questi danni, ottieni 1 Segreto.',
+          'Se perdi: il bersaglio subisce danni necrotici pari alla metà dell\'ammontare dichiarato e tu non recuperi punti ferita.',
+          'Segno: l\'effetto è visibile a tutti: un filo d\'ombra e d\'inchiostro unisce l\'Araldo al bersaglio mentre le ferite passano dall\'uno all\'altro.',
         ].join('\n'),
         attivo: true,
         contatori: [{ nome: 'Trasferire Empatico', attuali: 1, max: 1, ricarica: 'lungo' }],
@@ -159,12 +173,13 @@ export const MODELLI_POTERI = [
         nome: 'Braccare! (14° livello)',
         livelloMin: 14,
         descrizione: [
-          'Usi: un numero di volte pari al tuo bonus di competenza per riposo lungo (aggiorna il massimo quando sale). Guadagni 1 Debito a ogni uso.',
-          'Con un\'azione bonus marchi una creatura che vedi entro 18 metri. Spendi 1 Segreto per ogni ora di durata dopo la prima che vuoi (massimo 8 ore). Finché il marchio dura:',
-          '• conosci le sue resistenze, immunità e vulnerabilità;',
+          'Usi: un numero di volte pari al tuo bonus di competenza per riposo lungo. Guadagni 1 Debito ad ogni uso.',
+          'Con un\'azione bonus marchi una creatura che puoi vedere entro 18 metri. Il marchio dura 1 ora; puoi spendere 1 Segreto per ogni ora in più (massimo 8 ore in totale). Finché il marchio dura:',
+          '• conosci le sue resistenze, immunità e vulnerabilità ai danni;',
           '• conosci la sua posizione esatta, finché si trova sul tuo stesso piano di esistenza;',
-          '• non può diventare invisibile ai tuoi occhi;',
+          '• non può essere invisibile ai tuoi occhi;',
           '• con un\'azione puoi spendere 3 Segreti per teletrasportarti in uno spazio libero entro 1,5 metri dalla creatura marchiata.',
+          'Segno: il bersaglio non percepisce il marchio, ma individuazione del magico o una magia simile lo rivela.',
         ].join('\n'),
         attivo: true,
         contatori: [{ nome: 'Braccare!', attuali: 5, max: 5, maxAuto: 'competenza', ricarica: 'lungo' }],
@@ -175,11 +190,13 @@ export const MODELLI_POTERI = [
 ];
 
 /**
- * Porta al manuale 1.1 i testi dei poteri degli Araldi già presenti sulle
- * schede (Veglia → "Vista Pura", nuova voce Myrdhal fra le spese di Segreti).
- * Tocca solo i testi che portano ancora le vecchie diciture, così una
- * descrizione modificata a mano resta com'è. Restituisce lo stesso array se
- * non c'è niente da aggiornare.
+ * Porta ai testi del manuale Player 1.3 i poteri degli Araldi già presenti
+ * sulle schede (prove di Carisma contrapposte invece del TS contro la CD,
+ * Debito anche per Affabilità, Myrdhal per 1d6 round, "Conoscenza delle
+ * leggende"; nelle versioni precedenti: Veglia → "Vista Pura", nuova voce
+ * Myrdhal fra le spese di Segreti). Tocca solo i testi che portano ancora le
+ * vecchie diciture, così una descrizione modificata a mano resta com'è.
+ * Restituisce lo stesso array se non c'è niente da aggiornare.
  */
 export function aggiornaTestiAraldi(poteri) {
   if (!Array.isArray(poteri)) return poteri;
@@ -190,7 +207,13 @@ export function aggiornaTestiAraldi(poteri) {
     const m = (modello?.poteri || []).find((x) => x.nome === p.nome);
     if (!m || m.descrizione === p.descrizione) return p;
     const vecchia = /Truesight 9 m/.test(p.descrizione)
-      || (/Mercato \(in gioco\)/.test(p.descrizione) && !/Myrdhal/.test(p.descrizione));
+      || (/Mercato \(in gioco\)/.test(p.descrizione) && !/Myrdhal/.test(p.descrizione))
+      // Diciture del manuale 1.1 sostituite dalla Player 1.3
+      || /TS su Carisma contro la CD del nemico/.test(p.descrizione)
+      || /evocate Myrdhal per 1d6 turni/.test(p.descrizione)
+      || /storia leggendaria/i.test(p.descrizione)
+      || /Usi: una volta per riposo breve\./.test(p.descrizione)
+      || /immunità e vulnerabilità;/.test(p.descrizione);
     if (!vecchia) return p;
     cambiato = true;
     return { ...p, descrizione: m.descrizione };
