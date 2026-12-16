@@ -5,7 +5,7 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 ## [4.136.7] – 2026-12-16
 
 ### Corretto
-- **Pubblicazione bloccata dai controlli automatici**: la suite end-to-end completa (151 test) superava il limite di 12 minuti (143 test passati, nessuno fallito, 8 non eseguiti per timeout) e il Deploy veniva saltato; alzato il limite della suite a 15 minuti e quello del job CI a 25 minuti. Con questa versione vanno online anche le correzioni 4.136.5 (numerino Punti Ferita non tagliato) e 4.136.6 (scritte «− Danno» e «+ Cura» leggibili nel tema chiaro).
+- **Pubblicazione bloccata dai controlli automatici**: la suite end-to-end completa (151 test) superava il limite di 12 minuti (143 test passati, nessuno fallito, 8 non eseguiti per timeout) e il Deploy veniva saltato; in CI la suite ora gira con 4 worker in parallelo e un limite di 13 minuti. Con questa versione vanno online anche le correzioni 4.136.5 (numerino Punti Ferita non tagliato) e 4.136.6 (scritte «− Danno» e «+ Cura» leggibili nel tema chiaro).
 
 ## [4.136.6] – 2026-12-16
 
