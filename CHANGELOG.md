@@ -2,6 +2,11 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.136.2] – 2026-12-16
+
+### Corretto
+- **Contrasto e leggibilità delle righe incantesimi non preparati**: sostituita la trasparenza (`opacity: 0.58`) sull'intera riga non attiva — che abbatteva il contrasto WCAG AA di nomi, etichetta «Catalogo» e chip in tema chiaro, scuro e su tutte le ambientazioni — con colori attenuati ad alto contrasto garantito (`--c-ink-dim`, sfondo piatto `--c-panel`, bordo tratteggiato, chip neutri e filtro `grayscale(1)`). Aspetto minimale e gerarchia visiva invariati: le righe non preparate restano in grigio e il contatore «Preparati» resta l'unico indicatore rosso pulsante.
+
 ## [4.136.1] – 2026-12-16
 
 ### Corretto

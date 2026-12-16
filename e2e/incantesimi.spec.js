@@ -173,10 +173,11 @@ test.describe('Incantesimi', () => {
     await expect(righeCatalogo.first().locator('button.icona-prepara')).toBeDisabled();
     const stile = await righeCatalogo.first().evaluate((r) => {
       const cs = getComputedStyle(r.parentElement);
-      return { opacity: cs.opacity, filter: cs.filter };
+      return { opacity: cs.opacity, filter: cs.filter, borderStyle: cs.borderTopStyle };
     });
-    expect(stile.opacity).toBe('0.58');
+    expect(stile.opacity).toBe('1');
     expect(stile.filter).toContain('grayscale');
+    expect(stile.borderStyle).toBe('dashed');
 
     // Disprepara Parola di Guarigione dall'icona: il conteggio scende sotto
     // il cap e le icone dei non attivi tornano attive.
@@ -232,16 +233,26 @@ test.describe('Incantesimi', () => {
     const blocco1 = page.locator('div').filter({ has: page.locator('span', { hasText: /^1° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
     const stili = await blocco1.locator('.spell-row').evaluateAll((rows) => rows.map((r) => {
       const cs = getComputedStyle(r.parentElement);
-      return { catalogo: (r.textContent || '').includes('Catalogo'), opacity: cs.opacity, filter: cs.filter };
+      const nomeBtn = [...r.querySelectorAll('button')].find((b) => (b.style.textDecoration || '').includes('underline'));
+      return {
+        catalogo: (r.textContent || '').includes('Catalogo'),
+        opacity: cs.opacity,
+        filter: cs.filter,
+        borderStyle: cs.borderTopStyle,
+        nomeColor: nomeBtn ? getComputedStyle(nomeBtn).color : '',
+      };
     }));
     const rigaPreparata = stili.find((x) => !x.catalogo);
     // Le righe di catalogo stanno nel gruppo del livello, in coda.
     const rigaCatalogo = stili.find((x) => x.catalogo);
     expect(rigaCatalogo).toBeTruthy();
-    expect(rigaCatalogo.opacity).toBe('0.58');
+    expect(rigaCatalogo.opacity).toBe('1');
     expect(rigaCatalogo.filter).toContain('grayscale');
+    expect(rigaCatalogo.borderStyle).toBe('dashed');
+    expect(rigaCatalogo.nomeColor).not.toBe(rigaPreparata.nomeColor);
     expect(rigaPreparata.opacity).toBe('1');
     expect(rigaPreparata.filter).toBe('none');
+    expect(rigaPreparata.borderStyle).toBe('solid');
   });
 
   test('niente menu a tendina né banner verde né blocco «Da preparare»: le scelte stanno nei gruppi per livello; contatore Preparati rosso pulsante', async ({ page }) => {

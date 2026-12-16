@@ -2045,7 +2045,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.136.1';
+const APP_VERSION = '4.136.2';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -15011,12 +15011,13 @@ export default function App() {
                         padding: '4px 8px',
                         background: isRowInEccesso
                           ? 'rgba(239,68,68,0.1)'
-                          : C.panelLight,
+                          : (attenuaGrigio ? C.panel : C.panelLight),
                         boxShadow: isRowInEccesso
                           ? '0 0 10px rgba(239,68,68,0.3)'
                           : 'none',
-                        opacity: attenuaGrigio ? 0.58 : 1,
-                        filter: attenuaGrigio ? 'grayscale(0.75)' : 'none',
+                        // Righe non attive: grigio e colori attenuati (non opacity < 1,
+                        // che abbassa il contrasto WCAG sotto 4,5:1 su testi e chip).
+                        filter: attenuaGrigio ? 'grayscale(1)' : 'none',
                         transition: 'all 0.2s ease',
                       }}
                     >
@@ -15036,7 +15037,7 @@ export default function App() {
                           </button>
                         ) : iconaIncantesimo}
                         <button
-                          style={{ background: 'transparent', border: 'none', color: isRowInEccesso ? C.red : C.ink, fontWeight: 700, cursor: 'help', textAlign: 'left', padding: 0, fontSize: 13, lineHeight: 1.2, textDecoration: 'underline dotted', textUnderlineOffset: 3, whiteSpace: 'nowrap', flexShrink: 0 }}
+                          style={{ background: 'transparent', border: 'none', color: isRowInEccesso ? C.red : (attenuaGrigio ? C.inkDim : C.ink), fontWeight: 700, cursor: 'help', textAlign: 'left', padding: 0, fontSize: 13, lineHeight: 1.2, textDecoration: 'underline dotted', textUnderlineOffset: 3, whiteSpace: 'nowrap', flexShrink: 0 }}
                           onMouseEnter={(e) => {
                             if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
                             const r = e.currentTarget.getBoundingClientRect();
@@ -15157,9 +15158,9 @@ export default function App() {
                             style={{
                               fontSize: 11,
                               fontWeight: 700,
-                              color: C.goldDark,
-                              border: `1px solid ${C.goldDark}`,
-                              background: 'rgba(201,162,39,0.12)',
+                              color: attenuaGrigio ? C.inkDim : C.goldDark,
+                              border: `1px solid ${attenuaGrigio ? C.border : C.goldDark}`,
+                              background: attenuaGrigio ? C.panelLight : 'rgba(201,162,39,0.12)',
                               borderRadius: 6,
                               padding: '0 4px',
                               whiteSpace: 'nowrap',
@@ -15187,20 +15188,20 @@ export default function App() {
                         )}
                         {/* Chip colorati come nelle Azioni (tempo, distanza, area, concentrazione, rituale, scuola); il resto nella nuvoletta del nome. */}
                         <div className="spell-chips" tabIndex={0} role="group" aria-label={tr('Dettagli dell\'incantesimo', 'Spell details')} style={{ display: 'flex', flexWrap: 'nowrap', gap: 4, alignItems: 'center', overflowX: 'auto', flex: '1 1 auto', minWidth: 0, scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                          {chipIncantesimo('', t('spell.chip_tempo'), tempoLabel, coloreCategoria('tempo', notteAttiva), 'chip-tempo')}
-                          {chipIncantesimo('', t('spell.chip_gittata'), traduciDato(gittata), coloreCategoria('gittata', notteAttiva), 'chip-gittata')}
-                          {area && chipIncantesimo('', 'Area', traduciDato(area), coloreCategoria('gittata', notteAttiva), 'chip-area')}
-                          {isConcRow && chipIncantesimo('', en ? 'Concentration' : 'Concentrazione', en ? 'Concentration' : 'Concentrazione', coloreCategoria('concentrazione', notteAttiva), 'chip-concentrazione')}
-                          {isRitualeRow && chipIncantesimo('', en ? 'Ritual' : 'Rituale', en ? 'Ritual' : 'Rituale', coloreCategoria('rituale', notteAttiva), 'chip-rituale')}
+                          {chipIncantesimo('', t('spell.chip_tempo'), tempoLabel, attenuaGrigio ? undefined : coloreCategoria('tempo', notteAttiva), 'chip-tempo')}
+                          {chipIncantesimo('', t('spell.chip_gittata'), traduciDato(gittata), attenuaGrigio ? undefined : coloreCategoria('gittata', notteAttiva), 'chip-gittata')}
+                          {area && chipIncantesimo('', 'Area', traduciDato(area), attenuaGrigio ? undefined : coloreCategoria('gittata', notteAttiva), 'chip-area')}
+                          {isConcRow && chipIncantesimo('', en ? 'Concentration' : 'Concentrazione', en ? 'Concentration' : 'Concentrazione', attenuaGrigio ? undefined : coloreCategoria('concentrazione', notteAttiva), 'chip-concentrazione')}
+                          {isRitualeRow && chipIncantesimo('', en ? 'Ritual' : 'Rituale', en ? 'Ritual' : 'Rituale', attenuaGrigio ? undefined : coloreCategoria('rituale', notteAttiva), 'chip-rituale')}
                           {(danno || tipoDanno) && !parseEspressioneDado(danno) && (
-                            chipIncantesimo(iconaTipoDanno(tipoDanno), 'Danno', [danno, tipoDanno].filter(Boolean).join(' '), coloreCategoria(tipoDanno === 'Guarigione' ? 'guarigione' : 'danno', notteAttiva))
+                            chipIncantesimo(iconaTipoDanno(tipoDanno), 'Danno', [danno, tipoDanno].filter(Boolean).join(' '), attenuaGrigio ? undefined : coloreCategoria(tipoDanno === 'Guarigione' ? 'guarigione' : 'danno', notteAttiva))
                           )}
                           {note && (() => {
                             const isAraldiNota = (/araldi del segreto.*senza slot.*segreto.*debito/i.test(note) || /lista ampliata araldi/i.test(note) || isAraldiSpell);
                             const notaBreve = isAraldiNota
                               ? (en ? 'Araldi: 1 Secret/lvl (+1 Debt)' : 'Araldi: 1 Segreto/liv (+1 Debito)')
                               : note;
-                            return chipIncantesimo('', t('spell.chip_note'), notaBreve, isAraldiNota ? 'var(--c-araldi, #a45a2a)' : undefined, 'chip-nota', note);
+                            return chipIncantesimo('', t('spell.chip_note'), notaBreve, (!attenuaGrigio && isAraldiNota) ? 'var(--c-araldi, #a45a2a)' : undefined, 'chip-nota', note);
                           })()}
                         </div>
                         {(haDadoInc || (modIncantatore !== null && isTSInc)) && (

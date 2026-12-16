@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.136.2',
+    voci: {
+      it: [
+        'Oggetti magici e incantesimi: corrette le etichette in italiano nel menu «Effetto» dell\'inventario (terminologia D&D 5e completa e senza abbreviazioni) e sistemato il contrasto delle righe degli incantesimi non preparati in tema chiaro, scuro e in tutte le ambientazioni, mantenendole discrete in grigio.',
+      ],
+      en: [
+        'Magic items & spells: polished the Italian labels in the inventory "Effect" menu (full D&D 5e terminology with no abbreviations) and fixed contrast on unprepared spell rows across light/dark themes and all ambiences while keeping them subtly greyed out.',
+      ],
+    },
+  },
+  {
     versione: '4.136.1',
     voci: {
       it: [
