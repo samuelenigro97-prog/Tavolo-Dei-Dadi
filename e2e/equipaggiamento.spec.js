@@ -77,6 +77,43 @@ test.describe('Inventario', () => {
     await riga.getByRole('button', { name: 'Rinomina l\'oggetto' }).click();
     await expect(page.locator('tr.inventario-riga').filter({ hasText: 'Antitossina del Druido' })).toHaveCount(1);
   });
+
+  test('tutti gli oggetti con effetto di gioco mostrano la riga Effetto SRD 2014 e le pozioni hanno rilevamento uniforme (v4.136.4)', async ({ page }) => {
+    const rigaDi = (nome) => page.locator('tr.inventario-riga').filter({ has: page.locator('.oggetto-nome', { hasText: nome }) }).first();
+    const dettaglioDi = (nome) => rigaDi(nome).locator('xpath=following-sibling::tr[1]');
+
+    // Oggetti non-pozione segnalati da Samuele: devono avere riga Effetto, SENZA "Richiede sintonia".
+    for (const [nome, effAtteso] of [
+      ['Borsa da Erborista', 'borsa_erborista'],
+      ['Corazza a Piastre in Legnoferro', 'armatura_corazza_piastre'],
+      ['Scudo in Legno', 'scudo_ca_2'],
+      ['Sonaglio di zucca essiccata', 'focus_druidico'],
+    ]) {
+      const det = dettaglioDi(nome);
+      await expect(det.locator('select[aria-label="Effetto"]')).toHaveValue(effAtteso);
+      await expect(det).not.toContainText('richiede sintonia');
+    }
+
+    // Tutte le pozioni e consumabili analoghi: icona pozione, azione Bevi, riga Effetto e riga Utilizzi (Consumabile).
+    for (const [nome, effAtteso] of [
+      ['Pozione di Guarigione', 'pozione_guarigione'],
+      ['Pozione di Resistenza al Freddo', 'resistenza_freddo_1h'],
+      ['Pozione di Respirare sott', 'respirare_sottacqua_1h'],
+      ['Antitossina', 'antitossina_1h'],
+      ['Unguento di Resistenza al Veleno', 'unguento_resistenza_veleno'],
+    ]) {
+      const riga = rigaDi(nome);
+      await expect(riga.locator('.icona-fantasy-badge').first()).toHaveAttribute('data-icona', 'pozione');
+      await expect(riga.getByRole('button', { name: 'Bevi', exact: true })).toBeVisible();
+      const det = dettaglioDi(nome);
+      await expect(det.locator('select[aria-label="Effetto"]')).toHaveValue(effAtteso);
+      await expect(det.locator('select[aria-label="Ricarica"]')).toHaveValue('consumabile');
+    }
+
+    // Il filtro "Pozioni" include tutte e 5 le voci consumabili di Vaelion.
+    await page.getByRole('button', { name: 'Pozioni', exact: true }).click();
+    await expect(page.locator('tr.inventario-riga')).toHaveCount(5);
+  });
 });
 
 test('la CA degli oggetti compare tra parentesi e lo Scudo in Legnoferro è nel catalogo (v4.103.0)', async ({ page }) => {

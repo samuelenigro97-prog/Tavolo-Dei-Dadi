@@ -2,6 +2,19 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.136.4] – 2026-12-16
+
+### Aggiunto
+- **Preset degli incantesimi preparati**: nella sezione Incantesimi puoi salvare la selezione attuale degli incantesimi preparati con un nome a scelta, applicare qualsiasi preset con un solo tocco (sostituendo i preparati attuali senza toccare trucchetti e incantesimi bonus) ed eliminarlo. I preset sono salvati nei dati del personaggio (`presetIncantesimi`) e viaggiano automaticamente con la sincronizzazione della scheda.
+
+### Cambiato
+- **Banner del risultato del tiro più compatto**: tolto il pulsante «✖» (ora il banner si chiude cliccando direttamente sul banner stesso o facendo un nuovo tiro), larghezza adattata al contenuto invece che a tutta pagina, rimosso il blocco vuoto sotto la riga del risultato e mantenuta visibile la linetta del menu a tendina della barra a scomparsa senza spacchi.
+
+### Corretto
+- **Catalogo oggetti: effetti mancanti (SRD 2014)**: completato l'audit del catalogo oggetti (armature, scudi incluso Scudo e Corazza a Piastre in Legnoferro, focus da incantatore come Focus druidico, kit e strumenti come Borsa da Erborista, oggetti magici e consumabili come Antitossina, Pozioni di Resistenza, Pozione di Respirare sott'Acqua e Unguento di Resistenza al Veleno), mostrando la riga «Effetto» con etichette italiane corrette e applicando la sintonia solo agli oggetti che la richiedono.
+- **Rilevamento pozioni uniforme**: tutte le pozioni e i consumabili analoghi (comprese Pozioni di Resistenza, Pozione di Respirare sott'Acqua, Antitossina e Unguento di Resistenza al Veleno) ora hanno icona da pozione coerente, azione «Bevi», filtro «Pozioni» e riga «Utilizzi» con ricarica «Consumabile».
+- **Pin automatico del massimo incantesimi preparati**: nel caricamento e nell'importazione delle schede delle classi che preparano (Druido, Chierico, Mago, Paladino, Artefice), il conteggio di riferimento ora considera solo gli incantesimi effettivamente preparati (non quelli disattivi in lista) e il calcolo automatico del modificatore considera anche oggetti attivi che impostano la caratteristica da incantatore.
+
 ## [4.136.3] – 2026-12-16
 
 ### Cambiato

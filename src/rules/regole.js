@@ -7,7 +7,7 @@ import { CLASSI, CLASSI_FULL_CASTER, CLASSI_MEZZO_CASTER, SLOT_FULL_CASTER, SLOT
   TS_CLASSE, COMPETENZE_CLASSE, COMPETENZE_SPECIE, BACKGROUND_COMPETENZE,
   MULTICLASSE_REQUISITI_5E, MULTICLASSE_COMPETENZE_5E, PE_PER_LIVELLO, REAZIONI_5E, ARMI_5E, ARMATURE_5E } from '../data/dati5e.js';
 import { modificatore, conSegno, bonusCompetenzaDaLivello } from './dadi.js';
-import { punteggioCaratteristica, effettiSfinimento, trasformazioneAttiva, estraiCategorieNota, parseAzioneBestia } from './scheda.js';
+import { punteggioCaratteristica, oggettiConEffettoAttivo, effettiSfinimento, trasformazioneAttiva, estraiCategorieNota, parseAzioneBestia } from './scheda.js';
 import { bonusPotereBersaglio, soglieDebitoAttive } from './poteri.js';
 import { spiegaIncantesimo } from '../data/spiegazioni.js';
 import { INCANTESIMI_DB, datiIncantesimo, valoreIncantesimoPerEdizione } from '../data/incantesimi.js';
@@ -75,7 +75,15 @@ export function incantesimiMaxAuto(scheda, versione = '2024') {
   if (!k) return null;
   const idx = Math.min(19, lv - 1);
   const carKey = caratteristicaIncantatoreEffettiva(scheda);
-  const mod = carKey ? modificatore(scheda.caratteristiche?.[carKey]) : 0;
+  const punteggioBase = carKey ? (Number(scheda.caratteristiche?.[carKey]) || 0) : 0;
+  const valoriOggetti = carKey
+    ? oggettiConEffettoAttivo(scheda)
+        .map((o) => new RegExp(`^${carKey}_impostata_(\\d+)$`).exec(o.effettoMeccanico || ''))
+        .filter(Boolean)
+        .map((m) => Number(m[1]))
+    : [];
+  const punteggioEff = valoriOggetti.length ? Math.max(punteggioBase, ...valoriOggetti) : punteggioBase;
+  const mod = carKey ? modificatore(punteggioEff) : 0;
   if (k === 'artefice') {
     return Math.max(1, Math.floor(lv / 2) + mod);
   }
@@ -770,12 +778,24 @@ export function pesoArmatura(armatura) {
   return p;
 }
 
+/** Vero se l'oggetto è una pozione o un consumabile analogo (fiale, elisir, unguenti, antitossine). */
+export function ePozioneOConsumabile(nome, categoria = '') {
+  const n = String(nome || '').trim().toLowerCase();
+  const c = String(categoria || '').trim().toLowerCase();
+  if (c === 'pozione') return true;
+  if (!n) return false;
+  return /^(?:poz\.\s*)/i.test(n)
+    || /\b(?:pozione|potion|elisir|elixir|filtro|philter|unguento|ointment|salve|antitossina|antidoto|antitoxin)\b/i.test(n)
+    || /\bolio\s+(?:di|della|del|dell['’]|etereo|scivolos)/i.test(n)
+    || /\b(?:acqua\s+santa|fuoco\s+dell['’]alchimista)\b/i.test(n);
+}
+
 export function determinaIconaOggetto(nome) {
   if (!nome) return '📦';
   const n = String(nome).trim().toLowerCase();
   if (/scudo|shield/i.test(n) || (ARMATURE_5E || []).some((a) => (a.match || []).some((m) => n.includes(m.toLowerCase())) || a.nome.toLowerCase() === n)) return '🛡️';
   if ((ARMI_5E || []).some((w) => w.nome.toLowerCase() === n || n.includes(w.nome.toLowerCase()))) return '⚔️';
-  if (/pozione|filtro|unguento|elisir|potion/i.test(n)) return '🧪';
+  if (ePozioneOConsumabile(n)) return '🧪';
   if (/borsa|zaino|sacco|baule|cesta|contenitor|pouch|backpack|bag|custodia|faretra/i.test(n)) return '🎒';
   if (/pergamena|libro|tomo|mappa|scroll|book|grimorio/i.test(n)) return '📜';
   if (/anello|amuleto|mantello|stivali|bacchetta|bastone|verga|sfera|pietra|focus|cristallo|perla/i.test(n)) return '✨';
@@ -1608,8 +1628,28 @@ export function analizzaPozione(nomePozione) {
     };
   }
 
-  // 11. Pozione di Resistenza (Potion of Resistance)
+  // 11. Pozione o Unguento di Resistenza (Potion of Resistance)
   if (/resistenza|resistance/i.test(nome)) {
+    const elemMap = [
+      [/freddo|cold/i, 'da freddo', 'cold'],
+      [/fuoco|fire/i, 'da fuoco', 'fire'],
+      [/veleno|poison/i, 'da veleno', 'poison'],
+      [/acido|acid/i, 'da acido', 'acid'],
+      [/fulmin|lightning/i, 'da fulmine', 'lightning'],
+      [/tuon|thunder/i, 'da tuono', 'thunder'],
+      [/necrot/i, 'necrotici', 'necrotic'],
+      [/radios|radiant/i, 'radiosi', 'radiant'],
+      [/psichic|psychic/i, 'psichici', 'psychic'],
+      [/forza|force/i, 'da forza', 'force'],
+    ];
+    const elem = elemMap.find(([re]) => re.test(nome));
+    if (elem) {
+      return {
+        tipo: 'buff',
+        descIt: `Ottieni resistenza ai danni ${elem[1]} per 1 ora (dimezzi i danni ${elem[1]} subiti).`,
+        descEn: `You gain resistance to ${elem[2]} damage for 1 hour (halves ${elem[2]} damage taken).`,
+      };
+    }
     return {
       tipo: 'buff',
       descIt: 'Ottieni resistenza a un tipo di danno per 1 ora (riduce della metà tutti i danni di quel tipo subiti).',
@@ -2743,4 +2783,512 @@ export function sincronizzaRisorseClasse(scheda, versione = '2024') {
   }
 
   return cambiate ? risultato : correnti;
+}
+
+// ===== EFFETTI E UTILIZZI DEGLI OGGETTI (SRD 2014) =====
+
+// Ogni voce: [id, labelIt, labelEn, { magico?, sintonia? }]
+const EFFETTI_OGGETTO_DEF = [
+  ['', 'Nessun effetto', 'No effect', {}],
+  // Bonus meccanici (usati direttamente in scheda.js)
+  ['classe_armatura_1', 'Bonus +1 alla Classe Armatura', 'Bonus +1 to Armor Class', { magico: true }],
+  ['classe_armatura_2', 'Bonus +2 alla Classe Armatura', 'Bonus +2 to Armor Class', { magico: true }],
+  ['classe_armatura_3', 'Bonus +3 alla Classe Armatura', 'Bonus +3 to Armor Class', { magico: true }],
+  ['classe_armatura_tiri_salvezza_1', 'Bonus +1 alla Classe Armatura e ai tiri salvezza', 'Bonus +1 to Armor Class and saving throws', { magico: true, sintonia: true }],
+  ['tiri_salvezza_1', 'Bonus +1 alle prove di caratteristica e ai tiri salvezza', 'Bonus +1 to ability checks and saving throws', { magico: true, sintonia: true }],
+  ['tiri_salvezza_2', 'Bonus +2 ai tiri salvezza', 'Bonus +2 to saving throws', { magico: true, sintonia: true }],
+  ['tiri_salvezza_3', 'Bonus +3 ai tiri salvezza', 'Bonus +3 to saving throws', { magico: true, sintonia: true }],
+  ['costituzione_impostata_19', 'Costituzione diventa 19', 'Constitution set to 19', { magico: true, sintonia: true }],
+  ['forza_impostata_19', 'Forza diventa 19', 'Strength set to 19', { magico: true, sintonia: true }],
+  ['forza_impostata_21', 'Forza diventa 21 (Gigante delle Colline)', 'Strength set to 21 (Hill Giant)', { magico: true, sintonia: true }],
+  ['intelligenza_impostata_19', 'Intelligenza diventa 19', 'Intelligence set to 19', { magico: true, sintonia: true }],
+  ['recupera_slot_3', 'Perla del Potere: recupera 1 slot incantesimo fino al 3° livello', 'Pearl of Power: recover 1 spell slot up to 3rd level', { magico: true, sintonia: true }],
+  ['vantaggio_furtivita', 'Vantaggio alle prove di Furtività per nascondersi (Percezione di chi ti cerca con svantaggio)', 'Advantage on Stealth to hide (others’ Perception at disadvantage)', { magico: true, sintonia: true }],
+  // Altri oggetti magici del catalogo (SRD 2014)
+  ['borsa_conservante', 'Spazio extradimensionale fino a 250 kg (1,8 m³); peso fisso indipendente dal contenuto', 'Extradimensional space up to 500 lb (64 cu ft); fixed weight', { magico: true }],
+  ['stivali_elfici', 'Passi silenziosi: vantaggio alle prove di Furtività basate sul movimento silenzioso', 'Silent steps: advantage on Stealth checks that rely on moving silently', { magico: true }],
+  ['mantello_spostamento', 'Svantaggio ai tiri per colpire contro di te (sospeso fino al prossimo turno se subisci danni)', 'Disadvantage on attack rolls against you (suppressed until next turn if damaged)', { magico: true, sintonia: true }],
+  ['vantaggio_percezione_vista', 'Vantaggio alle prove di Percezione basate sulla vista e visione nitida a distanza', 'Advantage on sight-based Perception checks and clear distant vision', { magico: true, sintonia: true }],
+  ['scurovisione_18m', 'Conferisce Scurovisione 18 m (o la estende di 18 m se già posseduta)', 'Grants Darkvision 60 ft (or extends existing Darkvision by 60 ft)', { magico: true }],
+  ['anello_elusione', 'Reazione (1 carica): trasforma in successo un tiro salvezza su Destrezza fallito (3 cariche/giorno)', 'Reaction (1 charge): turn a failed Dexterity save into a success (3 charges/day)', { magico: true, sintonia: true }],
+  ['anello_resistenza', 'Conferisce resistenza a un tipo di danno (in base alla gemma)', 'Grants resistance to one damage type (by gem)', { magico: true, sintonia: true }],
+  ['anello_rigenerazione', 'Recupera 1d6 punti ferita ogni 10 minuti con almeno 1 PF; rigenera gli arti persi', 'Regain 1d6 hit points every 10 minutes with at least 1 HP; regrows lost body parts', { magico: true, sintonia: true }],
+  ['anello_invisibilita', 'Azione: diventi Invisibile finché non attacchi, lanci un incantesimo o togli l’anello', 'Action: become Invisible until you attack, cast a spell, or remove the ring', { magico: true, sintonia: true }],
+  ['stivali_alati', 'Velocità di volo pari alla velocità sul terreno (fino a 4 ore al giorno)', 'Flying speed equal to walking speed (up to 4 hours per day)', { magico: true, sintonia: true }],
+  ['stivali_velocita', 'Azione bonus: velocità raddoppiata e svantaggio agli attacchi di opportunità (10 min/giorno)', 'Bonus action: double walking speed and disadvantage on opportunity attacks (10 min/day)', { magico: true, sintonia: true }],
+  ['elmo_telepatia', 'Azione: lanci Individuazione dei Pensieri a volontà (CD 13); telepatia e Suggestione 1/giorno', 'Action: cast Detect Thoughts at will (DC 13); telepathy and Suggestion 1/day', { magico: true, sintonia: true }],
+  ['scopa_volante', 'Velocità di volo 15 m (9 m oltre 90 kg, massimo 180 kg)', 'Flying speed 50 ft (30 ft over 200 lb, max 400 lb)', { magico: true }],
+  ['bacchetta_dardi_incantati', 'Azione (1+ cariche): lancia Dardo Incantato (+1 livello per carica extra)', 'Action (1+ charges): cast Magic Missile (+1 level per extra charge)', { magico: true }],
+  ['bacchetta_palle_fuoco', 'Azione (1+ cariche): lancia Palla di Fuoco (CD 15, +1 livello per carica extra)', 'Action (1+ charges): cast Fireball (DC 15, +1 level per extra charge)', { magico: true, sintonia: true }],
+  ['bacchetta_fulmini', 'Azione (1+ cariche): lancia Fulmine (CD 15, +1 livello per carica extra)', 'Action (1+ charges): cast Lightning Bolt (DC 15, +1 level per extra charge)', { magico: true, sintonia: true }],
+  ['bastone_boschi', 'Bastone ferrato +2 (+2 attacchi con incantesimo); 10 cariche per incantesimi da druido e forma d’albero', 'Quarterstaff +2 (+2 spell attacks); 10 charges for druid spells and tree form', { magico: true, sintonia: true }],
+  ['bastone_potere', '+2 a Classe Armatura, tiri salvezza e attacchi con incantesimo; 20 cariche per incantesimi', '+2 to Armor Class, saving throws, and spell attacks; 20 charges for spells', { magico: true, sintonia: true }],
+  ['spada_fiammeggiante', 'Azione bonus: lama infuocata, +2d6 danni da fuoco e luce intensa 12 m (fioca +12 m)', 'Bonus action: flaming blade, +2d6 fire damage and bright light 40 ft (dim +40 ft)', { magico: true, sintonia: true }],
+  ['spada_solare', '+2 a colpire e danni radiosi (accurata), +1d8 contro non morti, luce solare 4,5 m', '+2 attack and radiant damage (finesse), +1d8 vs undead, sunlight 15 ft', { magico: true, sintonia: true }],
+  ['spada_vorpal', '+3 a colpire e danni, ignora resistenza ai danni taglienti; decapita con un 20 naturale', '+3 attack and damage, ignores slashing resistance; decapitates on a natural 20', { magico: true, sintonia: true }],
+  ['mazza_distruzione', '+2d6 danni radiosi contro non morti e immondi (TS Saggezza CD 15 per distruggerli o spaventarli)', '+2d6 radiant damage vs undead and fiends (DC 15 Wisdom save to destroy or frighten)', { magico: true }],
+  ['arma_magica_1', 'Bonus +1 ai tiri per colpire e ai tiri per i danni con quest’arma', 'Bonus +1 to attack and damage rolls with this weapon', { magico: true }],
+  ['arma_magica_2', 'Bonus +2 ai tiri per colpire e ai tiri per i danni con quest’arma', 'Bonus +2 to attack and damage rolls with this weapon', { magico: true }],
+  ['arma_magica_3', 'Bonus +3 ai tiri per colpire e ai tiri per i danni con quest’arma', 'Bonus +3 to attack and damage rolls with this weapon', { magico: true }],
+  ['pergamena_incantesimo', 'Azione: lancia l’incantesimo trascritto sulla pergamena (consuma la pergamena)', 'Action: cast the inscribed spell (consumes the scroll)', { magico: true }],
+  // Pozioni e consumabili (SRD 2014)
+  ['pozione_guarigione', 'Azione: recupera 2d4 + 2 punti ferita', 'Action: regain 2d4 + 2 hit points', { magico: true }],
+  ['pozione_guarigione_maggiore', 'Azione: recupera 4d4 + 4 punti ferita', 'Action: regain 4d4 + 4 hit points', { magico: true }],
+  ['pozione_guarigione_superiore', 'Azione: recupera 8d4 + 8 punti ferita', 'Action: regain 8d4 + 8 hit points', { magico: true }],
+  ['pozione_guarigione_suprema', 'Azione: recupera 10d4 + 20 punti ferita', 'Action: regain 10d4 + 20 hit points', { magico: true }],
+  ['resistenza_freddo_1h', 'Azione: resistenza ai danni da freddo per 1 ora', 'Action: resistance to cold damage for 1 hour', { magico: true }],
+  ['resistenza_fuoco_1h', 'Azione: resistenza ai danni da fuoco per 1 ora', 'Action: resistance to fire damage for 1 hour', { magico: true }],
+  ['resistenza_veleno_1h', 'Azione: resistenza ai danni da veleno per 1 ora', 'Action: resistance to poison damage for 1 hour', { magico: true }],
+  ['resistenza_danno_1h', 'Azione: resistenza al tipo di danno indicato per 1 ora', 'Action: resistance to the specified damage type for 1 hour', { magico: true }],
+  ['respirare_sottacqua_1h', 'Azione: respiri sott’acqua per 1 ora (oltre all’aria)', 'Action: breathe underwater for 1 hour (in addition to air)', { magico: true }],
+  ['pozione_invisibilita_1h', 'Azione: diventi Invisibile per 1 ora (termina se attacchi o lanci un incantesimo)', 'Action: become Invisible for 1 hour (ends if you attack or cast a spell)', { magico: true }],
+  ['pozione_forza_gigante_1h', 'Azione: la tua Forza diventa 21 (o superiore per giganti maggiori) per 1 ora', 'Action: your Strength becomes 21 (or higher for greater giants) for 1 hour', { magico: true }],
+  ['pozione_eroismo_1h', 'Azione: ottieni 10 punti ferita temporanei ed effetto Benedizione (+1d4) per 1 ora', 'Action: gain 10 temporary hit points and Bless (+1d4) for 1 hour', { magico: true }],
+  ['pozione_velocita_1m', 'Azione: effetto Velocità per 1 minuto (+2 CA, vantaggio TS Destrezza, velocità doppia, 1 azione extra)', 'Action: Haste effect for 1 minute (+2 AC, Dex save advantage, double speed, 1 extra action)', { magico: true }],
+  ['pozione_volo_1h', 'Azione: velocità di volo pari alla velocità sul terreno (fluttuare) per 1 ora', 'Action: flying speed equal to walking speed (hover) for 1 hour', { magico: true }],
+  ['pozione_vitalita', 'Azione: rimuove sfinimento, cura malattie e veleni, massimizza i Dadi Vita per 24 ore', 'Action: removes exhaustion, cures diseases and poison, maximizes Hit Dice for 24 hours', { magico: true }],
+  ['elisir_salute', 'Azione: cura ogni malattia e rimuove Accecato, Assordato, Paralizzato e Avvelenato', 'Action: cures any disease and removes Blinded, Deafened, Paralyzed, and Poisoned', { magico: true }],
+  ['antitossina_1h', 'Azione: vantaggio ai tiri salvezza contro il veleno per 1 ora', 'Action: advantage on saving throws against poison for 1 hour', {}],
+  ['unguento_resistenza_veleno', 'Azione: applicato sulla pelle, concede resistenza ai danni da veleno per 1 ora', 'Action: applied to skin, grants resistance to poison damage for 1 hour', {}],
+  // Armature e scudi (SRD 2014, non sommano CA doppia perché già gestita in scheda.armatura)
+  ['scudo_ca_2', 'Bonus +2 alla Classe Armatura (impugnato in una mano)', 'Bonus +2 to Armor Class (wielded in one hand)', {}],
+  ['scudo_legnoferro', 'Bonus +2 alla Classe Armatura (non metallico, utilizzabile dai druidi)', 'Bonus +2 to Armor Class (non-metal, usable by druids)', {}],
+  ['armatura_imbottita', 'Armatura leggera: Classe Armatura 11 + mod. Destrezza (svantaggio a Furtività)', 'Light armor: Armor Class 11 + Dex modifier (Stealth disadvantage)', {}],
+  ['armatura_cuoio', 'Armatura leggera: Classe Armatura 11 + mod. Destrezza', 'Light armor: Armor Class 11 + Dex modifier', {}],
+  ['armatura_cuoio_borchiato', 'Armatura leggera: Classe Armatura 12 + mod. Destrezza', 'Light armor: Armor Class 12 + Dex modifier', {}],
+  ['armatura_pelle', 'Armatura media: Classe Armatura 12 + mod. Destrezza (massimo +2)', 'Medium armor: Armor Class 12 + Dex modifier (max +2)', {}],
+  ['armatura_giaco_maglia', 'Armatura media: Classe Armatura 13 + mod. Destrezza (massimo +2)', 'Medium armor: Armor Class 13 + Dex modifier (max +2)', {}],
+  ['armatura_scaglie', 'Armatura media: Classe Armatura 14 + mod. Destrezza (massimo +2); svantaggio a Furtività', 'Medium armor: Armor Class 14 + Dex modifier (max +2); Stealth disadvantage', {}],
+  ['armatura_corazza_piastre', 'Armatura media: Classe Armatura 14 + mod. Destrezza (massimo +2); nessuno svantaggio a Furtività', 'Medium armor: Armor Class 14 + Dex modifier (max +2); no Stealth disadvantage', {}],
+  ['armatura_mezza', 'Armatura media: Classe Armatura 15 + mod. Destrezza (massimo +2); svantaggio a Furtività', 'Medium armor: Armor Class 15 + Dex modifier (max +2); Stealth disadvantage', {}],
+  ['armatura_anelli', 'Armatura pesante: Classe Armatura 14; svantaggio a Furtività', 'Heavy armor: Armor Class 14; Stealth disadvantage', {}],
+  ['armatura_cotta_maglia', 'Armatura pesante: Classe Armatura 16 (Forza 13); svantaggio a Furtività', 'Heavy armor: Armor Class 16 (Strength 13); Stealth disadvantage', {}],
+  ['armatura_strisce', 'Armatura pesante: Classe Armatura 17 (Forza 15); svantaggio a Furtività', 'Heavy armor: Armor Class 17 (Strength 15); Stealth disadvantage', {}],
+  ['armatura_piastre', 'Armatura pesante: Classe Armatura 18 (Forza 15); svantaggio a Furtività', 'Heavy armor: Armor Class 18 (Strength 15); Stealth disadvantage', {}],
+  // Focus da incantatore e componenti (SRD 2014)
+  ['focus_druidico', 'Focus da incantatore (druido): sostituisce le componenti materiali prive di costo indicato', 'Spellcasting focus (druid): replaces material components without a listed cost', {}],
+  ['focus_arcano', 'Focus da incantatore (arcano): sostituisce le componenti materiali prive di costo indicato', 'Spellcasting focus (arcane): replaces material components without a listed cost', {}],
+  ['simbolo_sacro', 'Focus da incantatore (chierico/paladino): sostituisce le componenti materiali prive di costo indicato', 'Spellcasting focus (cleric/paladin): replaces material components without a listed cost', {}],
+  ['borsa_componenti', 'Contiene tutte le componenti materiali prive di costo necessarie per lanciare incantesimi', 'Contains all costless material components needed to cast spells', {}],
+  ['libro_incantesimi', 'Contiene gli incantesimi conosciuti dal mago da preparare dopo un riposo lungo', 'Holds the wizard’s known spells to prepare after a long rest', {}],
+  // Strumenti, kit ed equipaggiamento da avventura con effetto di gioco (SRD 2014)
+  ['borsa_erborista', 'Consente di creare antitossine e pozioni di guarigione (bonus competenza per identificare o applicare erbe)', 'Allows crafting antitoxin and healing potions (proficiency bonus to identify or apply herbs)', {}],
+  ['borsa_guaritore', 'Azione (1 uso): stabilizza una creatura a 0 PF senza prova di Medicina (10 utilizzi)', 'Action (1 use): stabilize a creature at 0 HP without a Medicine check (10 uses)', {}],
+  ['arnesi_scasso', 'Consente di scassinare serrature e disattivare trappole (aggiungi il bonus competenza se competente)', 'Allows picking locks and disarming traps (add proficiency bonus if proficient)', {}],
+  ['strumenti_avvelenatore', 'Consente di applicare e creare veleni in sicurezza (aggiungi il bonus competenza se competente)', 'Allows applying and crafting poisons safely (add proficiency bonus if proficient)', {}],
+  ['kit_travestimento', 'Consente di creare travestimenti per alterare l’aspetto (aggiungi il bonus competenza se competente)', 'Allows creating disguises to alter appearance (add proficiency bonus if proficient)', {}],
+  ['kit_falsario', 'Consente di falsificare documenti e sigilli (aggiungi il bonus competenza se competente)', 'Allows forging documents and seals (add proficiency bonus if proficient)', {}],
+  ['strumenti_navigatore', 'Consente di tracciare rotte marittime ed evitare di perdersi in mare (bonus competenza se competente)', 'Allows charting sea courses and avoiding getting lost at sea (proficiency bonus if proficient)', {}],
+  ['strumento_musicale', 'Può essere usato come focus da incantatore dal bardo (bonus competenza alle prove musicali)', 'Can be used as a bard spellcasting focus (proficiency bonus on music checks)', {}],
+  ['attrezzi_artigiano', 'Consente di fabbricare o riparare oggetti del mestiere (aggiungi il bonus competenza se competente)', 'Allows crafting or repairing items of the trade (add proficiency bonus if proficient)', {}],
+  ['piede_di_porco', 'Concede vantaggio alle prove di Forza in cui è possibile fare leva', 'Grants advantage on Strength checks where leverage can be applied', {}],
+  ['borsa_biglie', 'Azione: copre un quadrato di 3 m; chi lo attraversa supera un TS Destrezza CD 10 o cade Prono', 'Action: covers a 10-ft square; creatures crossing must pass DC 10 Dex save or fall Prone', {}],
+  ['borsa_triboli', 'Azione: copre 1,5 m; chi entra supera un TS Destrezza CD 15 o si ferma, 1 danno perforante e −3 m velocità', 'Action: covers a 5-ft square; entering requires DC 15 Dex save or stop, 1 piercing damage and −10 ft speed', {}],
+  ['torcia_luce', 'Brucia 1 ora: luce intensa 6 m, luce fioca +6 m; attacco in mischia 1 danno da fuoco', 'Burns 1 hour: bright light 20 ft, dim light +20 ft; melee attack deals 1 fire damage', {}],
+  ['lanterna_cieca', 'Cono di luce intensa 18 m e luce fioca +18 m per 6 ore (1 ampolla d’olio)', '60-ft cone of bright light and +60 ft dim light for 6 hours (1 flask of oil)', {}],
+  ['lanterna_schermabile', 'Luce intensa 9 m e luce fioca +9 m per 6 ore (schermabile a 1,5 m fioca come azione)', 'Bright light 30 ft and +30 ft dim light for 6 hours (lower hood to 5 ft dim as action)', {}],
+  ['acciarino', 'Azione: accende una torcia o altro combustibile esposto (altri fuochi in 1 minuto)', 'Action: lights a torch or exposed fuel (any other fire takes 1 minute)', {}],
+  ['catena_3m', 'Ha 10 punti ferita; può essere spezzata con una prova di Forza CD 20', 'Has 10 hit points; can be burst with a successful DC 20 Strength check', {}],
+  ['corda_15m', 'Ha 2 punti ferita; può essere spezzata con una prova di Forza CD 17', 'Has 2 hit points; can be burst with a successful DC 17 Strength check', {}],
+];
+
+export const EFFETTI_OGGETTO = EFFETTI_OGGETTO_DEF.map(([id, it, en]) => [id, it, en]);
+export const EFFETTI_OGGETTO_MAGICI = new Set(EFFETTI_OGGETTO_DEF.filter(([, , , m]) => m?.magico).map(([id]) => id));
+export const EFFETTI_OGGETTO_SINTONIA = new Set(EFFETTI_OGGETTO_DEF.filter(([, , , m]) => m?.sintonia).map(([id]) => id));
+
+/** Riconosce l'effetto di gioco (SRD 2014) di un oggetto noto del catalogo. */
+export function effettoOggettoNoto(nome, oggetto = null) {
+  const n = String(nome || '').trim();
+  const cat = String(oggetto?.categoria || '').trim().toLowerCase();
+  const desc = String(oggetto?.descrizione || '').trim();
+
+  // 1. Oggetti magici specifici (priorità massima)
+  if (/guanti (?:del potere orchesco|della forza orchesca)/i.test(n)) {
+    // conserva la variante già in uso (Forza/Potere): rinominarla ogni volta
+    // la faceva oscillare con la sintonia salvata (mismatch → niente FOR 19)
+    const nomeProprio = /della forza orchesca/i.test(n) ? 'Guanti della Forza Orchesca' : 'Guanti del Potere Orchesco';
+    return { nome: nomeProprio, effettoMeccanico: 'forza_impostata_19', richiedeSintonia: true };
+  }
+  if (/fascia dell(?:’|')intelletto/i.test(n)) {
+    return { nome: 'Fascia dell’Intelletto', effettoMeccanico: 'intelligenza_impostata_19', richiedeSintonia: true };
+  }
+  if (/amuleto della salute/i.test(n)) {
+    return { nome: 'Amuleto della Salute', effettoMeccanico: 'costituzione_impostata_19', richiedeSintonia: true };
+  }
+  if (/mantello elfic|mantella elfic|cloak of elvenkind/i.test(n)) {
+    return { nome: 'Mantello Elfico', effettoMeccanico: 'vantaggio_furtivita', richiedeSintonia: true };
+  }
+  if (/stivali elfic|boots of elvenkind/i.test(n)) {
+    return { nome: 'Stivali Elfici', effettoMeccanico: 'stivali_elfici', richiedeSintonia: false };
+  }
+  if (/mantello dello spostamento|cloak of displacement/i.test(n)) {
+    return { nome: 'Mantello dello Spostamento', effettoMeccanico: 'mantello_spostamento', richiedeSintonia: true };
+  }
+  if (/mantello (?:della |di )?prot(?:ezione|\.)?/i.test(n)) {
+    return { nome: 'Mantello della Protezione', effettoMeccanico: 'classe_armatura_tiri_salvezza_1', richiedeSintonia: true };
+  }
+  if (/anello (?:della |di )?prot(?:ezione|\.)?/i.test(n)) {
+    return { nome: 'Anello di Protezione', effettoMeccanico: 'classe_armatura_tiri_salvezza_1', richiedeSintonia: true };
+  }
+  if (/anello di elusione|ring of evasion/i.test(n)) {
+    return { nome: 'Anello di Elusione', effettoMeccanico: 'anello_elusione', richiedeSintonia: true };
+  }
+  if (/anello di resistenza|ring of resistance/i.test(n)) {
+    return { nome: 'Anello di Resistenza', effettoMeccanico: 'anello_resistenza', richiedeSintonia: true };
+  }
+  if (/anello di rigenerazione|ring of regeneration/i.test(n)) {
+    return { nome: 'Anello di Rigenerazione', effettoMeccanico: 'anello_rigenerazione', richiedeSintonia: true };
+  }
+  if (/anello dell(?:’|')invisibilit|ring of invisibility/i.test(n)) {
+    return { nome: 'Anello dell’Invisibilità', effettoMeccanico: 'anello_invisibilita', richiedeSintonia: true };
+  }
+  if (/pietra della fortuna|stone of good luck/i.test(n)) {
+    return { nome: 'Pietra della Fortuna', effettoMeccanico: 'tiri_salvezza_1', richiedeSintonia: true };
+  }
+  if (/perla del pot(?:ere)?\.?/i.test(n)) {
+    return { nome: 'Perla del Potere', effettoMeccanico: 'recupera_slot_3', richiedeSintonia: true };
+  }
+  if (/occhi dell(?:’|')aquila|eyes of the eagle/i.test(n)) {
+    return { nome: 'Occhi dell’Aquila', effettoMeccanico: 'vantaggio_percezione_vista', richiedeSintonia: true };
+  }
+  if (/occhiali della notte|goggles of night/i.test(n)) {
+    return { nome: 'Occhiali della Notte', effettoMeccanico: 'scurovisione_18m', richiedeSintonia: false };
+  }
+  if (/cintura della forza dei giganti|belt of giant strength/i.test(n)) {
+    return { nome: 'Cintura della Forza dei Giganti', effettoMeccanico: 'forza_impostata_21', richiedeSintonia: true };
+  }
+  if (/stivali alati|winged boots/i.test(n)) {
+    return { nome: 'Stivali Alati', effettoMeccanico: 'stivali_alati', richiedeSintonia: true };
+  }
+  if (/stivali della velocit|boots of speed/i.test(n)) {
+    return { nome: 'Stivali della Velocità', effettoMeccanico: 'stivali_velocita', richiedeSintonia: true };
+  }
+  if (/elmo della telepatia|helm of telepathy/i.test(n)) {
+    return { nome: 'Elmo della Telepatia', effettoMeccanico: 'elmo_telepatia', richiedeSintonia: true };
+  }
+  if (/scopa volante|broom of flying/i.test(n)) {
+    return { nome: 'Scopa Volante', effettoMeccanico: 'scopa_volante', richiedeSintonia: false };
+  }
+  if (/bacchetta dei dardi incantati|wand of magic missiles/i.test(n)) {
+    return { nome: 'Bacchetta dei Dardi Incantati', effettoMeccanico: 'bacchetta_dardi_incantati', richiedeSintonia: false };
+  }
+  if (/bacchetta delle palle di fuoco|wand of fireballs/i.test(n)) {
+    return { nome: 'Bacchetta delle Palle di Fuoco', effettoMeccanico: 'bacchetta_palle_fuoco', richiedeSintonia: true };
+  }
+  if (/bacchetta dei fulmini|wand of lightning bolts/i.test(n)) {
+    return { nome: 'Bacchetta dei Fulmini', effettoMeccanico: 'bacchetta_fulmini', richiedeSintonia: true };
+  }
+  if (/bastone dei boschi|staff of the woodlands/i.test(n)) {
+    return { nome: 'Bastone dei Boschi', effettoMeccanico: 'bastone_boschi', richiedeSintonia: true };
+  }
+  if (/bastone del potere|staff of power/i.test(n)) {
+    return { nome: 'Bastone del Potere', effettoMeccanico: 'bastone_potere', richiedeSintonia: true };
+  }
+  if (/spada fiammeggiante|flame tongue/i.test(n)) {
+    return { nome: 'Spada Fiammeggiante', effettoMeccanico: 'spada_fiammeggiante', richiedeSintonia: true };
+  }
+  if (/spada solare|sun blade/i.test(n)) {
+    return { nome: 'Spada Solare', effettoMeccanico: 'spada_solare', richiedeSintonia: true };
+  }
+  if (/spada vorpal|vorpal sword/i.test(n)) {
+    return { nome: 'Spada Vorpal', effettoMeccanico: 'spada_vorpal', richiedeSintonia: true };
+  }
+  if (/mazza della distruzione|mace of disruption/i.test(n)) {
+    return { nome: 'Mazza della Distruzione', effettoMeccanico: 'mazza_distruzione', richiedeSintonia: false };
+  }
+  if (/borsa conservante|bag of holding/i.test(n)) {
+    return { nome: n, effettoMeccanico: 'borsa_conservante', richiedeSintonia: false };
+  }
+
+  // 2. Equipaggiamento magico +1 / +2 / +3 (PRIMA di armature/scudi/armi base!)
+  if (/scudo\s*\+3/i.test(n)) return { nome: n, effettoMeccanico: 'classe_armatura_3', richiedeSintonia: false };
+  if (/scudo\s*\+2/i.test(n)) return { nome: n, effettoMeccanico: 'classe_armatura_2', richiedeSintonia: false };
+  if (/scudo\s*\+1/i.test(n)) return { nome: n, effettoMeccanico: 'classe_armatura_1', richiedeSintonia: false };
+  if (/(?:armatura|corazza|cotta|giaco|cuoio)[^+]*\+3\b/i.test(n)) return { nome: n, effettoMeccanico: 'classe_armatura_3', richiedeSintonia: false };
+  if (/(?:armatura|corazza|cotta|giaco|cuoio)[^+]*\+2\b/i.test(n)) return { nome: n, effettoMeccanico: 'classe_armatura_2', richiedeSintonia: false };
+  if (/(?:armatura|corazza|cotta|giaco|cuoio)[^+]*\+1\b/i.test(n)) return { nome: n, effettoMeccanico: 'classe_armatura_1', richiedeSintonia: false };
+  if (/arma\s*\+3/i.test(n)) return { nome: n, effettoMeccanico: 'arma_magica_3', richiedeSintonia: false };
+  if (/arma\s*\+2/i.test(n)) return { nome: n, effettoMeccanico: 'arma_magica_2', richiedeSintonia: false };
+  if (/arma\s*\+1/i.test(n)) return { nome: n, effettoMeccanico: 'arma_magica_1', richiedeSintonia: false };
+
+  // 3. Pozioni, Antitossina, Unguenti e Pergamene
+  if (/pozione di guarigione suprema/i.test(n)) return { nome: 'Pozione di Guarigione Suprema', effettoMeccanico: 'pozione_guarigione_suprema', richiedeSintonia: false };
+  if (/pozione di guarigione superiore/i.test(n)) return { nome: 'Pozione di Guarigione Superiore', effettoMeccanico: 'pozione_guarigione_superiore', richiedeSintonia: false };
+  if (/pozione di guarigione maggiore/i.test(n)) return { nome: 'Pozione di Guarigione Maggiore', effettoMeccanico: 'pozione_guarigione_maggiore', richiedeSintonia: false };
+  if (/pozione di guarigione/i.test(n)) return { nome: 'Pozione di Guarigione', effettoMeccanico: 'pozione_guarigione', richiedeSintonia: false };
+  if (/unguento (?:res\.?|di resistenza al) veleno/i.test(n)) return { nome: 'Unguento di Resistenza al Veleno', effettoMeccanico: 'unguento_resistenza_veleno', richiedeSintonia: false };
+  if (/(?:^|\b)(?:poz\.?|pozione)?\s*(?:antitossina|antidoto|antitoxin)\b/i.test(n)) return { nome: 'Antitossina', effettoMeccanico: 'antitossina_1h', richiedeSintonia: false };
+  if (/(?:pozione|poz\.) (?:di )?resistenza al freddo/i.test(n)) return { nome: 'Pozione di Resistenza al Freddo', effettoMeccanico: 'resistenza_freddo_1h', richiedeSintonia: false };
+  if (/(?:pozione|poz\.) (?:di )?resistenza al fuoco/i.test(n)) return { nome: 'Pozione di Resistenza al Fuoco', effettoMeccanico: 'resistenza_fuoco_1h', richiedeSintonia: false };
+  if (/(?:pozione|poz\.) (?:di )?resistenza al veleno/i.test(n)) return { nome: 'Pozione di Resistenza al Veleno', effettoMeccanico: 'resistenza_veleno_1h', richiedeSintonia: false };
+  if (/(?:pozione|poz\.) (?:di )?resistenza/i.test(n)) return { nome: n, effettoMeccanico: 'resistenza_danno_1h', richiedeSintonia: false };
+  if (/(?:pozione|poz\.) (?:di )?respirare sott.?acqua/i.test(n)) return { nome: 'Pozione di Respirare sott’Acqua', effettoMeccanico: 'respirare_sottacqua_1h', richiedeSintonia: false };
+  if (/(?:pozione|poz\.) (?:di )?invisibilit/i.test(n)) return { nome: 'Pozione di Invisibilità', effettoMeccanico: 'pozione_invisibilita_1h', richiedeSintonia: false };
+  if (/(?:pozione|poz\.) (?:di )?forza (?:del|dei) gigant/i.test(n)) return { nome: 'Pozione di Forza del Gigante', effettoMeccanico: 'pozione_forza_gigante_1h', richiedeSintonia: false };
+  if (/(?:pozione|poz\.) (?:di )?eroismo/i.test(n)) return { nome: n, effettoMeccanico: 'pozione_eroismo_1h', richiedeSintonia: false };
+  if (/(?:pozione|poz\.) (?:di )?velocit/i.test(n)) return { nome: n, effettoMeccanico: 'pozione_velocita_1m', richiedeSintonia: false };
+  if (/(?:pozione|poz\.) (?:di )?volo/i.test(n)) return { nome: n, effettoMeccanico: 'pozione_volo_1h', richiedeSintonia: false };
+  if (/(?:pozione|poz\.) (?:di )?vitalit/i.test(n)) return { nome: n, effettoMeccanico: 'pozione_vitalita', richiedeSintonia: false };
+  if (/elisir di salute|elixir of health/i.test(n)) return { nome: n, effettoMeccanico: 'elisir_salute', richiedeSintonia: false };
+  if (/^pergamena\b/i.test(n)) return { nome: n, effettoMeccanico: 'pergamena_incantesimo', richiedeSintonia: false };
+
+  // 4. Scudi e Armature base (SRD 2014)
+  if (/scudo.*legnoferro/i.test(n)) return { nome: n, effettoMeccanico: 'scudo_legnoferro', richiedeSintonia: false };
+  if (/^(?:scudo|shield)\b/i.test(n)) return { nome: n, effettoMeccanico: 'scudo_ca_2', richiedeSintonia: false };
+  if (/corazza\s+(?:a|di)\s+piastre\s+da\s+torneo/i.test(n) || /^armatura\s+a\s+piastre\b/i.test(n)) {
+    return { nome: n, effettoMeccanico: 'armatura_piastre', richiedeSintonia: false };
+  }
+  if (/corazza\s+(?:a|di)\s+piastre/i.test(n)) return { nome: n, effettoMeccanico: 'armatura_corazza_piastre', richiedeSintonia: false };
+  if (/mezza\s+armatura/i.test(n)) return { nome: n, effettoMeccanico: 'armatura_mezza', richiedeSintonia: false };
+  if (/(?:armatura|corazza)\s+(?:a|di)\s+scaglie/i.test(n)) return { nome: n, effettoMeccanico: 'armatura_scaglie', richiedeSintonia: false };
+  if (/giaco\s+di\s+maglia|corazza\s+di\s+maglia/i.test(n)) return { nome: n, effettoMeccanico: 'armatura_giaco_maglia', richiedeSintonia: false };
+  if (/cotta\s+di\s+maglia/i.test(n)) return { nome: n, effettoMeccanico: 'armatura_cotta_maglia', richiedeSintonia: false };
+  if (/(?:armatura|corazza)\s+a\s+strisce/i.test(n)) return { nome: n, effettoMeccanico: 'armatura_strisce', richiedeSintonia: false };
+  if (/armatura\s+ad\s+anelli/i.test(n)) return { nome: n, effettoMeccanico: 'armatura_anelli', richiedeSintonia: false };
+  if (/armatura\s+di\s+pelle/i.test(n)) return { nome: n, effettoMeccanico: 'armatura_pelle', richiedeSintonia: false };
+  if (/cuoio\s+borchiato/i.test(n)) return { nome: n, effettoMeccanico: 'armatura_cuoio_borchiato', richiedeSintonia: false };
+  if (/armatura\s+di\s+cuoio/i.test(n)) return { nome: n, effettoMeccanico: 'armatura_cuoio', richiedeSintonia: false };
+  if (/armatura\s+imbottita/i.test(n)) return { nome: n, effettoMeccanico: 'armatura_imbottita', richiedeSintonia: false };
+
+  // 5. Focus da incantatore, componenti, libro degli incantesimi
+  if (/focus\s+druidico|sonaglio.*agrifoglio|ramoscello\s+di\s+vischio/i.test(n) || (cat === 'focus' && /druidic/i.test(desc))) {
+    return { nome: n, effettoMeccanico: 'focus_druidico', richiedeSintonia: false };
+  }
+  if (/focus\s+arcano/i.test(n) || (cat === 'focus' && /arcan/i.test(desc))) {
+    return { nome: n, effettoMeccanico: 'focus_arcano', richiedeSintonia: false };
+  }
+  if (/simbolo\s+sacro/i.test(n) || (cat === 'focus' && /sacro|divin/i.test(desc))) {
+    return { nome: n, effettoMeccanico: 'simbolo_sacro', richiedeSintonia: false };
+  }
+  if (cat === 'focus') {
+    return { nome: n, effettoMeccanico: 'focus_arcano', richiedeSintonia: false };
+  }
+  if (/borsa\s+(?:per|da)\s+componenti/i.test(n)) return { nome: n, effettoMeccanico: 'borsa_componenti', richiedeSintonia: false };
+  if (/libro\s+degli\s+incantesimi/i.test(n)) return { nome: n, effettoMeccanico: 'libro_incantesimi', richiedeSintonia: false };
+
+  // 6. Strumenti, kit ed equipaggiamento da avventura con effetto di gioco (SRD 2014)
+  if (/borsa\s+da\s+erborista|herbalism\s+kit/i.test(n)) return { nome: n, effettoMeccanico: 'borsa_erborista', richiedeSintonia: false };
+  if (/borsa\s+del\s+guaritore|kit\s+da\s+sanitario|healer.?s\s+kit/i.test(n)) return { nome: n, effettoMeccanico: 'borsa_guaritore', richiedeSintonia: false };
+  if (/arnesi\s+da\s+scasso|kit\s+da\s+scasso|thieves.?\s+tools/i.test(n)) return { nome: n, effettoMeccanico: 'arnesi_scasso', richiedeSintonia: false };
+  if (/strumenti\s+da\s+avvelenatore|poisoner.?s\s+kit/i.test(n)) return { nome: n, effettoMeccanico: 'strumenti_avvelenatore', richiedeSintonia: false };
+  if (/kit\s+da\s+travestimento|strumenti\s+da\s+camuffamento|disguise\s+kit/i.test(n)) return { nome: n, effettoMeccanico: 'kit_travestimento', richiedeSintonia: false };
+  if (/kit\s+da\s+falsario|forgery\s+kit/i.test(n)) return { nome: n, effettoMeccanico: 'kit_falsario', richiedeSintonia: false };
+  if (/strumenti\s+da\s+navigatore|navigator.?s\s+tools/i.test(n)) return { nome: n, effettoMeccanico: 'strumenti_navigatore', richiedeSintonia: false };
+  if (/piede\s+di\s+porco|crowbar/i.test(n)) return { nome: n, effettoMeccanico: 'piede_di_porco', richiedeSintonia: false };
+  if (/borsa\s+di\s+biglie|ball\s+bearings/i.test(n)) return { nome: n, effettoMeccanico: 'borsa_biglie', richiedeSintonia: false };
+  if (/borsa\s+di\s+triboli|caltrops/i.test(n)) return { nome: n, effettoMeccanico: 'borsa_triboli', richiedeSintonia: false };
+  if (/^torcia\b/i.test(n)) return { nome: n, effettoMeccanico: 'torcia_luce', richiedeSintonia: false };
+  if (/lanterna\s+cieca/i.test(n)) return { nome: n, effettoMeccanico: 'lanterna_cieca', richiedeSintonia: false };
+  if (/lanterna\s+schermabile/i.test(n)) return { nome: n, effettoMeccanico: 'lanterna_schermabile', richiedeSintonia: false };
+  if (/^acciarino\b/i.test(n)) return { nome: n, effettoMeccanico: 'acciarino', richiedeSintonia: false };
+  if (/^catena\b/i.test(n)) return { nome: n, effettoMeccanico: 'catena_3m', richiedeSintonia: false };
+  if (/^corda\s+di\s+(?:canapa|seta)/i.test(n)) return { nome: n, effettoMeccanico: 'corda_15m', richiedeSintonia: false };
+  if (/^(?:strumento\s+musicale|cornamusa|tamburo|flauto|liuto|lira|corno|zufolo)\b/i.test(n)) {
+    return { nome: n, effettoMeccanico: 'strumento_musicale', richiedeSintonia: false };
+  }
+  if (/^(?:attrezzi\s+da|strumenti\s+da\s+calligrafo)/i.test(n)) {
+    return { nome: n, effettoMeccanico: 'attrezzi_artigiano', richiedeSintonia: false };
+  }
+
+  return null;
+}
+
+/** Impostazioni note per oggetti con cariche o consumabili (pozioni, antitossine, unguenti, bacchette, kit). */
+export function utilizziOggettoNoto(nome, oggetto = null) {
+  const n = String(nome || '').trim();
+  if (/perla del pot(?:ere)?\.?/i.test(n)) {
+    return {
+      nome: 'Perla del Potere',
+      usi: 1, usiMax: 1, ricarica: 'alba',
+      effetto: 'Azione Magica: recuperi uno slot incantesimo speso di 3° livello o inferiore. La Perla torna utilizzabile all’alba successiva.',
+    };
+  }
+  if (/bacchetta dei dardi incantati/i.test(n)) {
+    return {
+      nome: 'Bacchetta dei Dardi Incantati',
+      usi: 7, usiMax: 7, ricarica: 'alba',
+      effetto: 'Azione: lanci Dardo Incantato (1 carica = 1° liv; +1 carica per livello di slot superiore; recupera 1d6+1 cariche all’alba).',
+    };
+  }
+  if (/bacchetta delle palle di fuoco/i.test(n)) {
+    return {
+      nome: 'Bacchetta delle Palle di Fuoco',
+      usi: 7, usiMax: 7, ricarica: 'alba',
+      effetto: 'Azione: lanci Palla di Fuoco (CD 15; +1 livello per carica extra; recupera 1d6+1 cariche all’alba).',
+    };
+  }
+  if (/bacchetta dei fulmini/i.test(n)) {
+    return {
+      nome: 'Bacchetta dei Fulmini',
+      usi: 7, usiMax: 7, ricarica: 'alba',
+      effetto: 'Azione: lanci Fulmine (CD 15; +1 livello per carica extra; recupera 1d6+1 cariche all’alba).',
+    };
+  }
+  if (/anello di elusione/i.test(n)) {
+    return {
+      nome: 'Anello di Elusione',
+      usi: 3, usiMax: 3, ricarica: 'alba',
+      effetto: 'Reazione (1 carica): trasforma in successo un tiro salvezza su Destrezza fallito (recupera 1d3 cariche all’alba).',
+    };
+  }
+  if (/bastone dei boschi/i.test(n)) {
+    return {
+      nome: 'Bastone dei Boschi',
+      usi: 10, usiMax: 10, ricarica: 'alba',
+      effetto: '10 cariche per lanciare incantesimi da druido (recupera 1d6+4 cariche all’alba).',
+    };
+  }
+  if (/bastone del potere/i.test(n)) {
+    return {
+      nome: 'Bastone del Potere',
+      usi: 20, usiMax: 20, ricarica: 'alba',
+      effetto: '20 cariche per incantesimi e Colpo Potenziato (recupera 2d8+4 cariche all’alba).',
+    };
+  }
+  if (/borsa del guaritore|kit da sanitario|healer.?s kit/i.test(n)) {
+    return {
+      nome: n,
+      usi: 10, usiMax: 10, ricarica: 'manuale',
+      effetto: 'Azione (1 uso): stabilizza una creatura a 0 PF senza prova di Medicina.',
+    };
+  }
+  if (/pozione di guarigione suprema/i.test(n)) {
+    return {
+      nome: 'Pozione di Guarigione Suprema',
+      usi: 1, usiMax: 1, ricarica: 'consumabile',
+      effetto: 'Azione bonus (5.5) / Azione (5.0): recuperi 10d4 + 20 PF.',
+    };
+  }
+  if (/pozione di guarigione superiore/i.test(n)) {
+    return {
+      nome: 'Pozione di Guarigione Superiore',
+      usi: 1, usiMax: 1, ricarica: 'consumabile',
+      effetto: 'Azione bonus (5.5) / Azione (5.0): recuperi 8d4 + 8 PF.',
+    };
+  }
+  if (/pozione di guarigione maggiore/i.test(n)) {
+    return {
+      nome: 'Pozione di Guarigione Maggiore',
+      usi: 1, usiMax: 1, ricarica: 'consumabile',
+      effetto: 'Azione bonus (5.5) / Azione (5.0): recuperi 4d4 + 4 PF.',
+    };
+  }
+  if (/pozione di guarigione/i.test(n)) {
+    return {
+      nome: 'Pozione di Guarigione',
+      usi: 1, usiMax: 1, ricarica: 'consumabile',
+      effetto: 'Azione bonus (5.5) / Azione (5.0): recuperi 2d4 + 2 PF.',
+    };
+  }
+  // Tutte le altre pozioni e consumabili analoghi (Resistenza, Respirare sott'Acqua, Antitossina, Unguenti, Elisir...)
+  if (ePozioneOConsumabile(n, oggetto?.categoria)) {
+    const info = analizzaPozione(n);
+    return {
+      nome: n,
+      usi: 1, usiMax: 1, ricarica: 'consumabile',
+      effetto: info?.descIt || `Consumabile: ${n}.`,
+    };
+  }
+  return null;
+}
+
+// ===== PRESET DEGLI INCANTESIMI PREPARATI =====
+
+function normalizzaNomeIncPreset(nome) {
+  return String(nome || '')
+    .trim()
+    .replace(/[’‘`]/g, "'")
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+}
+
+/**
+ * Normalizza l'array `presetIncantesimi` salvato sulla scheda del personaggio.
+ * Formato canonico: [{ id: string, nome: string, incantesimi: string[] }]
+ * Tollera anche preset iniettati esternamente privi di `id`.
+ */
+export function normalizzaPresetIncantesimi(lista) {
+  if (!Array.isArray(lista)) return [];
+  const out = [];
+  const visti = new Set();
+  lista.forEach((p, idx) => {
+    if (!p || typeof p !== 'object') return;
+    const nome = String(p.nome || '').trim();
+    if (!nome) return;
+    const chiaveNome = nome.toLowerCase();
+    if (visti.has(chiaveNome)) return;
+    visti.add(chiaveNome);
+    const incRaw = Array.isArray(p.incantesimi) ? p.incantesimi : [];
+    const incSet = new Set();
+    const incantesimi = [];
+    for (const voce of incRaw) {
+      const s = String(typeof voce === 'string' ? voce : (voce?.nome || '')).trim();
+      if (!s) continue;
+      const k = normalizzaNomeIncPreset(s);
+      if (incSet.has(k)) continue;
+      incSet.add(k);
+      incantesimi.push(s);
+    }
+    const id = String(p.id || '').trim() || `preset-${idx + 1}-${chiaveNome.replace(/[^a-z0-9]+/g, '-').slice(0, 24)}`;
+    out.push({ id, nome, incantesimi });
+  });
+  return out;
+}
+
+/**
+ * Applica un preset di incantesimi preparati alla `incantesimiLista` del personaggio:
+ * - Trucchetti (livello 0) e incantesimi bonus (`bonus: true`) restano invariati.
+ * - Gli incantesimi di livello >= 1 non bonus presenti nel preset diventano `preparato: true`,
+ *   tutti gli altri diventano `preparato: false`.
+ * - Gli incantesimi nominati nel preset che non erano ancora nella lista del PG vengono
+ *   aggiunti automaticamente come `preparato: true` (con i dettagli dal catalogo 5e se noti).
+ */
+export function applicaPresetIncantesimiLista(incantesimiLista, preset) {
+  const lista = Array.isArray(incantesimiLista) ? incantesimiLista : [];
+  const nomiPreset = Array.isArray(preset?.incantesimi) ? preset.incantesimi : [];
+  const setPreset = new Set(nomiPreset.map(normalizzaNomeIncPreset).filter(Boolean));
+  const presentiNonBonus = new Set();
+
+  const aggiornata = lista.map((s) => {
+    if (!s || Number(s.livello || 0) <= 0 || s.bonus) return s;
+    const k = normalizzaNomeIncPreset(s.nome);
+    presentiNonBonus.add(k);
+    return { ...s, preparato: setPreset.has(k) };
+  });
+
+  // Eventuali incantesimi del preset non ancora presenti nella lista del PG (es. dal catalogo o iniettati da remoto)
+  nomiPreset.forEach((nomeRaw, idx) => {
+    const nome = String(nomeRaw || '').trim();
+    const k = normalizzaNomeIncPreset(nome);
+    if (!k || presentiNonBonus.has(k)) return;
+    presentiNonBonus.add(k);
+    const db = datiIncantesimo(nome);
+    const liv = Number(db?.livello);
+    if (!Number.isFinite(liv) || liv <= 0) return;
+    const det = dettagliIncantesimo(db.nome || nome) || {};
+    aggiornata.push({
+      id: `preset-inc-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+      ...det,
+      nome: db.nome || nome,
+      livello: liv,
+      preparato: true,
+    });
+  });
+
+  return aggiornata;
+}
+
+/** Vero se i preparati attuali (livello >= 1, non bonus) coincidono esattamente con il preset. */
+export function presetCorrispondeAPreparati(incantesimiLista, preset) {
+  const lista = Array.isArray(incantesimiLista) ? incantesimiLista : [];
+  const nomiPreset = Array.isArray(preset?.incantesimi) ? preset.incantesimi : [];
+  const setPreset = new Set(nomiPreset.map(normalizzaNomeIncPreset).filter(Boolean));
+  const preparati = lista
+    .filter((s) => s && Number(s.livello || 0) > 0 && !s.bonus && s.preparato !== false)
+    .map((s) => normalizzaNomeIncPreset(s.nome))
+    .filter(Boolean);
+  const setPrep = new Set(preparati);
+  if (setPrep.size !== setPreset.size) return false;
+  for (const k of setPreset) if (!setPrep.has(k)) return false;
+  return true;
 }

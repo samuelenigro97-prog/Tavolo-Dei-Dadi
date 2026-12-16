@@ -888,18 +888,19 @@ export function trovaVantaggioAbilita(scheda, abilitaKey) {
     const testoO = `${nomeO} ${noteO} ${effO}`;
 
     const isMantelloElfico = testoO.includes('mantello elfico') || testoO.includes('mantella elfic') || testoO.includes('cloak of elvenkind');
-    const viaEffettoFurtivita = effO === 'vantaggio_furtivita' && oggettiAttivi.includes(o);
+    const viaEffettoFurtivita = (effO === 'vantaggio_furtivita' || effO === 'stivali_elfici') && oggettiAttivi.includes(o);
     if (abilitaKey === 'furtivita' && (testoO.includes('stivali elfici') || isMantelloElfico || testoO.includes('boots of elvenkind') || viaEffettoFurtivita)) {
       return {
         attivo: true,
         fonte: o.nome,
-        dettaglio: (isMantelloElfico || viaEffettoFurtivita)
+        dettaglio: (isMantelloElfico || (effO === 'vantaggio_furtivita' && oggettiAttivi.includes(o)))
           ? 'Vantaggio alle prove di Furtività per nascondersi; gli altri hanno svantaggio alle prove di Percezione per vederti.'
           : 'Vantaggio alle prove di Furtività concesso da questo oggetto.',
         tipo: 'oggetto',
       };
     }
-    if (abilitaKey === 'percezione' && (testoO.includes("occhi dell'aquila") || testoO.includes('eyes of the eagle'))) {
+    const viaEffettoPercezione = effO === 'vantaggio_percezione_vista' && oggettiAttivi.includes(o);
+    if (abilitaKey === 'percezione' && (testoO.includes("occhi dell'aquila") || testoO.includes("occhi dell’aquila") || testoO.includes('eyes of the eagle') || viaEffettoPercezione)) {
       return {
         attivo: true,
         fonte: o.nome,

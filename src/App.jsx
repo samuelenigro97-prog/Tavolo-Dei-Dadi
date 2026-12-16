@@ -1007,63 +1007,13 @@ function separaQtaOggetto(nomeRaw) {
   return { nome: s, qta: 1 };
 }
 
-/** Impostazioni note per oggetti con cariche. La Perla del Potere recupera
- * uno slot di 3° livello o inferiore e torna utilizzabile all'alba. */
-function utilizziOggettoNoto(nome) {
-  const n = String(nome || '').trim();
-  if (/perla del pot(?:ere)?\.?/i.test(n)) {
-    return {
-      nome: 'Perla del Potere',
-      usi: 1, usiMax: 1, ricarica: 'alba',
-      effetto: 'Azione Magica: recuperi uno slot incantesimo speso di 3° livello o inferiore. La Perla torna utilizzabile all’alba successiva.',
-    };
-  }
-  if (/bacchetta dei dardi incantati/i.test(n)) {
-    return {
-      nome: 'Bacchetta dei Dardi Incantati',
-      usi: 7, usiMax: 7, ricarica: '1d6+1 all’alba',
-      effetto: 'Azione: lanci Dardo Incantato (1 carica = 1° liv; +1 carica per livello di slot superiore).',
-    };
-  }
-  if (/pozione di guarigione suprema/i.test(n)) {
-    return {
-      nome: 'Pozione di Guarigione Suprema',
-      usi: 1, usiMax: 1, ricarica: 'consumabile',
-      effetto: 'Azione bonus (5.5) / Azione (5.0): recuperi 10d4 + 20 PF.',
-    };
-  }
-  if (/pozione di guarigione superiore/i.test(n)) {
-    return {
-      nome: 'Pozione di Guarigione Superiore',
-      usi: 1, usiMax: 1, ricarica: 'consumabile',
-      effetto: 'Azione bonus (5.5) / Azione (5.0): recuperi 8d4 + 8 PF.',
-    };
-  }
-  if (/pozione di guarigione maggiore/i.test(n)) {
-    return {
-      nome: 'Pozione di Guarigione Maggiore',
-      usi: 1, usiMax: 1, ricarica: 'consumabile',
-      effetto: 'Azione bonus (5.5) / Azione (5.0): recuperi 4d4 + 4 PF.',
-    };
-  }
-  if (/pozione di guarigione/i.test(n)) {
-    return {
-      nome: 'Pozione di Guarigione',
-      usi: 1, usiMax: 1, ricarica: 'consumabile',
-      effetto: 'Azione bonus (5.5) / Azione (5.0): recuperi 2d4 + 2 PF.',
-    };
-  }
-  return null;
-}
-
 // Nomi abbreviati comuni (import da altri strumenti) → nome per intero, per
-// far scattare il peso noto anche quando l'oggetto non ha un effetto o degli
-// utilizzi da riconoscere (le pozioni, per esempio).
+// far scattare il peso noto anche quando l'oggetto è scritto in forma breve.
 const NOMI_ABBREVIATI_OGGETTO = [
-  [/^pozione (?:di )?resistenza al freddo\.?$/i, 'Pozione di Resistenza al Freddo'],
-  [/^pozione (?:di )?respirare sott.?acqua\.?$/i, 'Pozione di Respirare sott’Acqua'],
-  [/^pozione (?:di )?resistenza al fuoco\.?$/i, 'Pozione di Resistenza al Fuoco'],
-  [/^pozione (?:di )?resistenza al veleno\.?$/i, 'Pozione di Resistenza al Veleno'],
+  [/^(?:pozione|poz\.) (?:di )?resistenza al freddo\.?$/i, 'Pozione di Resistenza al Freddo'],
+  [/^(?:pozione|poz\.) (?:di )?respirare sott.?acqua\.?$/i, 'Pozione di Respirare sott’Acqua'],
+  [/^(?:pozione|poz\.) (?:di )?resistenza al fuoco\.?$/i, 'Pozione di Resistenza al Fuoco'],
+  [/^(?:pozione|poz\.) (?:di )?resistenza al veleno\.?$/i, 'Pozione di Resistenza al Veleno'],
   [/^(?:poz\.?|pozione) antitossina\.?$/i, 'Antitossina'],
   [/^unguento (?:res\.?|di resistenza al) veleno\.?$/i, 'Unguento di Resistenza al Veleno'],
 ];
@@ -1073,59 +1023,10 @@ function nomeAbbreviatoNoto(nome) {
   return null;
 }
 
-function effettoOggettoNoto(nome) {
-  const n = String(nome || '');
-  if (/guanti (?:del potere orchesco|della forza orchesca)/i.test(n)) {
-    // conserva la variante già in uso (Forza/Potere): rinominarla ogni volta
-    // la faceva oscillare con la sintonia salvata (mismatch → niente FOR 19)
-    const nomeProprio = /della forza orchesca/i.test(n) ? 'Guanti della Forza Orchesca' : 'Guanti del Potere Orchesco';
-    return { nome: nomeProprio, effettoMeccanico: 'forza_impostata_19', richiedeSintonia: true };
-  }
-  if (/fascia dell(?:’|')intelletto/i.test(n)) {
-    return { nome: 'Fascia dell’Intelletto', effettoMeccanico: 'intelligenza_impostata_19', richiedeSintonia: true };
-  }
-  if (/amuleto della salute/i.test(n)) {
-    return { nome: 'Amuleto della Salute', effettoMeccanico: 'costituzione_impostata_19', richiedeSintonia: true };
-  }
-  if (/mantello elfic|mantella elfic|cloak of elvenkind/i.test(n)) {
-    return { nome: 'Mantello Elfico', effettoMeccanico: 'vantaggio_furtivita', richiedeSintonia: true };
-  }
-  if (/mantello (?:della |di )?prot(?:ezione|\.)?/i.test(n)) {
-    return { nome: 'Mantello della Protezione', effettoMeccanico: 'classe_armatura_tiri_salvezza_1', richiedeSintonia: true };
-  }
-  if (/anello (?:della |di )?prot(?:ezione|\.)?/i.test(n)) {
-    return { nome: 'Anello di Protezione', effettoMeccanico: 'classe_armatura_tiri_salvezza_1', richiedeSintonia: true };
-  }
-  if (/pietra della fortuna/i.test(n)) {
-    return { nome: 'Pietra della Fortuna', effettoMeccanico: 'tiri_salvezza_1', richiedeSintonia: true };
-  }
-  if (/scudo\s*\+3/i.test(n)) {
-    return { nome: 'Scudo +3', effettoMeccanico: 'classe_armatura_3', richiedeSintonia: false };
-  }
-  if (/scudo\s*\+2/i.test(n)) {
-    return { nome: 'Scudo +2', effettoMeccanico: 'classe_armatura_2', richiedeSintonia: false };
-  }
-  if (/scudo\s*\+1/i.test(n)) {
-    return { nome: 'Scudo +1', effettoMeccanico: 'classe_armatura_1', richiedeSintonia: false };
-  }
-  if (/armatura\s*\+3/i.test(n)) {
-    return { nome: 'Armatura +3', effettoMeccanico: 'classe_armatura_3', richiedeSintonia: false };
-  }
-  if (/armatura\s*\+2/i.test(n)) {
-    return { nome: 'Armatura +2', effettoMeccanico: 'classe_armatura_2', richiedeSintonia: false };
-  }
-  if (/armatura\s*\+1/i.test(n)) {
-    return { nome: 'Armatura +1', effettoMeccanico: 'classe_armatura_1', richiedeSintonia: false };
-  }
-  if (/perla del pot(?:ere)?\.?/i.test(n)) {
-    return { nome: 'Perla del Potere', effettoMeccanico: 'recupera_slot_3', richiedeSintonia: true };
-  }
-  return null;
-}
-
 function completaUtilizziOggetto(oggetto) {
-  const noto = utilizziOggettoNoto(oggetto?.nome);
-  const effettoNoto = effettoOggettoNoto(oggetto?.nome);
+  const effettoNoto = effettoOggettoNoto(oggetto?.nome, oggetto);
+  const nomeBase = effettoNoto?.nome || nomeAbbreviatoNoto(oggetto?.nome) || oggetto?.nome;
+  const noto = utilizziOggettoNoto(nomeBase, oggetto);
   const nomeCorretto = effettoNoto?.nome || noto?.nome || nomeAbbreviatoNoto(oggetto?.nome) || oggetto.nome;
   const conEffetto = effettoNoto ? {
     ...oggetto,
@@ -1142,22 +1043,6 @@ function completaUtilizziOggetto(oggetto) {
     effetto: conEffetto.effetto || noto.effetto,
   };
 }
-
-const EFFETTI_OGGETTO = [
-  ['', 'Nessun effetto', 'No effect'],
-  ['classe_armatura_1', 'Bonus +1 alla Classe Armatura', 'Armor Class +1'],
-  ['classe_armatura_2', 'Bonus +2 alla Classe Armatura', 'Armor Class +2'],
-  ['classe_armatura_3', 'Bonus +3 alla Classe Armatura', 'Armor Class +3'],
-  ['classe_armatura_tiri_salvezza_1', 'Bonus +1 alla Classe Armatura e ai tiri salvezza', 'Armor Class and saving throws +1'],
-  ['tiri_salvezza_1', 'Bonus +1 ai tiri salvezza', 'Saving throws +1'],
-  ['tiri_salvezza_2', 'Bonus +2 ai tiri salvezza', 'Saving throws +2'],
-  ['tiri_salvezza_3', 'Bonus +3 ai tiri salvezza', 'Saving throws +3'],
-  ['costituzione_impostata_19', 'Costituzione diventa 19', 'Constitution set to 19'],
-  ['forza_impostata_19', 'Forza diventa 19', 'Strength set to 19'],
-  ['intelligenza_impostata_19', 'Intelligenza diventa 19', 'Intelligence set to 19'],
-  ['recupera_slot_3', 'Perla del Potere: recupera 1 slot incantesimo fino al 3° livello', 'Pearl of Power (recover 1 slot up to 3rd lvl)'],
-  ['vantaggio_furtivita', 'Vantaggio alle prove di Furtività per nascondersi (Percezione di chi ti cerca con svantaggio)', 'Advantage on Stealth to hide (others’ Perception at disadvantage)'],
-];
 
 /** Arma da tiro che consuma munizioni (arco, balestra, fionda: proprietà "Munizioni"). */
 function armaUsaMunizioni(nomeArma) {
@@ -1356,7 +1241,7 @@ import { INCANTESIMI_DB, ALIAS_INCANTESIMI, datiIncantesimo, valoreIncantesimoPe
 const INCANTESIMI_NOMI = Array.from(new Set([...NOMI_SPIEG_INC, ...Object.keys(INCANTESIMI_DB)])).sort((a, b) => a.localeCompare(b, 'it'));
 import { NOMI_CLASSI, BACKGROUND_5E, TAGLIE_5E, ALLINEAMENTI_5E, SESSO_5E, SOTTOCLASSI_5E, INCANTESIMI_CLASSE, DANNI_5E, SENSI_5E, CONDIZIONI_5E, NOMI_OGGETTI, LINGUE_5E, ARMI_5E, STRUMENTI_5E, REAZIONI_5E, AZIONI_BONUS_5E, GRUPPI_ARMI_5E, GRUPPI_STRUMENTI_5E, GRUPPI_LINGUE_5E, DEFAULT_MANUALI, manualeAttivo, SOTTOCLASSI_FONTI, talentiPerManuali, PE_PER_LIVELLO, BACKGROUND_COMPETENZE, BACKGROUND_TALENTO_ORIGINE_2024, SPECIE_5E, tabellaPrivilegiSottoclasse, CARATT_INCANTATORE, PRIORITA_CARATT, DADO_VITA_CLASSE, BACKGROUND_CARATT, TS_CLASSE, ADDESTRAMENTO_CLASSE, COMPETENZE_CLASSE, PRIVILEGI_CLASSE_L1, PRIVILEGI_CLASSE_L1_2014, ASI_LIV, SOTTOCLASSE_LIV, COMPETENZE_SPECIE, NOMI_SPECIE, NOMI_SPECIE_GENERE, COGNOMI_SPECIE, NOMI_GENERICI, SPECIE_DATI, SPECIE_DATI_2014, BONUS_CARATT_SPECIE_2014, SFINIMENTO_2014, BASE_ARMATURA_DEFAULT, ESEMPI_ARMATURA } from "./data/dati5e.js";
 import { modificatore, conSegno, tiraDado, parseEspressioneDado, facceDadoVita, esprDadiVita, gruppiDadoVita, bonusCompetenzaDaLivello, tiraDanni, tiraD20, capacitaCarico, modalitaEffettiva } from "./rules/dadi.js";
-import { risorseAutoClasse, sincronizzaRisorseClasse, trucchettiMax, incantesimiMaxAuto, sottoclasseLivPer, chiaveClasse, privilegiClasseLivello, privilegiClasseFinoA, asiAlLivello, slotDaClasseLivello, slotMulticlasse, coloreClasse, dettagliIncantesimo, classificaIncantesimoCombattimento, scalaDannoTrucchetto, incantesimiInizialiPerLivello, classePreparaIncantesimi, catalogoIncantesimiPerClasse, ordinaIncantesimiGruppo, caratteristicaIncantatoreEffettiva, pesoStimato, pesoArmatura, determinaIconaOggetto, eContenitore, ottieniContenutoItem, sottoclasseTerzoIncantatore, incantesimiTerzoCasterLivello, listeIncantesimiTerzoCaster, controlliScheda, risorseDopoRiposo, COSTO_SLOT_IN_PUNTI, LIVELLI_CONVERTIBILI, puntiVersoSlot, slotVersoPunti, MULTICLASSE_REQUISITI_5E, MULTICLASSE_COMPETENZE_5E, dettagliProgressioneLivello, maxInvocazioniWarlock, maxInfusioniNote, maxOggettiInfusi, calcolaPfCompagno, parseAzioniCompagno, dettagliEsperienza, analizzaPozione, calcolaMovimentoESalti, trovaReazioniDisponibili, calcolaTurnoCombattimento, calcolaTsConcentrazione, calcolaAttaccoFurtivo, calcolaIraBarbarica, calcolaPunizioneDivina, calcolaIspirazioneBardica, livelloDiClasse, categoriaDaTempoLancio, tempoLancioIncantesimo, gittataAttacco, categoriaAttaccoSalvato, isRandelloIncantato, caratteristicaTiroSalvezzaIncantesimo, dannoTrucchettoScalato, dannoBaseTrucchetto, dannoCuraConModificatore } from "./rules/regole.js";
+import { risorseAutoClasse, sincronizzaRisorseClasse, trucchettiMax, incantesimiMaxAuto, sottoclasseLivPer, chiaveClasse, privilegiClasseLivello, privilegiClasseFinoA, asiAlLivello, slotDaClasseLivello, slotMulticlasse, coloreClasse, dettagliIncantesimo, classificaIncantesimoCombattimento, scalaDannoTrucchetto, incantesimiInizialiPerLivello, classePreparaIncantesimi, catalogoIncantesimiPerClasse, ordinaIncantesimiGruppo, caratteristicaIncantatoreEffettiva, pesoStimato, pesoArmatura, determinaIconaOggetto, ePozioneOConsumabile, EFFETTI_OGGETTO, EFFETTI_OGGETTO_MAGICI, EFFETTI_OGGETTO_SINTONIA, effettoOggettoNoto, utilizziOggettoNoto, normalizzaPresetIncantesimi, applicaPresetIncantesimiLista, presetCorrispondeAPreparati, eContenitore, ottieniContenutoItem, sottoclasseTerzoIncantatore, incantesimiTerzoCasterLivello, listeIncantesimiTerzoCaster, controlliScheda, risorseDopoRiposo, COSTO_SLOT_IN_PUNTI, LIVELLI_CONVERTIBILI, puntiVersoSlot, slotVersoPunti, MULTICLASSE_REQUISITI_5E, MULTICLASSE_COMPETENZE_5E, dettagliProgressioneLivello, maxInvocazioniWarlock, maxInfusioniNote, maxOggettiInfusi, calcolaPfCompagno, parseAzioniCompagno, dettagliEsperienza, analizzaPozione, calcolaMovimentoESalti, trovaReazioniDisponibili, calcolaTurnoCombattimento, calcolaTsConcentrazione, calcolaAttaccoFurtivo, calcolaIraBarbarica, calcolaPunizioneDivina, calcolaIspirazioneBardica, livelloDiClasse, categoriaDaTempoLancio, tempoLancioIncantesimo, gittataAttacco, categoriaAttaccoSalvato, isRandelloIncantato, caratteristicaTiroSalvezzaIncantesimo, dannoTrucchettoScalato, dannoBaseTrucchetto, dannoCuraConModificatore } from "./rules/regole.js";
 import { normalizzaPoteri, garantisciDebitoAraldi, sincronizzaRisorsePoteri, bonusPotereBersaglio, modificatoriPoteriAttivi, livelloTotaleScheda, contatoriInGioco, valoreContatore, soglieDebitoAttive } from './rules/poteri.js';
 import { PoteriRisorse } from './ui/PoteriRisorse.jsx';
 import { unisciPoteriCampagna, poteriCampagnaIncompleti } from './data/poteriCampagna.js';
@@ -1613,6 +1498,7 @@ function schedaVuota() {
     ),
     // trucchetti (livello 0) e incantesimi preparati
     incantesimiLista: [],
+    presetIncantesimi: [],
     maxTrucchetti: 0, // 0 = automatico (dalla classe); >0 = massimo forzato a mano
     maxIncantesimi: 0,
     privilegi: '',
@@ -2045,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.136.3';
+const APP_VERSION = '4.136.4';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -2395,13 +2281,19 @@ function loadState() {
         // "Fissa" il massimo di trucchetti/incantesimi per le schede che ne
         // conoscono più di quanti la classe suggerirebbe (import da PDF): senza
         // questo, togliere un incantesimo non sblocca mai il selettore.
+        // Per chi PREPARA (Druido, Chierico, Mago, Paladino, Artefice) conta solo
+        // i preparati (non quelli disattivi in lista), così la lista non inquina mai il cap.
         if (Array.isArray(s.incantesimiLista)) {
           const nTruc = s.incantesimiLista.filter((x) => x.livello === 0 && !x.bonus).length;
-          const nInc = s.incantesimiLista.filter((x) => x.livello > 0 && !x.bonus).length;
+          const preparaClasse = classePreparaIncantesimi(s.classe);
+          const nInc = s.incantesimiLista.filter((x) => x.livello > 0 && !x.bonus && (!preparaClasse || x.preparato !== false)).length;
           const baseTruc = trucchettiMax(s.classe, s.livello, s.sottoclasse);
           const baseInc = incantesimiMaxAuto(s, s.versione === '2014' ? '2014' : '2024');
           if (!(s.maxTrucchetti > 0) && baseTruc != null && nTruc > baseTruc) s.maxTrucchetti = nTruc;
           if (!(s.maxIncantesimi > 0) && baseInc != null && nInc > baseInc) s.maxIncantesimi = nInc;
+        }
+        if (Array.isArray(s.presetIncantesimi)) {
+          s.presetIncantesimi = normalizzaPresetIncantesimi(s.presetIncantesimi);
         }
         // Auto-idratazione campi background e competenze per personaggi predefiniti
         // (Vaelion/Wendell/Elevorn/Flyora/Lyrian) — vedi src/data/migrazioniPersonaggi.js
@@ -2604,7 +2496,8 @@ function normalizeImported(rawDati) {
   const livelloPin = num(dati.livello, base.livello);
   const schedaPin = { classe: str(dati.classe), sottoclasse: str(dati.sottoclasse), livello: livelloPin, incantatore: { caratteristica: carIncantatore }, caratteristiche: car };
   const nTruccPin = incantesimiLista.filter((s) => s.livello === 0 && !s.bonus).length;
-  const nIncPin = incantesimiLista.filter((s) => s.livello > 0 && !s.bonus).length;
+  const preparaPin = classePreparaIncantesimi(str(dati.classe));
+  const nIncPin = incantesimiLista.filter((s) => s.livello > 0 && !s.bonus && (!preparaPin || s.preparato !== false)).length;
   const baseTruccPin = trucchettiMax(str(dati.classe), livelloPin, str(dati.sottoclasse));
   const baseIncPin = incantesimiMaxAuto(schedaPin, versionePin);
   const maxTruccIniziale = num(dati.maxTrucchetti, 0) || (baseTruccPin != null && nTruccPin > baseTruccPin ? nTruccPin : 0);
@@ -2694,6 +2587,7 @@ function normalizeImported(rawDati) {
       return slotAuto || slot;
     })(),
     incantesimiLista,
+    presetIncantesimi: normalizzaPresetIncantesimi(dati.presetIncantesimi),
     privilegi: (() => {
       const p = str(dati.privilegi).trim();
       if (p) return p;
@@ -2763,8 +2657,9 @@ function normalizeImported(rawDati) {
             equip: equipVal, categoria: str(o.categoria) || (isFocus ? 'Focus' : ''),
             usi: Number.isFinite(Number(o.usi)) ? Math.max(0, Number(o.usi)) : undefined,
             usiMax: Number.isFinite(Number(o.usiMax)) ? Math.max(0, Number(o.usiMax)) : undefined,
-            ricarica: ['alba', 'breve', 'lungo', 'manuale'].includes(o.ricarica) ? o.ricarica : '',
+            ricarica: ['alba', 'breve', 'lungo', 'manuale', 'consumabile'].includes(o.ricarica) ? o.ricarica : '',
             effetto: str(o.effetto),
+            ...(str(o.descrizione) ? { descrizione: str(o.descrizione) } : {}),
             effettoMeccanico: EFFETTI_OGGETTO.some(([id]) => id === o.effettoMeccanico) ? o.effettoMeccanico : '',
             richiedeSintonia: typeof o.richiedeSintonia === 'boolean' ? o.richiedeSintonia : undefined,
           });
@@ -3657,6 +3552,9 @@ export default function App() {
   const [soloPreparatiInc, setSoloPreparatiInc] = useState(false);
   const [soloConcInc, setSoloConcInc] = useState(false);
   const [filtroTempoInc, setFiltroTempoInc] = useState(''); // '' | 'azione' | 'bonus' | 'reazione'
+  const [apriSalvaPreset, setApriSalvaPreset] = useState(false);
+  const [nomeNuovoPreset, setNomeNuovoPreset] = useState('');
+  const [avvisoPreset, setAvvisoPreset] = useState('');
   const [filtroDiario, setFiltroDiario] = useState('');
   const [vociDiarioChiuse, setVociDiarioChiuse] = useState({});
   const [filtroInventario, setFiltroInventario] = useState('');
@@ -10050,7 +9948,7 @@ export default function App() {
         <div className="barra-zona-apertura" aria-hidden="true" />
         {/* Barra superiore fissa: Desktop completa su 1 riga / Mobile super-compatta con Menu Hub */}
         <section
-          className={`selettore-personaggio barra-superiore-fissa${(rolling || tiro || danni) ? ' barra-con-tiro' : ''}`}
+          className="selettore-personaggio barra-superiore-fissa"
           style={{
             ...styles.panel,
             // Barra in alto sul tema del personaggio (colori della sua classe): niente tema generico.
@@ -10512,36 +10410,47 @@ export default function App() {
           })()}
         </section>
 
-        {/* Banner animato del tiro: è la continuazione della barra in alto
-            (sezione unica, classe barra-con-tiro sulla barra: niente linea di
-            divisione tra le due parti, vedi .barra-tiro in stili.js) */}
+        {/* Banner animato del tiro: compatto, a misura del contenuto, si chiude al click */}
         {(rolling || tiro || danni) && (
-          <div ref={barraTiroRef} className={`barra-tiro no-stampa ${!rolling && (tiro?.naturale === 20 || danni?.critico) ? 'critico-animato' : ''}`} style={{ ...styles.rollBar, marginBottom: 10 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%' }}>
+          <div
+            ref={barraTiroRef}
+            className={`barra-tiro no-stampa ${!rolling && (tiro?.naturale === 20 || danni?.critico) ? 'critico-animato' : ''}`}
+            style={{ ...styles.rollBar, cursor: rolling ? 'default' : 'pointer' }}
+            title={!rolling ? tr('Clicca per chiudere', 'Click to close') : undefined}
+            onClick={() => { if (!rolling) { setTiro(null); setDanni(null); } }}
+          >
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
               <div style={styles.dado(rolling, !rolling && (tiro?.naturale === 20 || danni?.critico), !rolling && (tiro?.naturale === 1), tipoDadoInUso)}>{faccia}</div>
-              <div style={{ flex: 1, minWidth: 200, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                 {rolling ? (
-                  <div style={{ fontSize: 24, fontWeight: 'bold', color: C.inkDim, marginLeft: 8 }}>Tirando...</div>
+                  <div style={{ fontSize: 20, fontWeight: 'bold', color: C.inkDim, whiteSpace: 'nowrap' }}>Tirando...</div>
                 ) : tiro ? (
-                  <div style={{ marginLeft: 8 }}>
-                    <div style={{ fontSize: 13, color: C.inkDim, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 2 }}>{tiro.etichetta}</div>
-                    <div style={{ fontSize: 28, fontWeight: 'bold', display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                  <div>
+                    <div style={{ fontSize: 12, color: C.inkDim, textTransform: 'uppercase', letterSpacing: 0.8, lineHeight: 1.2, marginBottom: 2 }}>{tiro.etichetta}</div>
+                    <div style={{ fontSize: 24, fontWeight: 'bold', display: 'flex', alignItems: 'baseline', gap: 6, lineHeight: 1.15, whiteSpace: 'nowrap' }}>
                       {tiro.naturale} {tiro.bonus !== 0 && `${conSegno(tiro.bonus)} `}= <strong>{tiro.totale}</strong>
                     </div>
-                    <div style={{ ...styles.detail, marginTop: 5 }}>
-                      {tiro.dadi.length > 1 && `${tiro.modalita} (${tiro.dadi.join(', ')}) → ${tiro.naturale}`}
-                    </div>
-                    {tiro.naturale === 20 && <span style={styles.badge(C.goldDark)}>CRITICO! 20 naturale</span>}
-                    {tiro.naturale === 1 && <span style={styles.badge(C.red)}>💀 1 naturale</span>}
-                    {tiro.esito && <span style={styles.badge(C.goldDark)}>{tiro.esito}</span>}
+                    {tiro.dadi.length > 1 && (
+                      <div style={{ ...styles.detail, marginTop: 2 }}>
+                        {`${tiro.modalita} (${tiro.dadi.join(', ')}) → ${tiro.naturale}`}
+                      </div>
+                    )}
+                    {(tiro.naturale === 20 || tiro.naturale === 1 || tiro.esito) && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
+                        {tiro.naturale === 20 && <span style={styles.badge(C.goldDark)}>CRITICO! 20 naturale</span>}
+                        {tiro.naturale === 1 && <span style={styles.badge(C.red)}>💀 1 naturale</span>}
+                        {tiro.esito && <span style={styles.badge(C.goldDark)}>{tiro.esito}</span>}
+                      </div>
+                    )}
                     {tiro.attacco && tiro.naturale !== 1 && (
                       parseEspressioneDado(tiro.attacco.danno || '') ? (
                         <button
+                          type="button"
                           style={{
                             ...styles.buttonPrimary, marginTop: 6,
                             ...(tiro.naturale === 20 ? { background: C.goldDark } : {}),
                           }}
-                          onClick={lanciaDanniAttacco}
+                          onClick={(e) => { e.stopPropagation(); lanciaDanniAttacco(); }}
                         >
                           {tiro.naturale === 20
                             ? `${t('atk.tira_danni_critico')} (${tiro.attacco.danno} ×2)`
@@ -10553,26 +10462,23 @@ export default function App() {
                     )}
                   </div>
                 ) : danni ? (
-                  <div style={{ marginLeft: 8 }}>
-                    <div style={{ fontSize: 13, color: C.inkDim, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 2 }}>
+                  <div>
+                    <div style={{ fontSize: 12, color: C.inkDim, textTransform: 'uppercase', letterSpacing: 0.8, lineHeight: 1.2, marginBottom: 2 }}>
                       {danni.etichetta}
                     </div>
-                    <div style={{ fontSize: 24, fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div style={{ fontSize: 22, fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 6, lineHeight: 1.15, whiteSpace: 'nowrap' }}>
                       {danni.libero || danni.tabella || /magia selvaggia/i.test(danni.etichetta) ? '✨' : danni.guarigione ? '✚' : '💥'} <strong>{danni.totale}</strong>
                       {danni.libero || danni.tabella || /magia selvaggia/i.test(danni.etichetta) ? '' : danni.guarigione ? tr(' PF recuperati', ' HP regained') : tr(' danni', ' damage')}
                       {danni.critico && <span style={styles.badge(C.goldDark)}>CRITICO!</span>}
                     </div>
-                    <div style={{ ...styles.detail, marginTop: 4 }}>
-                      {t('roll.dettaglio')}: {danni.dettaglio}
-                    </div>
+                    {danni.dettaglio && (
+                      <div style={{ ...styles.detail, marginTop: 2 }}>
+                        {t('roll.dettaglio')}: {danni.dettaglio}
+                      </div>
+                    )}
                   </div>
                 ) : null}
               </div>
-              <button
-                style={{ ...styles.buttonMini, color: C.inkDim, alignSelf: 'flex-start', padding: '4px 8px' }}
-                title={tr('Chiudi risultato tiro', 'Close roll result')}
-                onClick={() => { setTiro(null); setDanni(null); }}
-              >✖</button>
             </div>
           </div>
         )}
@@ -14796,6 +14702,158 @@ export default function App() {
                     </button>
                   </div>
                 </div>
+
+                {/* Preset degli incantesimi preparati: salvati nei dati del personaggio (scheda.presetIncantesimi) */}
+                {(classePreparata || (Array.isArray(scheda.presetIncantesimi) && scheda.presetIncantesimi.length > 0)) && (() => {
+                  const presets = normalizzaPresetIncantesimi(scheda.presetIncantesimi);
+                  const salvaPresetCorrente = () => {
+                    const nome = nomeNuovoPreset.trim();
+                    if (!nome) return;
+                    const preparatiAttuali = incLista
+                      .filter((s) => Number(s.livello || 0) > 0 && !s.bonus && s.preparato !== false)
+                      .map((s) => s.nome)
+                      .filter(Boolean);
+                    if (preparatiAttuali.length === 0) {
+                      setAvvisoPreset(t('spell.preset_nessun_preparato'));
+                      return;
+                    }
+                    const esisteIdx = presets.findIndex((p) => p.nome.toLowerCase() === nome.toLowerCase());
+                    const nuovo = {
+                      id: esisteIdx >= 0 ? presets[esisteIdx].id : `preset-${Date.now()}`,
+                      nome,
+                      incantesimi: preparatiAttuali,
+                    };
+                    const aggiornati = esisteIdx >= 0
+                      ? presets.map((p, i) => (i === esisteIdx ? nuovo : p))
+                      : [...presets, nuovo];
+                    aggiorna({ presetIncantesimi: aggiornati });
+                    setNomeNuovoPreset('');
+                    setApriSalvaPreset(false);
+                    setAvvisoPreset('');
+                  };
+                  const eliminaPreset = (preset) => {
+                    aggiorna({ presetIncantesimi: presets.filter((p) => p.id !== preset.id) });
+                  };
+                  return (
+                    <div
+                      data-testid="preset-incantesimi-bar"
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: 6,
+                        paddingTop: 6,
+                        borderTop: `1px dashed color-mix(in srgb, var(--c-border) 55%, transparent)`,
+                      }}
+                    >
+                      <span style={{ fontSize: 11, fontWeight: 700, color: C.inkDim, textTransform: 'uppercase', letterSpacing: 0.5, whiteSpace: 'nowrap' }}>
+                        {t('spell.preset_etichetta')}:
+                      </span>
+                      {presets.map((preset) => {
+                        const attivo = presetCorrispondeAPreparati(incLista, preset);
+                        return (
+                          <span
+                            key={preset.id}
+                            data-testid="preset-incantesimi-chip"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              border: `1px solid ${attivo ? C.goldDark : C.border}`,
+                              background: attivo ? 'rgba(200,140,20,0.16)' : 'transparent',
+                              borderRadius: 4,
+                              overflow: 'hidden',
+                            }}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                aggiorna({ incantesimiLista: applicaPresetIncantesimiLista(incLista, preset) });
+                                setAvvisoPreset('');
+                              }}
+                              title={`${t('spell.preset_applica_tip')} (${preset.incantesimi.length})`}
+                              aria-pressed={attivo}
+                              style={{
+                                border: 0,
+                                background: 'transparent',
+                                color: attivo ? C.goldDark : C.ink,
+                                fontWeight: attivo ? 700 : 500,
+                                fontSize: 12,
+                                padding: '3px 8px',
+                                cursor: 'pointer',
+                                fontFamily: 'inherit',
+                                lineHeight: 1.2,
+                              }}
+                            >
+                              {preset.nome}
+                              <span style={{ fontSize: 11, color: C.inkDim, marginLeft: 4 }}>({preset.incantesimi.length})</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => eliminaPreset(preset)}
+                              title={t('spell.preset_elimina_tip', { nome: preset.nome })}
+                              aria-label={t('spell.preset_elimina_tip', { nome: preset.nome })}
+                              style={{
+                                border: 0,
+                                borderLeft: `1px solid ${attivo ? 'rgba(200,140,20,0.35)' : C.border}`,
+                                background: 'transparent',
+                                color: C.inkDim,
+                                fontSize: 11,
+                                padding: '3px 6px',
+                                cursor: 'pointer',
+                                lineHeight: 1.2,
+                              }}
+                            >
+                              ✕
+                            </button>
+                          </span>
+                        );
+                      })}
+                      {apriSalvaPreset ? (
+                        <form
+                          onSubmit={(e) => { e.preventDefault(); salvaPresetCorrente(); }}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}
+                        >
+                          <input
+                            type="text"
+                            value={nomeNuovoPreset}
+                            onChange={(e) => { setNomeNuovoPreset(e.target.value); if (avvisoPreset) setAvvisoPreset(''); }}
+                            onKeyDown={(e) => { if (e.key === 'Escape') { setApriSalvaPreset(false); setNomeNuovoPreset(''); setAvvisoPreset(''); } }}
+                            placeholder={t('spell.preset_placeholder')}
+                            aria-label={t('spell.preset_placeholder')}
+                            autoFocus
+                            style={{ ...styles.inlineInput, fontSize: 12, padding: '3px 7px', width: 175 }}
+                          />
+                          <button
+                            type="submit"
+                            disabled={!nomeNuovoPreset.trim()}
+                            style={{ ...styles.buttonMini, fontSize: 12, padding: '3px 9px', borderColor: C.goldDark, color: C.goldDark, fontWeight: 700 }}
+                          >
+                            {tr('Salva', 'Save')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => { setApriSalvaPreset(false); setNomeNuovoPreset(''); setAvvisoPreset(''); }}
+                            style={{ ...styles.buttonMini, fontSize: 12, padding: '3px 7px', color: C.inkDim }}
+                          >
+                            {tr('Annulla', 'Cancel')}
+                          </button>
+                        </form>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => { setApriSalvaPreset(true); setAvvisoPreset(''); }}
+                          title={t('spell.preset_salva')}
+                          style={{ ...styles.buttonMini, fontSize: 12, padding: '3px 9px', whiteSpace: 'nowrap' }}
+                        >
+                          ＋ {presets.length > 0 ? t('spell.preset_salva_breve') : t('spell.preset_salva')}
+                        </button>
+                      )}
+                      {avvisoPreset && (
+                        <span style={{ fontSize: 11, color: C.red }}>{avvisoPreset}</span>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
               <div>
                 {(() => {
@@ -17165,8 +17223,8 @@ export default function App() {
                               if (!matchTesto) return false;
                               const isWeapon = ARMI_5E.some((w) => w.nome === o.nome) || attacchi.some((a) => a.nome === o.nome);
                               const isArmor = trovaArmatura(o.nome) || eScudo(o.nome);
-                              const isPotion = /pozione|filtro|unguento|elisir|potion/i.test(o.nome || '');
-                              const isMagic = !!o.effettoMeccanico || indiceSintonia(o.nome) >= 0 || /bacchetta|pergamena|anello|amuleto|mantello|stivali|sfera/i.test(o.nome || '');
+                              const isPotion = ePozioneOConsumabile(o.nome, o.categoria);
+                              const isMagic = EFFETTI_OGGETTO_MAGICI.has(o.effettoMeccanico) || !!o.richiedeSintonia || indiceSintonia(o.nome) >= 0 || o.categoria === 'Oggetto Magico' || /bacchetta|pergamena|anello|amuleto|mantello|stivali|sfera/i.test(o.nome || '');
                               const isTool = /arnesi|attrezzi|strumento|set|kit|strumenti/i.test(o.nome || '');
 
                               const isEquip = isWeapon ? attacchi.some((a) => a.nome === o.nome) : !!o.equip;
@@ -17183,7 +17241,7 @@ export default function App() {
                               const isWeapon = ARMI_5E.some((w) => w.nome === o.nome) || attacchi.some((a) => a.nome === o.nome);
                               const isEquip = isWeapon ? attacchi.some((a) => a.nome === o.nome) : !!o.equip;
                               const isSintonizzato = indiceSintonia(o.nome) >= 0;
-                              const isPotion = /pozione|filtro|unguento|elisir|potion/i.test(o.nome || '');
+                              const isPotion = ePozioneOConsumabile(o.nome, o.categoria);
                               const effettoAttivo = !!o.effettoMeccanico && isEquip && (!o.richiedeSintonia || isSintonizzato);
                               const isContainer = eContenitore(o);
                               const subContenuto = ottieniContenutoItem(o);
@@ -17193,9 +17251,9 @@ export default function App() {
                               // divisoria fra il nome e le sue righe di dettaglio, che restano
                               // "attaccate" come un unico blocco (bordo solo dopo l'ultima).
                               const mostraEffetto = effettoInventarioAperto === o.id || o.effettoMeccanico;
-                              // Oggetto magico: ha un effetto meccanico, richiede sintonia o è sintonizzato.
+                              // Oggetto magico: ha un effetto magico, richiede sintonia, è sintonizzato o ha categoria Oggetto Magico.
                               // Sfondo blu (--c-magico) sulla riga, sulla sua riga dell'effetto e negli slot di sintonia.
-                              const eMagico = Boolean(o.effettoMeccanico || o.richiedeSintonia || isSintonizzato);
+                              const eMagico = Boolean(EFFETTI_OGGETTO_MAGICI.has(o.effettoMeccanico) || o.richiedeSintonia || isSintonizzato || o.categoria === 'Oggetto Magico');
                               const sfondoMagico = 'color-mix(in srgb, var(--c-magico) 16%, transparent)';
                               const mostraUtilizzi = o.usiMax > 0;
                               const senzaBordo = { borderBottom: 'none' };
@@ -17203,7 +17261,9 @@ export default function App() {
                               const beviPozione = () => {
                                 const eff = analizzaPozione(o.nome);
                                 const qtaRimanente = Math.max(0, (Number(o.qta) || 1) - 1);
-                                const scalaInventario = (inv) => (inv || []).map((x) => (x.id === o.id ? { ...x, qta: qtaRimanente } : x));
+                                const scalaInventario = (inv) => (inv || []).map((x) => (x.id === o.id
+                                  ? { ...x, qta: qtaRimanente, ...(x.ricarica === 'consumabile' && x.usiMax > 0 ? { usi: qtaRimanente > 0 ? x.usiMax : 0 } : {}) }
+                                  : x));
 
                                 if (eff.tipo === 'cura') {
                                   const p = parseEspressioneDado(eff.formula);
@@ -17330,7 +17390,7 @@ export default function App() {
                                             fontWeight: 700,
                                             color: C.green,
                                             borderColor: C.green,
-                                            background: 'rgba(46,157,77,0.12)',
+                                            background: C.panel,
                                           }}
                                           title={t('inv.bevi_pozione_tip')}
                                         >
@@ -17600,15 +17660,18 @@ export default function App() {
                                             <select
                                               aria-label={t('inv.effetto')}
                                               value={o.effettoMeccanico || ''}
-                                              onChange={(e) => modInv(o.id, { effettoMeccanico: e.target.value, richiedeSintonia: !!e.target.value })}
-                                              style={{ ...styles.inlineInput, padding: '3px 6px', fontSize: 12, maxWidth: 260 }}
+                                              onChange={(e) => {
+                                                const idEff = e.target.value;
+                                                modInv(o.id, { effettoMeccanico: idEff, richiedeSintonia: EFFETTI_OGGETTO_SINTONIA.has(idEff) });
+                                              }}
+                                              style={{ ...styles.inlineInput, padding: '3px 6px', fontSize: 12, maxWidth: 'min(100%, 420px)' }}
                                             >
                                               <option value="">{EFFETTI_OGGETTO[0][lingua === 'it' ? 1 : 2]}</option>
                                               {EFFETTI_OGGETTO.slice(1).sort((a, b) => a[lingua === 'it' ? 1 : 2].localeCompare(b[lingua === 'it' ? 1 : 2], lingua)).map(([id, labelIt, labelEn]) => (
                                                 <option key={id} value={id}>{lingua === 'it' ? labelIt : labelEn}</option>
                                               ))}
                                             </select>
-                                            {!!o.effettoMeccanico && (
+                                            {!!o.effettoMeccanico && !!o.richiedeSintonia && (
                                               <span style={{ ...styles.detail, fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 3 }} title={t('inv.richiede_sintonia_tip')}>
                                                 <span>{t('inv.richiede_sintonia')}</span>
                                                 <span style={{ color: effettoAttivo ? C.green : C.inkDim, fontSize: 13, lineHeight: 1 }}>
@@ -17674,7 +17737,7 @@ export default function App() {
                                               onChange={(e) => modInv(o.id, { ricarica: e.target.value })}
                                               style={{ ...styles.inlineInput, padding: '3px 6px', fontSize: 12 }}
                                             >
-                                              {['alba', 'breve', 'lungo', 'manuale'].sort((a, b) => t(`inv.${a}`).localeCompare(t(`inv.${b}`), 'it')).map((r) => (
+                                              {['alba', 'breve', 'lungo', 'manuale', 'consumabile'].sort((a, b) => t(`inv.${a}`).localeCompare(t(`inv.${b}`), 'it')).map((r) => (
                                                 <option key={r} value={r}>{t(`inv.${r}`)}</option>
                                               ))}
                                             </select>
@@ -17879,7 +17942,7 @@ export default function App() {
               })()}
               {(() => {
                 // Oggetti magici sintonizzati: massimo 3 (regola 5e) → 3 slot compilabili.
-                const attunatiEquipaggiati = (Array.isArray(scheda.inventario) ? scheda.inventario : []).filter((o) => o?.equip && (o?.effettoMeccanico || o?.richiedeSintonia)).map((o) => o.nome).slice(0, 3);
+                const attunatiEquipaggiati = (Array.isArray(scheda.inventario) ? scheda.inventario : []).filter((o) => o?.equip && o?.richiedeSintonia).map((o) => o.nome).slice(0, 3);
                 const arrBase = Array.isArray(scheda.sintonia) ? scheda.sintonia : (scheda.sintonia ? [scheda.sintonia] : []);
                 const slots = [String(arrBase[0] || ''), String(arrBase[1] || ''), String(arrBase[2] || '')];
                 const setSlot = (i, v) => { const n = [...slots]; n[i] = v; aggiorna({ sintonia: n }); };

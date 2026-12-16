@@ -384,6 +384,54 @@ test.describe('Incantesimi', () => {
     await expect(freccia).toHaveAttribute('aria-expanded', 'true');
     expect(await bloccoTrucchetti.locator('.spell-row').filter({ hasText: 'Catalogo' }).count()).toBeGreaterThan(0);
   });
+
+  test('Preset preparati: salva i preparati attuali, applica con un tocco sostituendo la selezione ed elimina (v4.136.4)', async ({ page }) => {
+    const barraPreset = page.getByTestId('preset-incantesimi-bar');
+    await expect(barraPreset).toBeVisible();
+
+    // 1. Salva i 15 preparati attuali di Vaelion come preset "Base"
+    await barraPreset.getByRole('button', { name: /Salva i preparati attuali come preset/i }).click();
+    const input = barraPreset.getByPlaceholder(/Nome preset/i);
+    await input.fill('Base');
+    await barraPreset.getByRole('button', { name: /^Salva$/ }).click();
+
+    const chipBase = barraPreset.getByTestId('preset-incantesimi-chip').filter({ hasText: 'Base' });
+    await expect(chipBase).toHaveCount(1);
+    await expect(chipBase).toContainText('(15)');
+
+    // 2. Disprepara Parola di Guarigione (ora 14/15) e salva un secondo preset "Esplorazione"
+    const blocco1 = page.locator('div').filter({ has: page.locator('span', { hasText: /^1° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
+    const rigaParola = blocco1.locator('.spell-row').filter({ has: page.getByRole('button', { name: 'Parola di Guarigione', exact: true }) });
+    await rigaParola.locator('button.icona-prepara').click();
+    await expect(rigaParola.locator('button.icona-prepara')).toHaveAttribute('aria-pressed', 'false');
+
+    await barraPreset.getByRole('button', { name: /Salva preset/i }).click();
+    await barraPreset.getByPlaceholder(/Nome preset/i).fill('Esplorazione');
+    await barraPreset.getByRole('button', { name: /^Salva$/ }).click();
+    await expect(barraPreset.getByTestId('preset-incantesimi-chip').filter({ hasText: 'Esplorazione' })).toContainText('(14)');
+
+    // 3. Verifica salvataggio nei dati del personaggio (localStorage / sync payload)
+    const salvati = await page.evaluate(() => {
+      const r = JSON.parse(localStorage.getItem('scheda-interattiva:v1'));
+      return r.personaggi[r.attivo].presetIncantesimi;
+    });
+    expect(salvati).toHaveLength(2);
+    expect(salvati.map((p) => p.nome)).toEqual(['Base', 'Esplorazione']);
+
+    // 4. Applica "Base" con un tocco: Parola di Guarigione torna preparata (15/15)
+    await chipBase.getByRole('button', { name: /^Base/ }).click();
+    await expect(rigaParola.locator('button.icona-prepara')).toHaveAttribute('aria-pressed', 'true');
+
+    // 5. Ricarica la pagina: i preset restano presenti nei dati del PG
+    await page.reload();
+    await chiudiMenuIniziale(page);
+    await expect(page.getByTestId('preset-incantesimi-chip')).toHaveCount(2);
+
+    // 6. Elimina "Esplorazione"
+    await page.getByTestId('preset-incantesimi-bar').getByRole('button', { name: /Elimina il preset "Esplorazione"/i }).click();
+    await expect(page.getByTestId('preset-incantesimi-chip')).toHaveCount(1);
+    await expect(page.getByTestId('preset-incantesimi-chip').filter({ hasText: 'Esplorazione' })).toHaveCount(0);
+  });
 });
 
 test('incantesimi con id numerico (schede vecchie) non mandano in errore la scheda (v4.95.4)', async ({ page }) => {

@@ -98,21 +98,21 @@ export const styles = {
     clipPath: 'polygon(0% 0%, 100% 0%, 100% 62%, 50% 100%, 0% 62%)',
     border: `1px solid ${C.border}`,
   },
-  // Barra del tiro (sticky in alto sotto la barra fissa)
+  // Barra del tiro (sticky centrata sotto la barra fissa, a misura del contenuto)
   rollBar: {
     position: 'sticky',
-    top: 'max(46px, calc(env(safe-area-inset-top) + 42px))',
+    top: 'max(42px, calc(env(safe-area-inset-top) + 38px))',
     zIndex: 1100,
+    width: 'fit-content',
+    maxWidth: 'min(540px, calc(100% - 16px))',
     background: 'color-mix(in srgb, var(--c-panel, #24201d) 96%, transparent)',
     border: '1.5px solid var(--c-bordo-barra, var(--c-border))',
-    borderRadius: 12,
-    padding: '8px 14px',
-    marginBottom: 8,
+    borderRadius: '0 0 12px 12px',
+    padding: '8px 16px 8px 12px',
+    margin: '0 auto 10px',
     display: 'flex',
     flexDirection: 'column',
-    gap: 4,
     boxShadow: '0 4px 20px rgba(0, 0, 0, 0.16), 0 1px 4px rgba(0, 0, 0, 0.08)',
-    minHeight: 38,
     backdropFilter: 'blur(14px) saturate(140%)',
     WebkitBackdropFilter: 'blur(14px) saturate(140%)',
   },
@@ -2263,7 +2263,8 @@ tbody tr:hover, .riga-azione:hover {
     transition-delay: 0s;
   }
   :root[data-barra-a-scomparsa="si"] .barra-tiro {
-    top: 8px !important;
+    top: 9px !important;
+    margin: -7px auto 10px !important;
     border-top: none !important;
     border-top-left-radius: 0 !important;
     border-top-right-radius: 0 !important;
@@ -2402,60 +2403,21 @@ tbody tr:hover, .riga-azione:hover {
 }
 .barra-tiro {
   position: sticky !important;
-  top: 48px !important;
+  top: 42px !important;
   z-index: 1100 !important;
+  width: fit-content !important;
+  max-width: min(540px, calc(100% - 16px)) !important;
+  margin: -9px auto 10px !important;
+  padding: 8px 16px 8px 12px !important;
   backdrop-filter: blur(14px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
   background: color-mix(in srgb, var(--c-panel) 96%, transparent) !important;
   border: 1.5px solid var(--c-bordo-barra, var(--c-border)) !important;
-  border-radius: 12px !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.16), 0 1px 4px rgba(0, 0, 0, 0.08) !important;
-  /* Il risultato non è un riquadro a parte: barra in alto e banner del tiro
-     formano UNA sezione unica (regole «sezione unica» subito sotto): niente
-     linea di divisione, il banner si attacca sotto la barra e all'apparizione
-     scende da lì con la stessa animazione della modalità a scomparsa
-     (tiro-da-barra). */
   border-top: none !important;
-  border-top-left-radius: 0 !important;
-  border-top-right-radius: 0 !important;
-  animation: tiro-da-barra 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  border-radius: 0 0 12px 12px !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.16), 0 1px 4px rgba(0, 0, 0, 0.08) !important;
+  animation: tiro-da-barra 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
   will-change: transform, opacity;
-}
-
-/* Sezione unica barra + tiro: mentre c'è un tiro in corso o un risultato da
-   mostrare (classe barra-con-tiro sulla barra, messa da App.jsx), la barra
-   perde il bordo inferiore, gli angoli bassi e il margine sotto: il banner
-   del tiro si attacca direttamente e le due parti sono un solo riquadro.
-   A risultato chiuso la classe sparisce e tutto torna come prima. */
-.barra-superiore-fissa.barra-con-tiro {
-  border-bottom: none !important;
-  border-bottom-left-radius: 0 !important;
-  border-bottom-right-radius: 0 !important;
-  margin-bottom: 0 !important;
-  box-shadow: none !important;
-}
-.barra-superiore-fissa + .barra-tiro {
-  margin-top: 0 !important;
-  padding-top: 8px !important;
-}
-@media (hover: hover) and (pointer: fine) and (min-width: 681px) {
-  /* Con la barra a scomparsa, un tiro la fa scendere e la tiene giù finché
-     il risultato è visibile: è la sezione stessa che si abbassa e il tiro
-     avviene dentro di lei, agganciato sotto come sua continuazione. */
-  :root[data-barra-a-scomparsa="si"] .barra-superiore-fissa.barra-con-tiro {
-    transform: translateY(0) !important;
-    margin-bottom: 0 !important;
-    box-shadow: none !important;
-  }
-  :root[data-barra-a-scomparsa="si"] .barra-superiore-fissa.barra-con-tiro > * {
-    opacity: 1 !important;
-  }
-  :root[data-barra-a-scomparsa="si"] .barra-superiore-fissa.barra-con-tiro::before {
-    opacity: 0 !important;
-  }
-  :root[data-barra-a-scomparsa="si"] .barra-superiore-fissa.barra-con-tiro + .barra-tiro {
-    top: 48px !important;
-  }
 }
 
 /* Banner di Forma Selvatica / Metamorfosi aperta: bordi, raggio e ombre allineati alla barra in alto */
@@ -2471,7 +2433,8 @@ tbody tr:hover, .riga-azione:hover {
 }
 @media (max-width: 768px) {
   .barra-tiro {
-    top: 42px !important;
+    top: 38px !important;
+    margin: -7px auto 8px !important;
   }
 }
 /* testata: titolo centrato in alto, i due gruppi di pulsanti sotto (ciascuno una

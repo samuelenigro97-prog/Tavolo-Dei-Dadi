@@ -28,7 +28,7 @@ test('la barra si nasconde e scende passando col cursore in cima allo schermo', 
   await expect.poll(fondo, { timeout: 4000 }).toBeLessThan(22);
 });
 
-test('tiro e barra sono una sezione unica: niente linea di divisione tra barra e risultato', async ({ page }) => {
+test('banner del tiro compatto a misura del contenuto, senza pulsante X e senza div vuoti: si chiude cliccandolo', async ({ page }) => {
   await apriScheda(page);
   const barra = page.locator('.barra-superiore-fissa');
   // Tiro salvezza: doppio clic sulla riga del tiro salvezza (Rollable).
@@ -38,45 +38,47 @@ test('tiro e barra sono una sezione unica: niente linea di divisione tra barra e
   const banner = page.locator('.barra-tiro');
   await expect(banner).toBeVisible();
   await expect(banner).toContainText(/Tiro salvezza/i);
-  // La barra porta la classe della sezione unica e perde il bordo
-  // inferiore: nessuna linea divide barra e banner, che è attaccato sotto.
-  await expect(barra).toHaveClass(/barra-con-tiro/);
-  const bordo = await barra.evaluate((el) => getComputedStyle(el).borderBottomWidth);
-  expect(bordo).toBe('0px');
-  const attaccato = await barra.evaluate((el) => el.nextElementSibling?.classList.contains('barra-tiro'));
-  expect(attaccato).toBe(true);
+  // Niente pulsante X di chiusura.
+  await expect(banner.getByTitle('Chiudi risultato tiro')).toHaveCount(0);
+  await expect(banner.locator('button', { hasText: '✖' })).toHaveCount(0);
+  // Banner stretto a misura del contenuto (molto più stretto della barra superiore) e centrato.
   const boxBarra = await barra.boundingBox();
   const boxBanner = await banner.boundingBox();
-  const scarto = boxBanner.y - (boxBarra.y + boxBarra.height);
-  expect(scarto).toBeGreaterThanOrEqual(-2);
-  expect(scarto).toBeLessThanOrEqual(8);
-  // Chiudendo il risultato, banner e classe spariscono: la barra torna normale.
-  await banner.getByTitle('Chiudi risultato tiro').click();
+  expect(boxBanner.width).toBeLessThan(boxBarra.width * 0.65);
+  expect(boxBanner.width).toBeGreaterThan(120);
+  const centroBarra = boxBarra.x + boxBarra.width / 2;
+  const centroBanner = boxBanner.x + boxBanner.width / 2;
+  expect(Math.abs(centroBarra - centroBanner)).toBeLessThan(8);
+  // Nessun div vuoto sotto la riga del risultato.
+  const divVuoti = await banner.evaluate((el) => [...el.querySelectorAll('div')].filter((d) => d.children.length === 0 && !d.textContent.trim()).length);
+  expect(divVuoti).toBe(0);
+  // Cliccando sul banner stesso, si chiude.
+  await banner.click();
   await expect(page.locator('.barra-tiro')).toHaveCount(0);
-  await expect(barra).not.toHaveClass(/barra-con-tiro/);
 });
 
-test('con la barra a scomparsa, un tiro la fa scendere e la tiene giù finché il risultato è visibile', async ({ page }) => {
+test('con la barra a scomparsa, un tiro apre il banner stretto sotto la striscia mantenendo visibile la linetta del menu', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
   await page.setViewportSize({ width: 1280, height: 800 });
   await apriScheda(page);
   await page.mouse.move(640, 500);
   const barra = page.locator('.barra-superiore-fissa');
   const fondo = async () => (await barra.boundingBox()).y + (await barra.boundingBox()).height;
-  // Barra nascosta: solo la striscia.
+  // Barra nascosta: solo la striscia con la linetta dorata.
   await expect.poll(fondo, { timeout: 4000 }).toBeLessThan(22);
-  // Si tira un tiro salvezza dalla scheda: la sezione che si nasconde
-  // scende da sola e resta giù con il risultato dentro la sezione unica.
+  // Si tira un tiro salvezza dalla scheda: il banner scende compatto sotto la striscia.
   const rigaTs = page.locator('.tirabile', { hasText: 'Tiro Salvezza' }).first();
   await rigaTs.scrollIntoViewIfNeeded();
   await rigaTs.dblclick();
-  await expect(page.locator('.barra-tiro')).toContainText(/Tiro salvezza/i);
-  await expect.poll(fondo, { timeout: 4000 }).toBeGreaterThan(40);
-  // Chiuso il risultato e mouse lontano, la barra risale.
-  await page.locator('.barra-tiro').getByTitle('Chiudi risultato tiro').click();
-  await expect(page.locator('.barra-tiro')).toHaveCount(0);
-  await page.mouse.move(640, 600);
+  const banner = page.locator('.barra-tiro');
+  await expect(banner).toContainText(/Tiro salvezza/i);
+  // La barra resta chiusa come striscia e la sua linetta (::before) rimane visibile.
   await expect.poll(fondo, { timeout: 4000 }).toBeLessThan(22);
+  const opacitaLinetta = await barra.evaluate((el) => parseFloat(getComputedStyle(el, '::before').opacity));
+  expect(opacitaLinetta).toBeGreaterThan(0.5);
+  // Cliccando sul banner stesso, il risultato si chiude.
+  await banner.click();
+  await expect(page.locator('.barra-tiro')).toHaveCount(0);
 });
 
 test('su telefono la barra resta sempre visibile', async ({ page }) => {

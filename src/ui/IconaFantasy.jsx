@@ -4,6 +4,7 @@
 
 import React from 'react';
 import { datiIncantesimo } from '../data/incantesimi.js';
+import { ePozioneOConsumabile } from '../rules/regole.js';
 
 // --- GAME-ICONS.NET SVG DEFINITIONS (viewBox 0 0 24 24) ---
 const SVG_GAME_ICONS = {
@@ -521,6 +522,11 @@ export function getChiaveIcona(nome = '', tipo = '', isSpell = false, cat = '', 
   const t = String(tipo || '').toLowerCase();
   const c = String(cat || '').toLowerCase();
 
+  // 0. Pozioni e consumabili analoghi: sempre icona pozione (ampolla), prima di cure/difese/armi.
+  if (t === 'pozione' || (!isSpell && ePozioneOConsumabile(nome, cat))) {
+    return 'pozione';
+  }
+
   // 1. Priorità Assoluta: Cure e Ripristino Vita -> Cuore
   if (/cura|ferite|guarig|healing|heal|vitalit|riposo|second.*wind|ripresa.*fiato|imposizione.*mani|lay.*on.*hands|elisir.*vita|pozione.*guarig/i.test(n)) {
     return 'cura';
@@ -559,8 +565,10 @@ export function getChiaveIcona(nome = '', tipo = '', isSpell = false, cat = '', 
   if (/pozione|ampolla|potion/i.test(n)) return 'pozione';
 
   // 6. Default per tipo
+  if (tipo === 'pozione') return 'pozione';
+  if (tipo === 'pergamena') return 'pergamena';
   if (tipo === 'tattica' || tipo === 'manovra') return 'stocco';
-  if (tipo === 'stile' || tipo === 'armatura') return 'scudo';
+  if (tipo === 'stile' || tipo === 'armatura' || tipo === 'scudo') return 'scudo';
 
   return 'spadeIncrociate';
 }
@@ -603,15 +611,31 @@ export function IconaAzione({
     );
   }
 
+  // Determina se è una pozione/consumabile (non va mai scambiata per incantesimo o arma)
+  const isPozione = !isSpell && (String(tipo || '').toLowerCase() === 'pozione' || ePozioneOConsumabile(nome, cat));
   // Determina se è magia (incantesimo o trucchetto)
-  const isMagia = isSpell || /incantesimo|trucchetto|cantrip|magia/i.test(tipo) || /magia/i.test(cat) || !!datiIncantesimo(nome);
+  const isMagia = !isPozione && (isSpell || /incantesimo|trucchetto|cantrip|magia/i.test(tipo) || /magia/i.test(cat) || !!datiIncantesimo(nome));
 
   let chiave = 'spadeIncrociate';
   let coloreIcona = 'var(--c-gold, #d4a017)';
   let bgBadge = 'rgba(212, 160, 23, 0.12)';
   let borderBadge = 'rgba(212, 160, 23, 0.35)';
 
-  if (isMagia) {
+  if (isPozione) {
+    chiave = 'pozione';
+    const nl = String(nome || '').toLowerCase();
+    const pKey = /guarig|cura|healing|vitalit|salute/i.test(nl) ? 'cura'
+      : /freddo|ghiaccio|acqua|cold|water/i.test(nl) ? 'freddo'
+      : /fuoco|fire/i.test(nl) ? 'fuoco'
+      : /veleno|antitoss|antidot|acido|poison|acid/i.test(nl) ? 'veleno'
+      : null;
+    if (pKey && PALETTE_ELEMENTI[pKey]) {
+      const p = PALETTE_ELEMENTI[pKey];
+      coloreIcona = p.color;
+      bgBadge = p.bg;
+      borderBadge = p.border;
+    }
+  } else if (isMagia) {
     const infoM = determinaInfoMagica(nome, { tipo, isSpell: true, isCantrip: isCantripProp, livello, tipoDanno, cat });
     chiave = infoM.chiave;
     coloreIcona = infoM.colore;
@@ -679,6 +703,7 @@ export function IconaAzione({
   return (
     <span
       className={`icona-fantasy-badge ${className}`}
+      data-icona={chiave}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
@@ -830,7 +855,7 @@ export function IconaOggetto({
   const c = String(categoria || '').toLowerCase();
 
   let chiave = 'spadone';
-  if (c === 'pozione' || /pozione|elisir|ampolla|filtro/i.test(n)) chiave = 'pozione';
+  if (ePozioneOConsumabile(nome, categoria)) chiave = 'pozione';
   else if (c === 'pergamena' || /pergamena|scroll|tomo|libro|documento/i.test(n)) chiave = 'pergamena';
   else if (c === 'armatura' || c === 'scudo' || /scudo|armatura|corazza|elmo/i.test(n)) chiave = 'scudo';
   else if (c === 'arma' || /spada|arco|balestra|daga|ascia|martello|lancia/i.test(n)) {

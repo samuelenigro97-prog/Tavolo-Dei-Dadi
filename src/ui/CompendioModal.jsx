@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { t, traduciDato } from '../i18n.js';
 import { C } from './tema.js';
 import { coloreCategoria } from '../rules/scheda.js';
+import { ePozioneOConsumabile } from '../rules/regole.js';
 import { styles } from './stili.js';
 import { INCANTESIMI_DB, VARIANTI_EDIZIONE_INCANTESIMI } from '../data/incantesimi.js';
 import { INCANTESIMI_XANATHAR } from '../dati/incantesimi-xanathar.js';
@@ -353,7 +354,7 @@ export function CompendioModal({
 
     // 4. Oggetti & Pozioni & Attrezzi
     for (const [nomeOgg, pesoOgg] of Object.entries(PESI_OGGETTI || {})) {
-      const isPoz = /pozione|filtro|elisir|potion/i.test(nomeOgg);
+      const isPoz = ePozioneOConsumabile(nomeOgg);
       elenco.push({
         id: `ogg-${nomeOgg}`,
         tipo: 'equip',

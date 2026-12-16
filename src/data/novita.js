@@ -5,6 +5,21 @@
 
 export const NOVITA = [
   {
+    versione: '4.136.4',
+    voci: {
+      it: [
+        'Preset degli incantesimi preparati: salva i tuoi incantesimi preparati con un nome (es. Combattimento o Esplorazione), applicali con un tocco per cambiare preparazione al volo ed eliminali quando non servono più. I preset si sincronizzano insieme alla scheda.',
+        'Oggetti e pozioni completi: ogni oggetto del catalogo con un effetto di gioco ora mostra la riga «Effetto» in italiano (comprese armature, scudi, focus druidici, Borsa da Erborista, Antitossina e unguenti), e tutte le pozioni e i consumabili hanno icona pozione, tasto «Bevi» e riga «Utilizzi» coerenti.',
+        'Banner del tiro più compatto: largo quanto basta per il risultato, senza il tasto X (si chiude cliccando sul banner stesso o con un nuovo tiro) e senza più riquadri vuoti sotto il risultato.',
+      ],
+      en: [
+        'Prepared spell presets: save your current prepared spells under a custom name, apply any preset with one tap to switch loadouts, and delete presets anytime. Presets sync automatically with your character sheet.',
+        'Complete item effects and potions: every catalog item with a game effect now shows its Effect row (including armor, shields, druidic focuses, Herbalism Kit, Antitoxin, and ointments), and all potions and consumables consistently share the potion icon, Drink button, and Uses row.',
+        'Compact roll banner: sized to fit its content, no close X button (click the banner itself or roll again to dismiss), and no empty box below the roll result.',
+      ],
+    },
+  },
+  {
     versione: '4.136.3',
     voci: {
       it: [

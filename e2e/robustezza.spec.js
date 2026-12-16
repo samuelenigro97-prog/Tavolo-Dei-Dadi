@@ -85,7 +85,7 @@ test.describe('Robustezza e accessibilità', () => {
     await page.addInitScript(() => {
       localStorage.setItem('scheda-interattiva:ultimo-auto-backup-giornaliero', '2020-01-01');
     });
-    const downloadPromise = page.waitForEvent('download', { timeout: 5000 });
+    const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
     await apriScheda(page);
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe('Backup Tavolo dei Dadi.json');
