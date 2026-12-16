@@ -116,6 +116,59 @@ test.describe('Sezioni: angoli decorati', () => {
     await expect(versionEl).toBeVisible();
     await expect(versionEl).toHaveText(/v\d+\.\d+/);
   });
+
+  test('scheda PF: numerino flottante +1/-1 non viene tagliato dal bordo superiore e ha z-index 100', async ({ page }) => {
+    const riquadroPf = page.locator('.riquadro-pf');
+    await expect(riquadroPf).toBeVisible();
+
+    const verificaFlottante = async (etichettaPulsante, testoAtteso, classeTipo) => {
+      await riquadroPf.getByRole('button', { name: etichettaPulsante, exact: true }).click();
+      const floatEl = riquadroPf.locator('.floating-combat-number');
+      await expect(floatEl).toHaveText(testoAtteso);
+      await expect(floatEl).toHaveClass(new RegExp(classeTipo));
+
+      // Attende metà animazione (~300ms) quando il numerino sale sopra il bordo superiore della scheda PF.
+      await page.waitForTimeout(300);
+
+      const info = await floatEl.evaluate((el) => {
+        const pf = el.closest('.riquadro-pf');
+        const csEl = getComputedStyle(el);
+        const csPf = getComputedStyle(pf);
+        const clippingAncestors = [];
+        for (let cur = el.parentElement; cur && cur !== document.documentElement; cur = cur.parentElement) {
+          const ovY = getComputedStyle(cur).overflowY;
+          if (ovY === 'hidden' || ovY === 'clip' || ovY === 'scroll' || ovY === 'auto') {
+            clippingAncestors.push({ tag: cur.tagName, cls: cur.className, overflowY: ovY });
+          }
+        }
+        const vitalBoxOverflow = Array.from(document.querySelectorAll('.vital-box')).map((b) => getComputedStyle(b).overflow);
+        const rectEl = el.getBoundingClientRect();
+        const rectPf = pf.getBoundingClientRect();
+        return {
+          elZIndex: csEl.zIndex,
+          pfZIndex: csPf.zIndex,
+          pfOverflow: csPf.overflow,
+          clippingAncestors,
+          vitalBoxAllHidden: vitalBoxOverflow.length > 0 && vitalBoxOverflow.every((o) => o === 'hidden'),
+          rectEl: { top: rectEl.top, bottom: rectEl.bottom, width: rectEl.width, height: rectEl.height },
+          rectPfTop: rectPf.top,
+        };
+      });
+
+      expect(info.pfOverflow).toBe('visible');
+      expect(info.elZIndex).toBe('100');
+      expect(info.pfZIndex).toBe('100');
+      expect(info.clippingAncestors).toEqual([]);
+      expect(info.vitalBoxAllHidden).toBe(true);
+      expect(info.rectEl.width).toBeGreaterThan(0);
+      expect(info.rectEl.height).toBeGreaterThan(0);
+      expect(info.rectEl.top).toBeGreaterThanOrEqual(0);
+      expect(info.rectEl.top).toBeLessThan(info.rectPfTop);
+    };
+
+    await verificaFlottante('-1', '-1', 'floating-combat-danno');
+    await verificaFlottante('+1', '+1', 'floating-combat-cura');
+  });
 });
 
 

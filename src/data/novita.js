@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.136.5',
+    voci: {
+      it: [
+        'Numerino flottante dei Punti Ferita: i valori +Cura e -Danno ora restano completamente visibili sopra la scheda per tutta l’animazione di salita, senza più venire tagliati dal bordo superiore.',
+      ],
+      en: [
+        'Floating Hit Points indicator: +Heal and -Damage numbers now stay fully visible above the Hit Points card throughout their upward animation instead of being clipped by the top edge.',
+      ],
+    },
+  },
+  {
     versione: '4.136.4',
     voci: {
       it: [

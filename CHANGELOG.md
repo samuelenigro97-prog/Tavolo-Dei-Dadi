@@ -2,6 +2,11 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.136.5] – 2026-12-16
+
+### Corretto
+- **Numerino flottante Punti Ferita (+Cura / -Danno)**: rimosso il taglio del bordo superiore nella scheda Punti Ferita (`.riquadro-pf` con `overflow: visible` e `z-index: 100`, lasciando intatto `styles.vitalBox` per gli altri riquadri) e rimosso lo `zIndex: 10` inline su `.floating-combat-number` per allinearlo allo `z-index: 100` del CSS; il valore animato resta interamente visibile sopra gli elementi circostanti per tutta la salita.
+
 ## [4.136.4] – 2026-12-16
 
 ### Aggiunto
