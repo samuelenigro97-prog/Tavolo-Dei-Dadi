@@ -1145,18 +1145,18 @@ function completaUtilizziOggetto(oggetto) {
 
 const EFFETTI_OGGETTO = [
   ['', 'Nessun effetto', 'No effect'],
-  ['classe_armatura_1', 'Classe Armatura +1', 'Armor Class +1'],
-  ['classe_armatura_2', 'Classe Armatura +2', 'Armor Class +2'],
-  ['classe_armatura_3', 'Classe Armatura +3', 'Armor Class +3'],
-  ['classe_armatura_tiri_salvezza_1', 'Classe Armatura e tiri salvezza +1', 'Armor Class and saving throws +1'],
-  ['tiri_salvezza_1', 'Tiri salvezza +1', 'Saving throws +1'],
-  ['tiri_salvezza_2', 'Tiri salvezza +2', 'Saving throws +2'],
-  ['tiri_salvezza_3', 'Tiri salvezza +3', 'Saving throws +3'],
-  ['costituzione_impostata_19', 'Costituzione impostata a 19', 'Constitution set to 19'],
-  ['forza_impostata_19', 'Forza impostata a 19', 'Strength set to 19'],
-  ['intelligenza_impostata_19', 'Intelligenza impostata a 19', 'Intelligence set to 19'],
-  ['recupera_slot_3', 'Perla del Potere (recupera 1 slot fino al 3° liv.)', 'Pearl of Power (recover 1 slot up to 3rd lvl)'],
-  ['vantaggio_furtivita', 'Vantaggio a Furtività per nascondersi (Percezione altrui a svantaggio)', 'Advantage on Stealth to hide (others’ Perception at disadvantage)'],
+  ['classe_armatura_1', 'Bonus +1 alla Classe Armatura', 'Armor Class +1'],
+  ['classe_armatura_2', 'Bonus +2 alla Classe Armatura', 'Armor Class +2'],
+  ['classe_armatura_3', 'Bonus +3 alla Classe Armatura', 'Armor Class +3'],
+  ['classe_armatura_tiri_salvezza_1', 'Bonus +1 alla Classe Armatura e ai tiri salvezza', 'Armor Class and saving throws +1'],
+  ['tiri_salvezza_1', 'Bonus +1 ai tiri salvezza', 'Saving throws +1'],
+  ['tiri_salvezza_2', 'Bonus +2 ai tiri salvezza', 'Saving throws +2'],
+  ['tiri_salvezza_3', 'Bonus +3 ai tiri salvezza', 'Saving throws +3'],
+  ['costituzione_impostata_19', 'Costituzione diventa 19', 'Constitution set to 19'],
+  ['forza_impostata_19', 'Forza diventa 19', 'Strength set to 19'],
+  ['intelligenza_impostata_19', 'Intelligenza diventa 19', 'Intelligence set to 19'],
+  ['recupera_slot_3', 'Perla del Potere: recupera 1 slot incantesimo fino al 3° livello', 'Pearl of Power (recover 1 slot up to 3rd lvl)'],
+  ['vantaggio_furtivita', 'Vantaggio alle prove di Furtività per nascondersi (Percezione di chi ti cerca con svantaggio)', 'Advantage on Stealth to hide (others’ Perception at disadvantage)'],
 ];
 
 /** Arma da tiro che consuma munizioni (arco, balestra, fionda: proprietà "Munizioni"). */
@@ -2045,7 +2045,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.136.0';
+const APP_VERSION = '4.136.1';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';

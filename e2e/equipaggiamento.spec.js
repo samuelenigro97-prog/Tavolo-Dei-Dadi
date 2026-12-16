@@ -65,7 +65,7 @@ test.describe('Inventario', () => {
     const rigaEffetto = riga.locator('xpath=following-sibling::tr[1]');
     const select = rigaEffetto.locator('select').first();
     await expect(select).toHaveValue('vantaggio_furtivita');
-    await expect(select.locator('option:checked')).toHaveText(/Vantaggio a Furtività/);
+    await expect(select.locator('option:checked')).toHaveText(/Vantaggio alle prove di Furtività/);
     // Indossato e in sintonia: il pallino dell'effetto attivo è pieno.
     await expect(rigaEffetto).toContainText('●');
   });
