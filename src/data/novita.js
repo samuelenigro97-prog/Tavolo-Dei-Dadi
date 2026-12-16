@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.136.10',
+    voci: {
+      it: [
+        'Catalogo incantesimi corretto: «Storia Leggendaria» non mostra più la descrizione della Capanna di Leomund (ed è segnata come rituale); corrette anche Folata ed Evoca Elementale.',
+      ],
+      en: [
+        'Spell catalog fixed: "Legend Lore" no longer shows the Tiny Hut description (and is marked as a ritual); Gust and Summon Elemental fixed too.',
+      ],
+    },
+  },
+  {
     versione: '4.136.9',
     voci: {
       it: [

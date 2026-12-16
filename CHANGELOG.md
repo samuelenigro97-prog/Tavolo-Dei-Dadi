@@ -2,6 +2,11 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.136.10] – 2026-12-16
+
+### Corretto
+- **Catalogo incantesimi**: «Storia Leggendaria» (Conoscenza delle leggende) mostrava la descrizione di «Capanna di Leomund»: ora ha la sua descrizione corretta ed è segnata come rituale. Corrette anche le descrizioni di «Folata» (mostrava quella di Folata di Vento) e di «Evoca Elementale» (mostrava quella di Evocare Elementale).
+
 ## [4.136.9] – 2026-12-16
 
 ### Cambiato
