@@ -314,6 +314,76 @@ test.describe('Incantesimi', () => {
     expect(r).toBeGreaterThan(b);
     expect(stile.color).not.toBe('rgb(46, 157, 77)');
   });
+
+  test('Trucchetti: mostra solo i conosciuti di base, la freccia espande e richiude il catalogo mantenendo i conosciuti visibili (v4.136.3)', async ({ page }) => {
+    const intestazione = page.locator('.sottosezione-titolo').filter({ has: page.locator('h3', { hasText: /^Trucchetti$/i }) });
+    const freccia = intestazione.locator('[role="button"]').first();
+    const bloccoTrucchetti = intestazione.locator('xpath=following-sibling::div[1]');
+
+    // Contatore in testa coerente con la sezione Incantesimi e stato iniziale compresso (▸).
+    await expect(intestazione).toContainText(/Conosciuti:\s*4\s*\/\s*4/);
+    await expect(freccia).toHaveAttribute('aria-expanded', 'false');
+    await expect(freccia).toContainText('▸');
+
+    // Di base sono visibili SOLO i 4 trucchetti conosciuti di Vaelion, senza voci di catalogo né «Aggiungi».
+    await expect(bloccoTrucchetti.locator('.spell-row')).toHaveCount(4);
+    await expect(bloccoTrucchetti.getByText('Catalogo', { exact: true })).toHaveCount(0);
+    await expect(bloccoTrucchetti.getByRole('button', { name: 'Aggiungi', exact: true })).toHaveCount(0);
+    for (const nome of ['Frusta di Spine', 'Guida', 'Morsa del Gelo', 'Randello Incantato']) {
+      await expect(bloccoTrucchetti.getByRole('button', { name: nome, exact: true })).toHaveCount(1);
+    }
+    await expect(bloccoTrucchetti.getByRole('button', { name: /^Elimina incantesimo:/ })).toHaveCount(4);
+
+    // Cliccando l'intestazione/freccia si espande il catalogo sotto i trucchetti conosciuti.
+    await freccia.click();
+    await expect(freccia).toHaveAttribute('aria-expanded', 'true');
+    await expect(freccia).toContainText('▾');
+    const righeCatalogo = bloccoTrucchetti.locator('.spell-row').filter({ hasText: 'Catalogo' });
+    expect(await righeCatalogo.count()).toBeGreaterThan(0);
+    await expect(righeCatalogo.first().getByRole('button', { name: 'Aggiungi', exact: true })).toBeVisible();
+
+    // I conosciuti restano in cima, seguiti dal catalogo in grigio con bordo tratteggiato.
+    const righeDopoEspansione = await bloccoTrucchetti.locator('.spell-row').evaluateAll((rows) => rows.map((r) => {
+      const cs = getComputedStyle(r.parentElement);
+      return {
+        catalogo: (r.textContent || '').includes('Catalogo'),
+        filter: cs.filter,
+        borderStyle: cs.borderTopStyle,
+      };
+    }));
+    const idxCat = righeDopoEspansione.findIndex((x) => x.catalogo);
+    expect(idxCat).toBe(4);
+    expect(righeDopoEspansione.slice(0, idxCat).every((x) => !x.catalogo)).toBe(true);
+    expect(righeDopoEspansione.slice(idxCat).every((x) => x.catalogo && x.filter.includes('grayscale') && x.borderStyle === 'dashed')).toBe(true);
+
+    // Aggiungendo un trucchetto dal catalogo entra tra i conosciuti e resta visibile anche richiudendo.
+    const nomeNuovo = await righeCatalogo.first().evaluate((r) =>
+      [...r.querySelectorAll('button')].find((b) => (b.style.textDecoration || '').includes('underline'))?.textContent?.trim() || ''
+    );
+    expect(nomeNuovo).toBeTruthy();
+    await righeCatalogo.first().getByRole('button', { name: 'Aggiungi', exact: true }).click();
+    await expect(intestazione).toContainText(/Conosciuti:\s*5\s*\/\s*4/);
+
+    // Richiudendo la freccia il catalogo sparisce ma tutti i 5 trucchetti conosciuti restano visibili.
+    await freccia.click();
+    await expect(freccia).toHaveAttribute('aria-expanded', 'false');
+    await expect(freccia).toContainText('▸');
+    await expect(bloccoTrucchetti.locator('.spell-row')).toHaveCount(5);
+    await expect(bloccoTrucchetti.getByText('Catalogo', { exact: true })).toHaveCount(0);
+    await expect(bloccoTrucchetti.getByRole('button', { name: nomeNuovo, exact: true })).toHaveCount(1);
+
+    // «Riduci livelli» / «Espandi livelli» agiscono in modo coerente su Trucchetti e Incantesimi.
+    const btnToggleTutti = page.getByRole('button', { name: /Riduci livelli|Espandi livelli/i });
+    await btnToggleTutti.click();
+    await expect(btnToggleTutti).toContainText(/Espandi livelli/i);
+    await expect(freccia).toHaveAttribute('aria-expanded', 'false');
+    await expect(bloccoTrucchetti.locator('.spell-row')).toHaveCount(5);
+
+    await btnToggleTutti.click();
+    await expect(btnToggleTutti).toContainText(/Riduci livelli/i);
+    await expect(freccia).toHaveAttribute('aria-expanded', 'true');
+    expect(await bloccoTrucchetti.locator('.spell-row').filter({ hasText: 'Catalogo' }).count()).toBeGreaterThan(0);
+  });
 });
 
 test('incantesimi con id numerico (schede vecchie) non mandano in errore la scheda (v4.95.4)', async ({ page }) => {

@@ -2,6 +2,11 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.136.3] – 2026-12-16
+
+### Cambiato
+- **Sezione Trucchetti coerente con Incantesimi**: di base la sezione Trucchetti ora mostra sempre e solo i trucchetti conosciuti dal personaggio (che sono sempre pronti). Il catalogo degli altri trucchetti resta nascosto e compare espandendo la sezione con la freccia in testa, mantenendo le azioni «Aggiungi»/«Elimina» invariate e allineando contatore `(Conosciuti: N / Max)` e comando «Riduci/Espandi livelli» al comportamento della sezione Incantesimi.
+
 ## [4.136.2] – 2026-12-16
 
 ### Corretto

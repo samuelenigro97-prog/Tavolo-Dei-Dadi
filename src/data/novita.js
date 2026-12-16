@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.136.3',
+    voci: {
+      it: [
+        'Trucchetti più ordinati: la sezione ora mostra sempre solo i trucchetti conosciuti dal personaggio, proprio come gli incantesimi preparati; il catalogo degli altri trucchetti resta nascosto e si apre cliccando la freccia in testa quando vuoi aggiungerne o cambiarne uno.',
+      ],
+      en: [
+        'Cleaner Cantrips section: it now always shows only your character\'s known cantrips, just like prepared spells; the catalog of other cantrips stays hidden and expands via the header arrow whenever you want to add one.',
+      ],
+    },
+  },
+  {
     versione: '4.136.2',
     voci: {
       it: [

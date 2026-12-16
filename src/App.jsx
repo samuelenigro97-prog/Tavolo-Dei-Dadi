@@ -2045,7 +2045,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.136.2';
+const APP_VERSION = '4.136.3';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -4341,7 +4341,7 @@ export default function App() {
     setMostraControlliScheda(false);
     const patch = { sezioniAperte: { ...(scheda?.sezioniAperte || {}), [sezioneId]: true } };
     if (sezioneId === 'incantesimi') {
-      patch.livelliIncChiusi = {};
+      patch.livelliIncChiusi = { 0: false };
       setFiltroIncantesimo('');
       setFiltroLivelloInc('');
       setFiltroScuolaInc('');
@@ -4818,6 +4818,7 @@ export default function App() {
   }
 
   const livelliIncChiusi = scheda?.livelliIncChiusi || {};
+  const isLivelloIncChiuso = (liv) => (liv === 0 ? livelliIncChiusi[0] !== false : Boolean(livelliIncChiusi[liv]));
   const setLivelliIncChiusi = (updater) => {
     const prev = scheda?.livelliIncChiusi || {};
     const next = typeof updater === 'function' ? updater(prev) : updater;
@@ -7710,7 +7711,8 @@ export default function App() {
   const incLista = Array.isArray(scheda?.incantesimiLista) ? scheda.incantesimiLista : [];
   const nTrucchetti = incLista.filter((s) => s.livello === 0 && !s.bonus).length;
   const nIncantesimi = incLista.filter((s) => s.livello > 0 && !s.bonus).length;
-  const nBonus = incLista.filter((s) => s.bonus).length;
+  const nBonusTrucchetti = incLista.filter((s) => s.livello === 0 && s.bonus).length;
+  const nBonus = incLista.filter((s) => s.livello > 0 && s.bonus).length;
   // Incantatori che PREPARANO (Mago, Chierico, Druido, Paladino): il "libro/lista"
   // dei conosciuti è illimitato, ma ogni giorno se ne preparano fino a un massimo.
   // Gli altri (Stregone, Bardo, Warlock, Ranger) CONOSCONO un numero fisso, sempre
@@ -14782,18 +14784,15 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => {
-                        const allClosed = Array.from({ length: 10 }, (_, i) => i).every((l) => livelliIncChiusi[l]);
-                        if (allClosed) setLivelliIncChiusi({});
-                        else {
-                          const obj = {};
-                          for (let i = 0; i <= 9; i++) obj[i] = true;
-                          setLivelliIncChiusi(obj);
-                        }
+                        const allClosed = Array.from({ length: 10 }, (_, i) => i).every((l) => isLivelloIncChiuso(l));
+                        const obj = {};
+                        for (let i = 0; i <= 9; i++) obj[i] = !allClosed;
+                        setLivelliIncChiusi(obj);
                       }}
                       title={t('spell.toggle_livelli_tip')}
                       style={{ ...styles.buttonMini, padding: '5px 10px', fontSize: 12, whiteSpace: 'nowrap' }}
                     >
-                      {Array.from({ length: 10 }, (_, i) => i).every((l) => livelliIncChiusi[l]) ? t('spell.espandi_tutti_livelli') : t('spell.riduci_tutti_livelli')}
+                      {Array.from({ length: 10 }, (_, i) => i).every((l) => isLivelloIncChiuso(l)) ? t('spell.espandi_tutti_livelli') : t('spell.riduci_tutti_livelli')}
                     </button>
                   </div>
                 </div>
@@ -15375,16 +15374,20 @@ export default function App() {
                   // slot non sarebbero preparabili), a meno che non ci sia
                   // una ricerca esplicita.
                   const haProprie = spells.some((s) => !s.catalogo);
-                  if (!haProprie && (!slot || Number(slot.totale) === 0) && !filtriAttivi) return null;
+                  if (!haProprie && (!slot || Number(slot.totale) === 0) && !(liv === 0 && maxTrucchetti > 0) && !filtriAttivi) return null;
                   if (filtriAttivi && spells.length === 0) return null;
 
                   const countLiv = spells.length;
-                  const chiuso = Boolean(livelliIncChiusi[liv]);
+                  const chiuso = isLivelloIncChiuso(liv);
+                  const effettivoChiuso = chiuso && !q;
                   const numPrep = spells.filter((s) => s.preparato !== false).length;
                   const aggiornaSlot = (patch) => aggiorna({ slotIncantesimo: { ...scheda.slotIncantesimo, [liv]: { ...slot, ...patch } } });
-                  // Quando la sezione è minimizzata (chiuso === true), mostriamo SOLO gli incantesimi preparati (e i trucchetti), nascondendo quelli non preparati / di catalogo
-                  const spellsDaMostrare = chiuso
-                    ? (liv === 0 ? [] : spells.filter((s) => s.preparato !== false && !s.catalogo))
+                  // Quando la sezione è minimizzata (chiuso === true), mostriamo SOLO i
+                  // trucchetti conosciuti (liv 0, sempre pronti) e gli incantesimi preparati
+                  // (liv >= 1), nascondendo i non preparati e il catalogo (tranne durante
+                  // una ricerca testuale attiva).
+                  const spellsDaMostrare = effettivoChiuso
+                    ? spells.filter((s) => !s.catalogo && (liv === 0 || s.preparato !== false))
                     : spells;
 
                   return (
@@ -15503,12 +15506,15 @@ export default function App() {
                 if (filtriAttivi && !incantesimiVisualizzati.some(match)) {
                   return <p style={{ ...styles.detail, textAlign: 'center', padding: '12px 0', opacity: 0.8 }}>{t('spell.nessun_risultato')}</p>;
                 }
+                const chiusoTrucchetti = isLivelloIncChiuso(0);
                 return (
                   <>
                     <div
                       className="sottosezione-titolo"
-                      onClick={() => setLivelliIncChiusi((prev) => ({ ...prev, [0]: !prev[0] }))}
-                      title={livelliIncChiusi[0] ? (lingua === 'en' ? 'Click to expand cantrips' : 'Clicca per espandere i trucchetti') : (lingua === 'en' ? 'Click to collapse cantrips' : 'Clicca per comprimere i trucchetti')}
+                      onClick={() => setLivelliIncChiusi((prev) => ({ ...prev, [0]: !isLivelloIncChiuso(0) }))}
+                      title={chiusoTrucchetti
+                        ? (lingua === 'en' ? 'Click to show all cantrips (including catalog)' : 'Clicca per mostrare tutti i trucchetti (incluso il catalogo)')
+                        : (lingua === 'en' ? 'Click to minimize and show only known cantrips' : 'Clicca per minimizzare e mostrare solo i trucchetti conosciuti')}
                       style={{
                         display: 'grid',
                         gridTemplateColumns: 'minmax(28px, 1fr) auto minmax(28px, 1fr)',
@@ -15520,10 +15526,17 @@ export default function App() {
                         userSelect: 'none',
                       }}
                     >
-                      <div role="button" tabIndex={0} aria-expanded={!livelliIncChiusi[0]} aria-label={t('spell.trucchetti')} style={{ justifySelf: 'start', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                        <span style={{ color: C.goldDark, fontSize: 13, fontWeight: 800 }}>
-                          {livelliIncChiusi[0] ? '▸' : '▾'}
-                        </span>
+                      <div style={{ justifySelf: 'start', display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        <div role="button" tabIndex={0} aria-expanded={!chiusoTrucchetti} aria-label={t('spell.trucchetti')} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          <span style={{ color: C.goldDark, fontSize: 13, fontWeight: 800 }}>
+                            {chiusoTrucchetti ? '▸' : '▾'}
+                          </span>
+                        </div>
+                        {trucInEccesso && (
+                          <span style={{ fontSize: 11, fontWeight: 700, color: '#fff', background: '#ef4444', border: '1px solid #ef4444', borderRadius: 6, padding: '1px 6px', textTransform: 'none', letterSpacing: 'normal' }}>
+                            {lingua === 'en' ? 'Over the limit' : 'Oltre il limite'}
+                          </span>
+                        )}
                       </div>
                       <h3 style={{ ...styles.panelTitle, margin: 0, padding: 0, color: C.ink, textAlign: 'center', justifySelf: 'center', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.6 }}>
                         {t('spell.trucchetti')}
@@ -15544,7 +15557,8 @@ export default function App() {
                             }}
                           >
                             {trucInEccesso && <span>+{nTrucchetti - maxTrucchetti}</span>}
-                            <span>{nTrucchetti} / <Editable value={maxTrucchetti} tipo="numero" width={32} title={lingua === 'en' ? 'Click to edit maximum (0 for auto)' : 'Click per modificare il massimo (0 per valore auto)'} onChange={(v) => aggiorna({ maxTrucchetti: Math.max(0, v) })} /></span>
+                            <span>({t('spell.conosciuti')}: {nTrucchetti} / <Editable value={maxTrucchetti} tipo="numero" width={32} title={lingua === 'en' ? 'Click to edit maximum (0 for auto)' : 'Click per modificare il massimo (0 per valore auto)'} onChange={(v) => aggiorna({ maxTrucchetti: Math.max(0, v) })} />)</span>
+                            {nBonusTrucchetti > 0 && <span style={{ color: C.goldDark, fontWeight: 700, marginLeft: 2 }}>✦ {nBonusTrucchetti}</span>}
                           </span>
                         ) : null}
                       </div>
