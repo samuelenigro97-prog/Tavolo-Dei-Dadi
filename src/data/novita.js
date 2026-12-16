@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.136.1',
+    voci: {
+      it: [
+        'Oggetti magici: corrette e uniformate le etichette in italiano nel menu «Effetto» dell\'inventario (terminologia D&D 5e completa e senza abbreviazioni; nessun cambio a funzionamento o dati salvati).',
+      ],
+      en: [
+        'Magic items: polished and standardized the Italian labels in the inventory "Effect" menu (full D&D 5e terminology with no abbreviations; no change to mechanics or saved data).',
+      ],
+    },
+  },
+  {
     versione: '4.136.0',
     voci: {
       it: [

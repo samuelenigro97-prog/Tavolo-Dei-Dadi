@@ -2,6 +2,11 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.136.1] – 2026-12-16
+
+### Corretto
+- **Etichette italiane nel menu «Effetto» degli oggetti magici**: uniformate tutte le voci del selettore nell'inventario a un italiano completo, coerente con la terminologia D&D 5e (2014) e senza abbreviazioni («Bonus +1/+2/+3 alla Classe Armatura», «Bonus +1 alla Classe Armatura e ai tiri salvezza», «Bonus +1/+2/+3 ai tiri salvezza», «Costituzione/Forza/Intelligenza diventa 19», «Perla del Potere: recupera 1 slot incantesimo fino al 3° livello», «Vantaggio alle prove di Furtività per nascondersi (Percezione di chi ti cerca con svantaggio)»). Solo testo visivo: chiavi interne e logica invariate.
+
 ## [4.136.0] – 2026-12-15
 
 ### Aggiunto
