@@ -31,6 +31,11 @@ export function NoteLegaliModal({ setMostraNoteLegali }) {
             <strong style={{ color: C.goldDark, display: 'block', marginBottom: 4 }}>🔒 {t('legali.privacy_titolo')}</strong>
             <p style={{ margin: 0, color: C.ink }}>{t('legali.privacy_testo')}</p>
           </div>
+
+          <div style={{ background: C.panelLight, border: `1px solid ${C.border}`, borderRadius: 8, padding: '10px 12px' }}>
+            <strong style={{ color: C.goldDark, display: 'block', marginBottom: 4 }}>🌐 {t('legali.servizi_titolo')}</strong>
+            <p style={{ margin: 0, color: C.ink }}>{t('legali.servizi_testo')}</p>
+          </div>
         </div>
     
         <button style={{ ...styles.buttonPrimary, width: '100%', marginTop: 16 }} onClick={() => setMostraNoteLegali(false)}>

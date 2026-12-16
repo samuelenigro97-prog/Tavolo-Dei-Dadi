@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.136.8',
+    voci: {
+      it: [
+        'Note legali: aggiunta la sezione «Privacy e servizi terzi» — quali servizi esterni usa l’app (codici QR, avatar, import PDF) e quando; nessun cookie di tracciamento.',
+      ],
+      en: [
+        'Legal notice: added a "Privacy and third-party services" section — which external services the app uses (QR codes, avatars, PDF import) and when; no tracking cookies.',
+      ],
+    },
+  },
+  {
     versione: '4.136.7',
     voci: {
       it: [

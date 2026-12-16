@@ -2,6 +2,11 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.136.8] – 2026-12-16
+
+### Aggiunto
+- **Privacy e servizi terzi**: nuova sezione nelle Note legali in app e nel README — dichiarati i servizi esterni usati dalle funzioni opzionali (generazione QR via api.qrserver.com, avatar via api.dicebear.com, import schede da PDF/immagini tramite Cloudflare Worker con Google Gemini o Anthropic, sincronizzazione stanze via Worker) e l'assenza di cookie di tracciamento o strumenti di analisi.
+
 ## [4.136.7] – 2026-12-16
 
 ### Corretto

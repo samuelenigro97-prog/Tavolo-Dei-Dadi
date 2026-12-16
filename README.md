@@ -85,6 +85,17 @@ Il sito su GitHub Pages si aggiorna solo dopo una CI verde su `main`
 (`deploy.yml` parte al termine della CI e pubblica esattamente quel commit):
 con la croce rossa resta online la versione precedente.
 
+## Privacy e servizi terzi
+
+Tavolo dei Dadi non usa cookie di tracciamento né strumenti di analisi: schede e dati restano sul dispositivo dell'utente (localStorage), e la sincronizzazione è opzionale e attivata dall'utente. Alcune funzioni opzionali usano servizi esterni:
+
+- **Codice QR di condivisione stanza**: generato da [api.qrserver.com](https://api.qrserver.com), che riceve il link della stanza.
+- **Avatar predefiniti**: generati da [api.dicebear.com](https://api.dicebear.com).
+- **Importazione schede da PDF o immagini** (solo se configurata dall'utente): il file passa dal Cloudflare Worker dell'utente e dal servizio di intelligenza artificiale scelto — Google Gemini (consigliato) o Anthropic (fallback) — che lo riceve per la trascrizione.
+- **Sincronizzazione stanze e trascrizione**: tramite lo stesso Cloudflare Worker.
+
+Se non usi queste funzioni, nessun dato viene inviato a terzi. La stessa dichiarazione è nelle Note legali dentro l'app.
+
 ## Stack
 
 React 18 + Vite per il frontend, **niente backend locale**: la UI vive
