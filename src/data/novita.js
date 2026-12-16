@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.136.6',
+    voci: {
+      it: [
+        'Pulsanti Danno e Cura: nel tema chiaro le scritte ora sono scure e ben leggibili (prima erano chiare su fondo chiaro).',
+      ],
+      en: [
+        'Damage and Heal buttons: in the light theme the labels are now dark and clearly readable (they were light text on a light background).',
+      ],
+    },
+  },
+  {
     versione: '4.136.5',
     voci: {
       it: [

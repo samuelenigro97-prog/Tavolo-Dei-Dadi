@@ -2,6 +2,11 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.136.6] – 2026-12-16
+
+### Corretto
+- **Pulsanti «− Danno» e «+ Cura» (Punti Ferita)**: nel tema chiaro le etichette erano chiare su fondo chiaro e quasi illeggibili; aggiunte le varianti a contrasto per il tema chiaro (testo rosso/verde scuro su tinta più marcata), come già esistevano per le pillole rapide.
+
 ## [4.136.5] – 2026-12-16
 
 ### Corretto

@@ -1123,6 +1123,27 @@ tbody tr:hover, .riga-azione:hover {
   transform: translateY(-1px);
 }
 
+[data-tema="chiaro"] .btn-danno-azione {
+  background: linear-gradient(135deg, rgba(197, 18, 48, 0.14) 0%, rgba(197, 18, 48, 0.26) 100%) !important;
+  border-color: rgba(197, 18, 48, 0.65) !important;
+  color: #a30f27 !important;
+  box-shadow: 0 1px 3px rgba(90, 10, 25, 0.18), inset 0 0 6px rgba(197, 18, 48, 0.12) !important;
+}
+[data-tema="chiaro"] .btn-danno-azione:hover {
+  background: linear-gradient(135deg, rgba(197, 18, 48, 0.30) 0%, rgba(163, 15, 39, 0.45) 100%) !important;
+  color: #7c0a1e !important;
+}
+[data-tema="chiaro"] .btn-cura-azione {
+  background: linear-gradient(135deg, rgba(14, 122, 59, 0.14) 0%, rgba(14, 122, 59, 0.26) 100%) !important;
+  border-color: rgba(14, 122, 59, 0.65) !important;
+  color: #0a5c2c !important;
+  box-shadow: 0 1px 3px rgba(8, 60, 30, 0.18), inset 0 0 6px rgba(14, 122, 59, 0.12) !important;
+}
+[data-tema="chiaro"] .btn-cura-azione:hover {
+  background: linear-gradient(135deg, rgba(14, 122, 59, 0.30) 0%, rgba(10, 92, 44, 0.45) 100%) !important;
+  color: #063f1e !important;
+}
+
 /* Riflesso energetico scorrevole nella Barra della Vita */
 @keyframes pf-energia-scorre {
   0%   { transform: translateX(-120%) skewX(-22deg); opacity: 0; }
