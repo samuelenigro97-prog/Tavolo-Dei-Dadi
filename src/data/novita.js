@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.136.7',
+    voci: {
+      it: [
+        'Pubblicazione di servizio: vanno online insieme la correzione del numerino dei Punti Ferita e le scritte Danno/Cura leggibili nel tema chiaro.',
+      ],
+      en: [
+        'Service release: the floating Hit Points indicator fix and the readable Damage/Heal labels in the light theme go live together.',
+      ],
+    },
+  },
+  {
     versione: '4.136.6',
     voci: {
       it: [
