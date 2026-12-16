@@ -2,6 +2,11 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.137.0] – 2026-12-16
+
+### Aggiunto
+- **Tema «Hellfire Club» (fase 1: scheda principale)**: nuova voce nel selettore Ambientazione che applica un tema completo, ispirato al D&D vintage anni '70/'80 (scatola rossa EG/TSR, scatole Companion blu-verdi) e all'Hellfire Club di Stranger Things — solo stile: nessun logo o disegno ufficiale. Sfondo originale «cameretta anni '80» con poster dei draghi rosso e verde (variante serale per il tema scuro), pannelli color pergamena con inchiostro seppia, accenti rosso fuoco/arancio bruciato, caratteri liberi auto-ospitati (Pirata One per i titoli, IM Fell English per il testo; licenze SIL OFL in `public/fonts/FONT-HELLFIRE-OFL.txt`, nessuna chiamata a servizi esterni). Nell'intestazione della scheda compaiono lo stemma della classe nel suo colore dedicato (mappa per tutte le classi) e il richiamo alla specie. Le altre schermate ereditano sfondo e palette; l'estensione grafica completa è prevista in una fase successiva.
+
 ## [4.136.10] – 2026-12-16
 
 ### Corretto

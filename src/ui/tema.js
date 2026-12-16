@@ -126,6 +126,14 @@ export const PRESET_COLORI = [
     chiaro: { bg: '#f0eaf8', panel: '#faf6ff', panelLight: '#f3eeff', border: '#c8b0e0', ink: '#1e1030', inkDim: '#7a5a9a', gold: '#7030b0', goldDark: '#521888', title: '#521888' },
     scuro:  { bg: '#050308', panel: '#0d0816', panelLight: '#140d22', border: '#241438', ink: '#e8dcf4', inkDim: '#8664a8', gold: '#a060e0', goldDark: '#c890ff', title: '#c890ff' },
   },
+  {
+    // Tema completo, non solo ambientazione: la sua palette dedicata
+    // (TEMA_HELLFIRE) sostituisce la base chiaro/scuro quando è attiva.
+    id: 'hellfire', nome: '🔥 Hellfire Club', audio: 'accampamento',
+    sfondo: 'radial-gradient(60% 55% at 50% 115%, rgba(255,84,20,0.20), transparent 60%), radial-gradient(45% 50% at 0% 0%, rgba(198,44,12,0.13), transparent 60%), radial-gradient(45% 50% at 100% 8%, rgba(122,24,60,0.12), transparent 60%)',
+    chiaro: { bg: '#150d08', panel: '#f3e7c6', panelLight: '#e9d5a9', border: '#7d5a33', ink: '#2d1b0d', inkDim: '#71563a', gold: '#b3541e', goldDark: '#8c3a10', red: '#a31621', green: '#33691e', title: '#a31621' },
+    scuro: { bg: '#150d08', panel: '#f3e7c6', panelLight: '#e9d5a9', border: '#7d5a33', ink: '#2d1b0d', inkDim: '#71563a', gold: '#b3541e', goldDark: '#8c3a10', red: '#a31621', green: '#33691e', title: '#a31621' },
+  },
 ];
 
 /**
@@ -135,4 +143,52 @@ export function ambientazioneCasuale() {
   const opzioni = PRESET_COLORI.filter((p) => p.id && p.id !== 'default').map((p) => p.id);
   const idx = Math.floor(Math.random() * opzioni.length);
   return opzioni[idx] || 'foresta';
+}
+
+// Tema «Hellfire Club»: palette completa che sostituisce la base chiaro/scuro
+// quando l'ambientazione hellfire è attiva. Ispirazione D&D vintage anni
+// '70/'80 (scatola rossa EG/TSR, scatole Companion blu-verdi, pagine dei vecchi
+// manuali) ed Hellfire Club di Stranger Things (nero, rosso fuoco, locandine
+// disegnate a mano): solo stile e colori, nessun logo o disegno ufficiale.
+// Pannelli pergamena e inchiostro seppia: i testi restano a contrasto pieno.
+export const TEMA_HELLFIRE = {
+  bg: '#150d08', panel: '#f3e7c6', panelLight: '#e9d5a9', border: '#7d5a33',
+  ink: '#2d1b0d', inkDim: '#71563a', gold: '#b3541e', goldDark: '#8c3a10',
+  red: '#a31621', green: '#33691e', title: '#a31621',
+};
+
+// Accenti di classe per lo stemma Hellfire nell'intestazione della scheda:
+// colori da stampa vintage, scelti per restare leggibili sulla pergamena.
+// Il simbolo è l'emblema di classe dei ritratti (ICONE_CLASSE in ritratti.js).
+// Chiavi = primo alias di CLASSI (dati5e.js); la ricerca accetta anche gli
+// alias inglesi e 'patto' per il warlock.
+export const ACCENTI_CLASSE_HELLFIRE = {
+  barbaro: '#a52a12',   // rosso furia
+  bardo: '#8e2a6e',     // magenta scuro
+  chierico: '#96690a',  // oro antico
+  druido: '#33691e',    // verde foresta (il drago verde)
+  guerriero: '#7c3f21', // bronzo scuro
+  ladro: '#3a3532',     // nero fumo
+  mago: '#1d4e9e',      // blu Companion
+  monaco: '#a86e0c',    // zafferano scuro
+  paladino: '#b06a00',  // oro bruciato
+  ranger: '#3d6216',    // verde bosco
+  stregone: '#5e2a84',  // viola scuro
+  warlock: '#3a1f4d',   // viola notte
+  artefice: '#86592a',  // rame
+};
+
+const ALIAS_ACCENTI_HELLFIRE = [
+  ['barbarian', 'barbaro'], ['bard', 'bardo'], ['cleric', 'chierico'],
+  ['druid', 'druido'], ['fighter', 'guerriero'], ['rogue', 'ladro'],
+  ['wizard', 'mago'], ['monk', 'monaco'], ['paladin', 'paladino'],
+  ['sorcerer', 'stregone'], ['patto', 'warlock'], ['artificer', 'artefice'],
+];
+
+/** Colore-stemma Hellfire per una classe (nome italiano o inglese). */
+export function accentoClasseHellfire(classe) {
+  const c = (classe || '').toLowerCase();
+  for (const k of Object.keys(ACCENTI_CLASSE_HELLFIRE)) if (c.includes(k)) return ACCENTI_CLASSE_HELLFIRE[k];
+  const hit = ALIAS_ACCENTI_HELLFIRE.find(([alias]) => c.includes(alias));
+  return hit ? ACCENTI_CLASSE_HELLFIRE[hit[1]] : '#8c2b1d';
 }

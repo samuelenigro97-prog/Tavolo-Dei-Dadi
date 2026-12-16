@@ -3,6 +3,8 @@
 Dal rilascio 2.56 gli sfondi fotografici aggiornati sono immagini originali
 generate con OpenAI. Restano invariati Montagna e le varianti notturne di
 Mercato e Dungeon.
+Dalla 4.137.0 si aggiunge **hellfire** (tema Hellfire Club): cameretta da gioco anni '80 con poster di draghi rosso e verde, immagine originale generata con AI (dicembre 2026).
+
 L'elenco seguente resta come archivio delle immagini usate nelle versioni precedenti.
 
 Immagini di sfondo per le ambientazioni, da Wikimedia Commons. Ogni voce riporta licenza e autore; le licenze CC BY / CC BY-SA richiedono attribuzione (qui fornita).

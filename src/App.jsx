@@ -4,7 +4,7 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { ICONE_CLASSE, ICONE_SPECIE, generaAvatarBestia } from "./ritratti";
 import { t, tr, setLinguaAttuale, traduciDato } from "./i18n";
 import { avviaAmbiente, fermaAmbiente, setVolumeAmbiente, eseguiEffettoSonoro, precaricaSfx } from './utils/audioAmbiente';
-import { C, BASE_TEMA, PRESET_COLORI, ambientazioneCasuale } from "./ui/tema.js";
+import { C, BASE_TEMA, PRESET_COLORI, TEMA_HELLFIRE, accentoClasseHellfire, ambientazioneCasuale } from "./ui/tema.js";
 import { styles, GLOBAL_CSS } from './ui/stili.js';
 import { Editable, Rollable, iconaTipoDanno, BadgeTiroColpire, BadgeTiroDanno, BadgeTiroSalvezza, caratteristicaDaTesto, CampoModulo, CampoConTendina, CampoTendina, AreaTesto, ListaQuadratini, estraiVociLista, Sezione, CampoBloccato, formattaVoceConIcona, RosaDeiVentiSvg } from './ui/componenti.jsx';
 import { SezionePoteri, BadgePotere } from './ui/PoteriSezione.jsx';
@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.136.10';
+const APP_VERSION = '4.137.0';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -4348,7 +4348,7 @@ export default function App() {
     const velo = conImmagine
       ? `linear-gradient(${veloColore}, ${veloColore})`
       : '';
-    const AMB_NOTTE = new Set(['taverna', 'mercato', 'citta', 'dungeon', 'foresta', 'palude', 'notte', 'mare', 'tundra', 'montagna', 'tempesta', 'accampamento', 'deserto', 'tempio']);
+    const AMB_NOTTE = new Set(['taverna', 'mercato', 'citta', 'dungeon', 'foresta', 'palude', 'notte', 'mare', 'tundra', 'montagna', 'tempesta', 'accampamento', 'deserto', 'tempio', 'hellfire']);
     const fileImg = (scuroEff && AMB_NOTTE.has(idAmb)) ? `${idAmb}-notte.jpg` : `${idAmb}.jpg`;
     const imgLayer = conImmagine
       ? `url("${baseUrl}ambientazioni/${fileImg}") center center / cover no-repeat`
@@ -4366,6 +4366,9 @@ export default function App() {
     // Il colore della classe è l'accento operativo della scheda: titoli, bordi e controlli
     // principali e superfici lo usano, mantenendo il testo leggibile.
     const t = { ...BASE_TEMA[modo] };
+    // Tema Hellfire Club: la palette dedicata (pergamena, seppia, rosso fuoco)
+    // sostituisce la base chiaro/scuro; modo resta solo per la tinta di classe.
+    if (presetColori === 'hellfire') Object.assign(t, TEMA_HELLFIRE);
     const accTema = (temaCornici && temaCornici !== 'auto' && temaCornici !== 'disattivato') ? coloreClasse(temaCornici) : null;
     const accClasse = temaCornici === 'disattivato' ? null : (accTema || coloreClasse(classeAttiva));
     const tintaClasse = accClasse ? accClasse[modo] : BASE_TEMA[modo].gold;
@@ -4396,6 +4399,15 @@ export default function App() {
     set('--c-gold', t.gold); set('--c-gold-dark', t.goldDark); set('--c-red', t.red);
     set('--c-green', t.green); set('--c-title', t.title);
     set('--c-on-gold', testoSu(t.goldDark));
+    // Caratteri del tema Hellfire (auto-ospitati, OFL): titoli da locandina
+    // vintage e testo da vecchio manuale; fuori dal tema tornano quelli base.
+    if (presetColori === 'hellfire') {
+      set('--font-title', "'Pirata One', 'Cinzel', Georgia, serif");
+      set('--font-body', "'IM Fell English', Georgia, 'Times New Roman', serif");
+    } else {
+      root.style.removeProperty('--font-title');
+      root.style.removeProperty('--font-body');
+    }
     // Colore puro della classe per stemmi, badge e dettagli identitari
     set('--c-classe', tintaClasse);
     // Copia con un altro nome, che il menu iniziale (tema base dell'app) non ridefinisce:
@@ -10989,6 +11001,23 @@ export default function App() {
                   </div>
                 </div>
 
+                {presetColori === 'hellfire' && (
+                  <div className="hellfire-stemma" style={{ '--hf-acc': accentoClasseHellfire(scheda.classe) }}>
+                    <span className="hellfire-stemma-medaglione" aria-hidden="true">
+                      {ICONE_CLASSE[chiaveClasse(scheda.classe) || ''] ? (
+                        <svg viewBox="0 0 512 512" width="24" height="24" focusable="false"><path d={ICONE_CLASSE[chiaveClasse(scheda.classe)]} fill="currentColor" /></svg>
+                      ) : (
+                        <span style={{ fontSize: 19, lineHeight: 1 }}>{EMOJI_CLASSE[chiaveClasse(scheda.classe)] || '🔥'}</span>
+                      )}
+                    </span>
+                    <span className="hellfire-stemma-linea" aria-hidden="true" />
+                    <span className="hellfire-stemma-testo">
+                      <span className="hellfire-stemma-classe">{traduciDato(scheda.classe) || scheda.classe}</span>
+                      {!!scheda.specie && <span className="hellfire-stemma-specie">{emojiSpecie(scheda.specie) ? emojiSpecie(scheda.specie) + ' ' : ''}{nomeSpeciePerSesso(scheda.specie, scheda.sesso, lingua)}</span>}
+                    </span>
+                    <span className="hellfire-stemma-linea" aria-hidden="true" />
+                  </div>
+                )}
                 <div className="profilo-anagrafica-campi" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {/* Riga 1: Sesso, Specie/Razza, Taglia, Allineamento. Colonne in stili.js
                       (.anagrafica-riga-1/2): Taglia parte dove parte Sottoclasse e, su schermo

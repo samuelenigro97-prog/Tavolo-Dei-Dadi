@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.137.0',
+    voci: {
+      it: [
+        'Nuovo tema «Hellfire Club» (in Ambientazione, dal pannello ambiente/audio): la scheda diventa in stile D&D vintage — pannelli pergamena, caratteri da vecchio manuale e da locandina, sfondo cameretta anni \'80 con draghi — con lo stemma e il colore della tua classe nell\'intestazione.',
+      ],
+      en: [
+        'New "Hellfire Club" theme (under Ambience, from the ambience/audio panel): the sheet turns vintage D&D — parchment panels, old-manual and poster typefaces, an 80s bedroom backdrop with dragons — with your class crest and color in the header.',
+      ],
+    },
+  },
+  {
     versione: '4.136.10',
     voci: {
       it: [

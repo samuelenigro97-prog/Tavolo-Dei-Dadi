@@ -14,7 +14,7 @@ export const URL_ARCHIVIO_PG = (
 export const URL_STANZE = (
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_STANZE_URL) || URL_ARCHIVIO_PG
 ).trim();
-export const ORDINE_AMBIENTAZIONI = ['default', 'taverna', 'mercato', 'citta', 'accampamento', 'foresta', 'palude', 'montagna', 'tundra', 'deserto', 'mare', 'tempesta', 'dungeon', 'tempio'];
+export const ORDINE_AMBIENTAZIONI = ['default', 'hellfire', 'taverna', 'mercato', 'citta', 'accampamento', 'foresta', 'palude', 'montagna', 'tundra', 'deserto', 'mare', 'tempesta', 'dungeon', 'tempio'];
 
 export function iconaAmbientazione(id) {
   if (!id || id === 'default') return '📍';

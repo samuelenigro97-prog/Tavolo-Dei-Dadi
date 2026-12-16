@@ -23,7 +23,7 @@ export const styles = {
     minHeight: '100vh',
     background: 'transparent', // lo sfondo tematico vive nel layer fisso GPU
     color: C.ink,
-    fontFamily: "Georgia, 'Times New Roman', serif",
+    fontFamily: "var(--font-body, Georgia, 'Times New Roman', serif)",
     paddingTop: 'max(8px, env(safe-area-inset-top))',
     paddingBottom: 'max(48px, env(safe-area-inset-bottom))',
     paddingLeft: 'max(14px, env(safe-area-inset-left))',
@@ -439,6 +439,39 @@ export const GLOBAL_CSS = `
   font-family: 'Cinzel';
   src: url('./fonts/cinzel-700.woff2') format('woff2');
   font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+/* Caratteri del tema «Hellfire Club» (ambientazione hellfire): Pirata One per
+   i titoli da locandina vintage, IM Fell English per il testo da vecchio
+   manuale. Auto-ospitati come Cinzel, licenza SIL OFL 1.1: il testo della
+   licenza è in public/fonts/FONT-HELLFIRE-OFL.txt. Si attivano solo col tema
+   Hellfire (variabili --font-title/--font-body impostate da App.jsx). */
+@font-face {
+  font-family: 'Pirata One';
+  src: url('./fonts/pirata-one.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IM Fell English';
+  src: url('./fonts/im-fell-english.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IM Fell English';
+  src: url('./fonts/im-fell-english-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IM Fell English SC';
+  src: url('./fonts/im-fell-english-sc.woff2') format('woff2');
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
@@ -3247,5 +3280,58 @@ tbody tr:hover, .riga-azione:hover {
     padding-left: 10px !important;
     padding-right: 10px !important;
   }
+}
+
+/* ===== Tema «Hellfire Club» (ambientazione hellfire) =====
+   Palette e caratteri arrivano dalle variabili (tema.js / App.jsx): qui solo
+   ciò che la palette non esprime: i fondi speciali dei riquadri vitali, che in
+   scuro hanno un gradiente scuro dedicato, e lo stemma di classe in testata. */
+:root[data-preset="hellfire"] .riquadro-pf,
+:root[data-preset="hellfire"] .vital-box {
+  background: radial-gradient(ellipse 90% 60% at 50% 0%, #f9f0da 0%, var(--c-panel) 80%) !important;
+}
+/* I blocchi caratteristica in scuro ricevono un gradiente quasi nero
+   (!important) pensato per testi chiari: con la pergamena Hellfire va
+   sostituito da un alone brace che svanisce sul pannello, altrimenti nomi
+   abilità e punteggi in inchiostro seppia spariscono sul nero. */
+:root[data-preset="hellfire"] .blocco-car {
+  background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(255, 138, 42, 0.13) 0%, rgba(249, 240, 218, 0) 78%), var(--c-panel) !important;
+}
+:root[data-preset="hellfire"] .riquadro-pf:hover,
+:root[data-preset="hellfire"] .vital-box:hover {
+  box-shadow: 0 7px 22px -1px rgba(0, 0, 0, 0.55),
+              inset 0 1px 0 rgba(255, 240, 200, 0.5),
+              inset 0 0 0 1px rgba(163, 22, 33, 0.18),
+              0 0 14px 2px rgba(255, 84, 20, 0.25) !important;
+}
+/* Stemma Hellfire nell'intestazione della scheda: medaglione pergamena con
+   l'emblema della classe nel suo colore, nome classe da locandina e richiamo
+   alla specie in maiuscoletto da vecchio manuale. */
+.hellfire-stemma {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; box-sizing: border-box; margin: 0 0 8px;
+}
+.hellfire-stemma-medaglione {
+  flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--hf-acc, #8c2b1d);
+  background: radial-gradient(circle at 50% 32%, #f9f0da 0%, #e9d5a9 80%);
+  border: 1.5px solid var(--hf-acc, #8c2b1d);
+  box-shadow: 0 0 10px rgba(255, 84, 20, 0.25), inset 0 0 6px rgba(125, 90, 51, 0.35);
+}
+.hellfire-stemma-linea {
+  flex: 1 1 auto; height: 2px; min-width: 12px;
+  background: linear-gradient(90deg, transparent, var(--hf-acc, #8c2b1d), transparent);
+  opacity: 0.75;
+}
+.hellfire-stemma-testo { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.hellfire-stemma-classe {
+  font-family: 'Pirata One', 'Cinzel', Georgia, serif;
+  font-size: 19px; letter-spacing: 1.5px; color: var(--hf-acc, #8c2b1d);
+  text-transform: uppercase; white-space: nowrap;
+}
+.hellfire-stemma-specie {
+  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+  font-size: 13px; color: var(--c-ink-dim); white-space: nowrap;
 }
 `;
