@@ -4,7 +4,7 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { ICONE_CLASSE, ICONE_SPECIE, generaAvatarBestia } from "./ritratti";
 import { t, tr, setLinguaAttuale, traduciDato } from "./i18n";
 import { avviaAmbiente, fermaAmbiente, setVolumeAmbiente, eseguiEffettoSonoro, precaricaSfx } from './utils/audioAmbiente';
-import { C, BASE_TEMA, PRESET_COLORI, TEMA_HELLFIRE, accentoClasseHellfire, ambientazioneCasuale } from "./ui/tema.js";
+import { C, BASE_TEMA, PRESET_COLORI, TEMA_HELLFIRE, TEMA_HELLFIRE_NOTTE, accentoClasseHellfire, ambientazioneCasuale } from "./ui/tema.js";
 import { styles, GLOBAL_CSS } from './ui/stili.js';
 import { Editable, Rollable, iconaTipoDanno, BadgeTiroColpire, BadgeTiroDanno, BadgeTiroSalvezza, caratteristicaDaTesto, CampoModulo, CampoConTendina, CampoTendina, AreaTesto, ListaQuadratini, estraiVociLista, Sezione, CampoBloccato, formattaVoceConIcona, RosaDeiVentiSvg } from './ui/componenti.jsx';
 import { SezionePoteri, BadgePotere } from './ui/PoteriSezione.jsx';
@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.137.0';
+const APP_VERSION = '4.138.0';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -4103,12 +4103,16 @@ export default function App() {
   useEffect(() => {
     try { navigator.storage?.persist?.().catch(() => {}); } catch { /* niente */ }
   }, []);
+  // Pallino di stato sync: VERDE acceso solo a sincronizzazione completa
+  // (cloud attivo, niente sincronizzazione in corso, nessuna modifica in
+  // attesa); ambra mentre sincronizza o con modifiche in attesa o cloud
+  // configurato ma in pausa; rosso su conflitto o cloud non configurato.
   const arancioneSync = sincronizzando && isCloudAttivo;
-  const statoColoreCloud = arancioneSync
-    ? '#f59e0b'
-    : isCloudAttivo
-      ? C.green
-      : isCloudConfigurato
+  const statoColoreCloud = conflittoSync
+    ? C.red
+    : isCloudAttivo && !sincronizzando && !inAttesaSync
+      ? '#22c55e'
+      : (sincronizzando && isCloudAttivo) || isCloudConfigurato
         ? '#f59e0b'
         : C.red;
   const statoBgCloud = arancioneSync
@@ -4369,6 +4373,7 @@ export default function App() {
     // Tema Hellfire Club: la palette dedicata (pergamena, seppia, rosso fuoco)
     // sostituisce la base chiaro/scuro; modo resta solo per la tinta di classe.
     if (presetColori === 'hellfire') Object.assign(t, TEMA_HELLFIRE);
+    if (presetColori === 'hellfire-notte') Object.assign(t, TEMA_HELLFIRE_NOTTE);
     const accTema = (temaCornici && temaCornici !== 'auto' && temaCornici !== 'disattivato') ? coloreClasse(temaCornici) : null;
     const accClasse = temaCornici === 'disattivato' ? null : (accTema || coloreClasse(classeAttiva));
     const tintaClasse = accClasse ? accClasse[modo] : BASE_TEMA[modo].gold;
@@ -4401,7 +4406,7 @@ export default function App() {
     set('--c-on-gold', testoSu(t.goldDark));
     // Caratteri del tema Hellfire (auto-ospitati, OFL): titoli da locandina
     // vintage e testo da vecchio manuale; fuori dal tema tornano quelli base.
-    if (presetColori === 'hellfire') {
+    if (presetColori === 'hellfire' || presetColori === 'hellfire-notte') {
       set('--font-title', "'Pirata One', 'Cinzel', Georgia, serif");
       set('--font-body', "'IM Fell English', Georgia, 'Times New Roman', serif");
     } else {
@@ -7875,6 +7880,7 @@ export default function App() {
   return (
     <div className="app-shell" style={styles.app}>
       <div id="ambient-bg-layer" aria-hidden="true" style={{ ...styles.ambientBg, background: ambientBackgroundStyle }} />
+      {(presetColori === 'hellfire' || presetColori === 'hellfire-notte') && <div className="hellfire-braci" aria-hidden="true" />}
       <style>{GLOBAL_CSS}</style>
 
 
@@ -11001,7 +11007,7 @@ export default function App() {
                   </div>
                 </div>
 
-                {presetColori === 'hellfire' && (
+                {(
                   <div className="hellfire-stemma" style={{ '--hf-acc': accentoClasseHellfire(scheda.classe) }}>
                     <span className="hellfire-stemma-medaglione" aria-hidden="true">
                       {ICONE_CLASSE[chiaveClasse(scheda.classe) || ''] ? (
@@ -11013,7 +11019,6 @@ export default function App() {
                     <span className="hellfire-stemma-linea" aria-hidden="true" />
                     <span className="hellfire-stemma-testo">
                       <span className="hellfire-stemma-classe">{traduciDato(scheda.classe) || scheda.classe}</span>
-                      {!!scheda.specie && <span className="hellfire-stemma-specie">{emojiSpecie(scheda.specie) ? emojiSpecie(scheda.specie) + ' ' : ''}{nomeSpeciePerSesso(scheda.specie, scheda.sesso, lingua)}</span>}
                     </span>
                     <span className="hellfire-stemma-linea" aria-hidden="true" />
                   </div>
@@ -13962,6 +13967,25 @@ export default function App() {
                                           Araldi
                                         </span>
                                       )}
+                                    {(() => {
+                                      const partiAz = [];
+                                      const tempoBreveAz = /azione bonus/i.test(tempoLabel || '')
+                                        ? (lingua === 'en' ? 'Bonus action' : 'Azione bonus')
+                                        : /reazione/i.test(tempoLabel || '')
+                                          ? (lingua === 'en' ? 'Reaction' : 'Reazione')
+                                          : /azione/i.test(tempoLabel || '')
+                                            ? (lingua === 'en' ? 'Action' : 'Azione')
+                                            : tempoLabel;
+                                      if (tempoBreveAz) partiAz.push(tempoBreveAz);
+                                      if (distanza) partiAz.push(distanza);
+                                      if (a.isTS && a.cd) partiAz.push(`CD ${a.cd}${a.caratteristicaTS ? ' ' + a.caratteristicaTS : ''}`);
+                                      else if (a.bonus) partiAz.push(`${lingua === 'en' ? 'Attack' : 'Attacco'} ${a.bonus}`);
+                                      if (a.danno) partiAz.push(`${a.danno}${a.tipoDanno ? ' ' + a.tipoDanno : ''}`);
+                                      if (isConc) partiAz.push(lingua === 'en' ? 'Concentration' : 'Concentrazione');
+                                      if (isRituale) partiAz.push(lingua === 'en' ? 'Ritual' : 'Rituale');
+                                      if (!partiAz.length) return null;
+                                      return <div className="attacchi-riassunto" style={{ fontSize: 12, lineHeight: 1.35, color: C.inkDim, marginTop: 2 }}>{partiAz.join(' \u00b7 ')}</div>;
+                                    })()}
                                     </div>
                                   </td>
                                   <td style={styles.td} className="attacchi-bonus" data-label={t('combat.col_bonus')}>
@@ -15026,20 +15050,6 @@ export default function App() {
                   const essenziale = righeInfo.filter(Boolean).join('\n');
                   const testoModal = [essenziale, spieg].filter(Boolean).join('\n\n');
 
-                  const chipIncantesimo = (icona, label, val, colore, classe, testoPieno) => val ? (
-                    <span
-                      key={label}
-                      className={classe}
-                      style={colore
-                        ? { fontSize: 11, background: `${colore}1f`, border: `1px solid ${colore}`, borderRadius: 4, padding: '1px 5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 3, color: colore, fontWeight: 700 }
-                        : { fontSize: 11, background: C.panel, border: `1px solid ${C.border}`, borderRadius: 4, padding: '1px 5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 3 }}
-                      title={testoPieno ? `${label}: ${testoPieno}` : `${label}: ${val}`}
-                    >
-                      {icona && <span aria-hidden="true">{icona}</span>}
-                      <span style={colore ? undefined : { color: C.inkDim }}>{val}</span>
-                    </span>
-                  ) : null;
-
                   const isUltimoCritInc = ultimoAttaccoCritico && (ultimoAttaccoCritico.id === s.id || ultimoAttaccoCritico.nome === s.nome);
                   const isAraldiSpell = Boolean(
                     String(s.id ?? '').startsWith('araldi-') ||
@@ -15092,7 +15102,7 @@ export default function App() {
                         border: isRowInEccesso
                           ? '2px solid var(--c-red)'
                           : `1px ${isNonSelezionata ? 'dashed' : 'solid'} ${C.border}`,
-                        borderRadius: 6,
+                        borderRadius: 12,
                         padding: '4px 8px',
                         background: isRowInEccesso
                           ? 'rgba(239,68,68,0.1)'
@@ -15106,7 +15116,7 @@ export default function App() {
                         transition: 'all 0.2s ease',
                       }}
                     >
-                      <div className="spell-row" style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 6 }}>
+                      <div className="spell-row" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
                         {iconaFaToggle ? (
                           <button
                             type="button"
@@ -15271,24 +15281,44 @@ export default function App() {
                             onClick={() => aggiorna({ incantesimiLista: scheda.incantesimiLista.map((x) => (x.id === s.id ? { ...x, bonus: false } : x)) })}
                           >✦ {isAraldiSpell ? 'Araldi' : t('spell.bonus_badge')}</span>
                         )}
-                        {/* Chip colorati come nelle Azioni (tempo, distanza, area, concentrazione, rituale, scuola); il resto nella nuvoletta del nome. */}
-                        <div className="spell-chips" tabIndex={0} role="group" aria-label={tr('Dettagli dell\'incantesimo', 'Spell details')} style={{ display: 'flex', flexWrap: 'nowrap', gap: 4, alignItems: 'center', overflowX: 'auto', flex: '1 1 auto', minWidth: 0, scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                          {chipIncantesimo('', t('spell.chip_tempo'), tempoLabel, attenuaGrigio ? undefined : coloreCategoria('tempo', notteAttiva), 'chip-tempo')}
-                          {chipIncantesimo('', t('spell.chip_gittata'), traduciDato(gittata), attenuaGrigio ? undefined : coloreCategoria('gittata', notteAttiva), 'chip-gittata')}
-                          {area && chipIncantesimo('', 'Area', traduciDato(area), attenuaGrigio ? undefined : coloreCategoria('gittata', notteAttiva), 'chip-area')}
-                          {isConcRow && chipIncantesimo('', en ? 'Concentration' : 'Concentrazione', en ? 'Concentration' : 'Concentrazione', attenuaGrigio ? undefined : coloreCategoria('concentrazione', notteAttiva), 'chip-concentrazione')}
-                          {isRitualeRow && chipIncantesimo('', en ? 'Ritual' : 'Rituale', en ? 'Ritual' : 'Rituale', attenuaGrigio ? undefined : coloreCategoria('rituale', notteAttiva), 'chip-rituale')}
-                          {(danno || tipoDanno) && !parseEspressioneDado(danno) && (
-                            chipIncantesimo(iconaTipoDanno(tipoDanno), 'Danno', [danno, tipoDanno].filter(Boolean).join(' '), attenuaGrigio ? undefined : coloreCategoria(tipoDanno === 'Guarigione' ? 'guarigione' : 'danno', notteAttiva))
-                          )}
-                          {note && (() => {
-                            const isAraldiNota = (/araldi del segreto.*senza slot.*segreto.*debito/i.test(note) || /lista ampliata araldi/i.test(note) || isAraldiSpell);
-                            const notaBreve = isAraldiNota
-                              ? (en ? 'Araldi: 1 Secret/lvl (+1 Debt)' : 'Araldi: 1 Segreto/liv (+1 Debito)')
-                              : note;
-                            return chipIncantesimo('', t('spell.chip_note'), notaBreve, (!attenuaGrigio && isAraldiNota) ? 'var(--c-araldi, #a45a2a)' : undefined, 'chip-nota', note);
-                          })()}
-                        </div>
+                        {/* Riga riassuntiva compatta: i dati chiave dell'incantesimo
+                            (tempo, gittata, attacco o CD, danno, durata) in una
+                            sola riga di testo sotto il titolo, al posto dei
+                            chip separati. Dettaglio completo nella vista
+                            espansa e nella nuvoletta del nome. */}
+                        {(() => {
+                          const parti = [];
+                          const tempoBreve = /azione bonus/i.test(tempoLabel || '')
+                            ? (en ? 'Bonus action' : 'Azione bonus')
+                            : /reazione/i.test(tempoLabel || '')
+                              ? (en ? 'Reaction' : 'Reazione')
+                              : /azione/i.test(tempoLabel || '')
+                                ? (en ? 'Action' : 'Azione')
+                                : tempoLabel;
+                          if (tempoBreve) parti.push(tempoBreve);
+                          if (gittata) parti.push(traduciDato(gittata));
+                          if (area) parti.push(traduciDato(area));
+                          if (isTSInc && modIncantatore !== null) {
+                            const carTS = caratteristicaTiroSalvezzaIncantesimo(s.nome, s.note);
+                            parti.push(`CD ${8 + scheda.bonusCompetenza + modIncantatore}${carTS ? ' ' + carTS : ''}`);
+                          } else if (haDadoInc && modIncantatore !== null && !senzaTiroInc && tipoDanno !== 'Guarigione') {
+                            const bAtt = scheda.bonusCompetenza + modIncantatore;
+                            parti.push(`${en ? 'Attack' : 'Attacco'} ${bAtt >= 0 ? '+' : ''}${bAtt}`);
+                          }
+                          if (danno) parti.push(`${danno}${tipoDanno ? ' ' + traduciDato(tipoDanno) : ''}`);
+                          if (durataInc && !/istantane/i.test(durataInc)) parti.push(traduciDato(durataInc));
+                          if (isConcRow && !/concentrazion|concentration/i.test(durataInc || '')) parti.push(en ? 'Concentration' : 'Concentrazione');
+                          if (isRitualeRow) parti.push(en ? 'Ritual' : 'Rituale');
+                          if (note && (/araldi del segreto.*senza slot.*segreto.*debito/i.test(note) || /lista ampliata araldi/i.test(note) || isAraldiSpell)) {
+                            parti.push(en ? 'Araldi: 1 Secret/lvl (+1 Debt)' : 'Araldi: 1 Segreto/liv (+1 Debito)');
+                          }
+                          if (!parti.length) return null;
+                          return (
+                            <div className="spell-riassunto" style={{ flexBasis: '100%', order: 90, fontSize: 12, lineHeight: 1.35, color: attenuaGrigio ? C.inkDim : C.ink }}>
+                              {parti.join(' \u00b7 ')}
+                            </div>
+                          );
+                        })()}
                         {(haDadoInc || (modIncantatore !== null && isTSInc)) && (
                           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
                             {modIncantatore !== null && isTSInc && (
@@ -18067,7 +18097,7 @@ export default function App() {
                       })()}
                       <div className="griglia-monete" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 8, marginTop: 'auto' }}>
                         {DENARI.map(({ key, label, abbr, labelEn, abbrEn }) => (
-                          <div key={key} style={{ ...styles.vitalBox, minHeight: 'auto', padding: '26px 4px 6px', background: C.bg }} title={tr(label, labelEn)}>
+                          <div key={key} style={{ ...styles.vitalBox, minHeight: 'auto', padding: '26px 4px 6px' }} title={tr(label, labelEn)}>
                             <div style={{ ...styles.vitalLabel, fontSize: 11, height: 'auto', whiteSpace: 'nowrap' }}>{tr(abbr, abbrEn)}</div>
                             <div style={{ ...styles.vitalValue, fontSize: 18 }}>
                               <Editable value={scheda.denari[key]} tipo="numero" width={44} onChange={(v) => aggiorna({ denari: { ...scheda.denari, [key]: Math.max(0, v) } })} />
@@ -18091,11 +18121,6 @@ export default function App() {
                         <div style={styles.moduloLabel}>
                           {t("aspetto.background")}{scheda.background ? `: ${traduciDato(scheda.background)}` : ''}
                         </div>
-                        {scheda.background && (
-                          <span style={{ fontSize: 12, fontWeight: 700, color: C.goldDark, background: 'rgba(201,162,39,0.15)', border: `1px solid ${C.gold}`, borderRadius: 6, padding: '2px 8px' }}>
-                            {traduciDato(scheda.background)}
-                          </span>
-                        )}
                       </div>
                       <button
                         type="button"
@@ -18969,7 +18994,7 @@ export default function App() {
                                 display: 'flex',
                                 flexDirection: 'column',
                                 alignItems: 'center',
-                                background: C.bg,
+                                background: C.panel,
                                 border: `1.5px solid ${eCombattentePgAttivo(cb, combat.combattenti) ? 'var(--c-pg-gold)' : inTurno ? 'var(--c-gold-dark)' : C.border}`,
                                 borderRadius: 6,
                                 padding: '1px 4px',
@@ -19082,7 +19107,7 @@ export default function App() {
                                     height: 32,
                                     borderRadius: '50%',
                                     border: `1.5px solid ${C.border}`,
-                                    background: C.bg,
+                                    background: C.panel,
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',

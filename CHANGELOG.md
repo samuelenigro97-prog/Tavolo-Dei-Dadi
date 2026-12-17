@@ -2,6 +2,25 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## [4.138.0] – 2026-12-17
+
+### Aggiunto
+- **Tema «😈 Hellfire Club Notte»**: variante notturna del tema Hellfire — sfondo cameretta in versione notte, pannelli scuri con testo pergamena, stessi caratteri e stemmi. Lo **stemma della classe** ora compare in **tutti i temi** (solo stemma e nome della classe, senza la specie).
+- **Sfondo Hellfire animato**: braci che salgono lentamente sullo sfondo (Hellfire e Hellfire Notte), con lo stesso sistema di animazione degli altri sfondi e rispetto di «animazioni statiche» e `prefers-reduced-motion`.
+
+### Cambiato
+- **Righe compatte**: incantesimi e Azioni mostrano i dati chiave in una sola riga di testo sotto il nome (es. «Azione · 9 m · Attacco +9 · 2d6 perforanti»); i dettagli completi restano nella vista espansa.
+- **Pannelli semi-trasparenti** sopra gli sfondi fotografici (contrasto del testo verificato ≥ 4,5:1 anche nel caso peggiore) e **angoli dei pannelli uniformati** a quelli del riquadro del ritratto.
+- **Etichette di sezione in IM Fell English SC** nei temi Hellfire e Hellfire Notte; Pirata One resta riservato ai titoli grandi.
+- **Tema Hellfire**: nuova emoji 😈 nel selettore Ambientazione.
+- **Tracker di combattimento**: nota sul movimento sotto la griglia dei segnalini e modifica rapida dei PF dalla lista dei combattenti.
+
+### Corretto
+- **Pallino di sincronizzazione**: verde solo a sincronizzazione completa (ambra mentre sincronizza o con modifiche in attesa, rosso su conflitto o cloud non configurato); icone dei pulsanti Sistema, Schede e Sessione centrate nel pulsante.
+- **Indicatore di versione** in basso a destra sempre leggibile anche con i temi Hellfire (testo pergamena su velo scuro).
+- **Aspetto e Storia**: rimossa la ripetizione decorativa del background (il chip duplicato accanto all'etichetta).
+- **Riquadri delle monete**: niente più sfondo scuro del tema dentro i pannelli chiari — valori sempre leggibili con Hellfire.
+
 ## [4.137.0] – 2026-12-16
 
 ### Aggiunto

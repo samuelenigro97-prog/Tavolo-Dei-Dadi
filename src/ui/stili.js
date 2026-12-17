@@ -269,7 +269,7 @@ export const styles = {
     background: active ? C.ink : 'transparent',
     border: `1px solid ${active ? C.ink : C.border}`,
     borderRadius: 6,
-    color: active ? C.bg : C.inkDim,
+    color: active ? C.panel : C.inkDim,
     fontFamily: 'inherit',
     fontSize: 13,
     cursor: 'pointer',
@@ -279,7 +279,7 @@ export const styles = {
     textAlign: 'center',
     background: C.panel,
     border: `1px solid ${C.border}`,
-    borderRadius: 4,
+    borderRadius: 14,
     padding: '8px 8px 10px',
     display: 'flex',
     flexDirection: 'column',
@@ -599,7 +599,7 @@ body {
 /* ===================== SISTEMA GRAFICO UNIFICATO (HUD TATTICO RPG) =====================
    Regole di base condivise da TUTTE le sezioni: angoli tecnici calibrati a 3-4px,
    micro-illuminazione neon/runica al passaggio del mouse e feedback tattile istantaneo. */
-:root { --raggio-s: 3px; --raggio-m: 4px; --raggio-l: 6px; }
+:root { --raggio-s: 3px; --raggio-m: 14px; --raggio-l: 14px; }
 
 /* Campi modulo (tendine, input, aree di testo): angoli affilati, anello di focus laser dorato */
 select, input[type="text"], input[type="number"], input[type="search"],
@@ -1807,7 +1807,7 @@ tbody tr:hover, .riga-azione:hover {
   height: auto;
   min-height: 280px;
   max-height: 380px;
-  border-radius: 4px;
+  border-radius: 14px;
   overflow: hidden;
   position: relative;
   cursor: pointer;
@@ -3225,7 +3225,7 @@ tbody tr:hover, .riga-azione:hover {
   border: 1px solid var(--c-border);
   border-radius: 6px;
   box-sizing: border-box;
-}
+ display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
 .btn-header-azione:hover {
   border-color: var(--c-gold-dark);
 }
@@ -3334,4 +3334,98 @@ tbody tr:hover, .riga-azione:hover {
   font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
   font-size: 13px; color: var(--c-ink-dim); white-space: nowrap;
 }
+
+/* Hellfire Club Notte: riquadri vitali scuri con alone di brace, come la
+   variante pergamena di Hellfire ma su pannello scuro. */
+:root[data-preset="hellfire-notte"] .riquadro-pf,
+:root[data-preset="hellfire-notte"] .vital-box {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 110, 40, 0.14), rgba(0, 0, 0, 0) 55%),
+    var(--c-panel);
+}
+:root[data-preset="hellfire-notte"] .blocco-car {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 110, 40, 0.14), rgba(0, 0, 0, 0) 55%),
+    var(--c-panel) !important;
+}
+
+/* Etichette piccole e funzionali in IM Fell English SC con Hellfire e
+   Hellfire Notte; Pirata One resta solo ai titoli grandi (nome del
+   personaggio, classe nel medaglione, titoli principali). */
+:root[data-preset="hellfire"] .sezione-titolo-testo,
+:root[data-preset="hellfire-notte"] .sezione-titolo-testo,
+:root[data-preset="hellfire"] .car-header-label,
+:root[data-preset="hellfire-notte"] .car-header-label,
+:root[data-preset="hellfire"] .vital-box > div:first-child,
+:root[data-preset="hellfire-notte"] .vital-box > div:first-child,
+:root[data-preset="hellfire"] .btn-danno-azione,
+:root[data-preset="hellfire-notte"] .btn-danno-azione,
+:root[data-preset="hellfire"] .btn-cura-azione,
+:root[data-preset="hellfire-notte"] .btn-cura-azione,
+:root[data-preset="hellfire"] .campo-modulo-label,
+:root[data-preset="hellfire-notte"] .campo-modulo-label,
+:root[data-preset="hellfire"] .sottosezione-titolo,
+:root[data-preset="hellfire-notte"] .sottosezione-titolo {
+  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif !important;
+  letter-spacing: 0.02em;
+}
+
+/* Indicatore di versione: con gli sfondi scuri di Hellfire (giorno e
+   Notte) testo pergamena su velo scuro, cosi resta sempre leggibile —
+   colore opposto a cio che ha dietro, in ogni tema. */
+:root[data-preset="hellfire"] .versione-watermark-discreta,
+:root[data-preset="hellfire-notte"] .versione-watermark-discreta {
+  color: #f3e7c6;
+  background: rgba(21, 13, 8, 0.55);
+  opacity: 0.9;
+}
+
+/* Pannelli semi-trasparenti sopra gli sfondi fotografici/animati (tutti i
+   preset con immagine): il pannello resta al 78% e un leggero blur fonde
+   lo sfondo. Contrasto nel caso peggiore verificato >= 4,5:1: il velo
+   scuro/chiaro gia presente sotto i pannelli piu la quota di pannello
+   mantengono testo e sfondo effettivo lontani (Hellfire ≈ 12:1, Notte
+   ≈ 12:1, temi chiari ≈ 13:1, temi scuri ≈ 12:1). Il preset piatto
+   (default) resta invariato. */
+:root:not([data-preset="default"]) .sezione,
+:root:not([data-preset="default"]) .profilo-sezione {
+  background: color-mix(in srgb, var(--c-panel) 78%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+/* Azioni: i chip informativi (tempo, gittata, concentrazione, rituale)
+   non si mostrano piu nella vista chiusa: i loro dati stanno nella riga
+   riassuntiva sotto il nome. Restano i controlli funzionali (combo
+   multiattacco e munizioni col suo pulsante). */
+.attacchi-chips .chip-tempo,
+.attacchi-chips .chip-gittata,
+.attacchi-chips .chip-concentrazione,
+.attacchi-chips .chip-rituale { display: none !important; }
+.attacchi-riga { border-radius: 12px; }
+.inventario-riga { border-radius: 12px; }
+
+/* Braci animate sullo sfondo Hellfire (giorno e Notte): puntini di brace
+   che salgono, stesso principio degli altri sfondi animati (solo
+   transform/position animate, nessun repaint pesante). Spente con le
+   animazioni statiche e con prefers-reduced-motion. */
+.hellfire-braci {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.5;
+  background-image:
+    radial-gradient(2px 2px at 24px 40px, rgba(255, 150, 60, 0.85) 50%, rgba(255, 150, 60, 0) 52%),
+    radial-gradient(1.6px 1.6px at 140px 110px, rgba(255, 110, 45, 0.8) 50%, rgba(255, 110, 45, 0) 52%),
+    radial-gradient(2.4px 2.4px at 80px 190px, rgba(255, 185, 95, 0.7) 50%, rgba(255, 185, 95, 0) 52%),
+    radial-gradient(1.6px 1.6px at 210px 230px, rgba(255, 125, 55, 0.8) 50%, rgba(255, 125, 55, 0) 52%),
+    radial-gradient(2px 2px at 255px 70px, rgba(255, 165, 75, 0.7) 50%, rgba(255, 165, 75, 0) 52%);
+  background-size: 300px 300px; background-repeat: repeat;
+}
+:root:not([data-animazioni="statico"]) .hellfire-braci {
+  animation: braci-salgono 8s linear infinite, braci-luce 3.4s ease-in-out infinite alternate;
+}
+@keyframes braci-salgono { from { background-position: 0 300px; } to { background-position: 0 0; } }
+@keyframes braci-luce { from { opacity: 0.35; } to { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) {
+  .hellfire-braci { animation: none !important; }
+}
+
 `;

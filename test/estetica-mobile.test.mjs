@@ -42,3 +42,8 @@ test('tema: misto armonico tra colore di classe e oro neutrale D&D', () => {
   assert.match(app, /t\.goldDark = mescola\(BASE_TEMA\[modo\]\.goldDark, tintaClasse, 0\.35\)/);
   assert.match(app, /set\('--c-classe', tintaClasse\)/);
 });
+
+test('tema Hellfire: nessun componente interno usa C.bg (sfondo pagina scuro su pannelli pergamena)', () => {
+  assert.doesNotMatch(app, /\bC\.bg\b/);
+  assert.doesNotMatch(css, /\bC\.bg\b/);
+});

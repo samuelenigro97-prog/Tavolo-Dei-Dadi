@@ -129,10 +129,21 @@ export const PRESET_COLORI = [
   {
     // Tema completo, non solo ambientazione: la sua palette dedicata
     // (TEMA_HELLFIRE) sostituisce la base chiaro/scuro quando è attiva.
-    id: 'hellfire', nome: '🔥 Hellfire Club', audio: 'accampamento',
+    id: 'hellfire', nome: '😈 Hellfire Club', audio: 'accampamento',
     sfondo: 'radial-gradient(60% 55% at 50% 115%, rgba(255,84,20,0.20), transparent 60%), radial-gradient(45% 50% at 0% 0%, rgba(198,44,12,0.13), transparent 60%), radial-gradient(45% 50% at 100% 8%, rgba(122,24,60,0.12), transparent 60%)',
     chiaro: { bg: '#150d08', panel: '#f3e7c6', panelLight: '#e9d5a9', border: '#7d5a33', ink: '#2d1b0d', inkDim: '#71563a', gold: '#b3541e', goldDark: '#8c3a10', red: '#a31621', green: '#33691e', title: '#a31621' },
     scuro: { bg: '#150d08', panel: '#f3e7c6', panelLight: '#e9d5a9', border: '#7d5a33', ink: '#2d1b0d', inkDim: '#71563a', gold: '#b3541e', goldDark: '#8c3a10', red: '#a31621', green: '#33691e', title: '#a31621' },
+  },
+  {
+    // Variante notturna di Hellfire Club: stessa identità (caratteri,
+    // stemmi, accenti di classe) ma pannelli scuri e testo pergamena.
+    // La palette dedicata è TEMA_HELLFIRE_NOTTE, applicata da App.jsx
+    // con lo stesso meccanismo di TEMA_HELLFIRE; lo sfondo fotografico
+    // è public/ambientazioni/hellfire-notte.jpg (id preset + .jpg).
+    id: 'hellfire-notte', nome: '😈 Hellfire Club Notte', audio: 'accampamento',
+    sfondo: 'radial-gradient(60% 55% at 50% 115%, rgba(255,84,20,0.16), transparent 60%), radial-gradient(45% 50% at 0% 0%, rgba(198,44,12,0.10), transparent 60%), radial-gradient(45% 50% at 100% 8%, rgba(122,24,60,0.10), transparent 60%)',
+    chiaro: { bg: '#0d0705', panel: '#1d130c', panelLight: '#2a1a10', border: '#7d5a33', ink: '#f3e7c6', inkDim: '#c8ab7e', gold: '#d97b2f', goldDark: '#f09440', red: '#ff5a4d', green: '#8bd450', title: '#ff5a4d' },
+    scuro: { bg: '#0d0705', panel: '#1d130c', panelLight: '#2a1a10', border: '#7d5a33', ink: '#f3e7c6', inkDim: '#c8ab7e', gold: '#d97b2f', goldDark: '#f09440', red: '#ff5a4d', green: '#8bd450', title: '#ff5a4d' },
   },
 ];
 
@@ -155,6 +166,16 @@ export const TEMA_HELLFIRE = {
   bg: '#150d08', panel: '#f3e7c6', panelLight: '#e9d5a9', border: '#7d5a33',
   ink: '#2d1b0d', inkDim: '#71563a', gold: '#b3541e', goldDark: '#8c3a10',
   red: '#a31621', green: '#33691e', title: '#a31621',
+};
+
+// Palette della variante Notte: pannelli marrone quasi nero, testo
+// pergamena. Contrasti verificati sul pannello (#1d130c): ink #f3e7c6
+// ≈ 14,9:1; inkDim #c8ab7e ≈ 8,4:1; rosso/titoli #ff5a4d ≈ 5,9:1;
+// verde #8bd450 ≈ 10,2:1; oro #f09440 ≈ 7,9:1 — tutti sopra 4,5:1.
+export const TEMA_HELLFIRE_NOTTE = {
+  bg: '#0d0705', panel: '#1d130c', panelLight: '#2a1a10', border: '#7d5a33',
+  ink: '#f3e7c6', inkDim: '#c8ab7e', gold: '#d97b2f', goldDark: '#f09440',
+  red: '#ff5a4d', green: '#8bd450', title: '#ff5a4d',
 };
 
 // Accenti di classe per lo stemma Hellfire nell'intestazione della scheda:

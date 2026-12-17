@@ -5,6 +5,19 @@
 
 export const NOVITA = [
   {
+    versione: '4.138.0',
+    voci: {
+      it: [
+        'Nuova variante «😈 Hellfire Club Notte»: pannelli scuri e testo pergamena, con braci animate sullo sfondo; lo stemma della classe ora si vede in tutti i temi.',
+        'Incantesimi e Azioni più compatti: i dati chiave stanno in una riga sola sotto il nome; il pallino di sincronizzazione è verde solo quando è tutto sincronizzato.',
+      ],
+      en: [
+        'New "😈 Hellfire Club Night" variant: dark panels and parchment text, with animated embers over the backdrop; the class crest now shows in every theme.',
+        'Spells and Actions are more compact: the key data fits in a single line under the name; the sync dot is green only when everything is fully synced.',
+      ],
+    },
+  },
+  {
     versione: '4.137.0',
     voci: {
       it: [
