@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.139.1',
+    voci: {
+      it: [
+        'Vaelion parte con i «Sempre pronti» anche su un dispositivo nuovo, senza salvataggi precedenti.',
+      ],
+      en: [
+        'Vaelion starts with the Sempre pronti set even on a brand-new device with no previous saves.',
+      ],
+    },
+  },
+  {
     versione: '4.139.0',
     voci: {
       it: [

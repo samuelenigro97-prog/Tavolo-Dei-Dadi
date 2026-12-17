@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.139.1] – 2026-12-17
+
+### Corretto
+- Preset «Sempre pronti»: applicato a Vaelion anche al primissimo avvio dell'app (roster predefinito senza salvataggi locali), non solo sui roster caricati da disco o da sync.
+- Test end-to-end allineati al nuovo stato di Vaelion (preset presente dall'avvio, preparati sostituiti).
+
 ## [4.139.0] – 2026-12-17
 
 ### Aggiunto

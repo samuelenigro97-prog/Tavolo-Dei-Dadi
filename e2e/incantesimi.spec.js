@@ -107,9 +107,10 @@ test.describe('Incantesimi', () => {
     const righe = await blocco1.locator('.spell-row').evaluateAll((rows) => rows.map((r) => ({
       nome: [...r.querySelectorAll('button')].find((b) => (b.style.textDecoration || '').includes('underline'))?.textContent?.trim() || '',
       catalogo: (r.textContent || '').includes('Catalogo'),
+      preparato: r.querySelector('button.icona-prepara')?.getAttribute('aria-pressed') === 'true',
       testo: r.textContent || '',
     })));
-    expect(righe.length).toBeGreaterThan(18); // 4 del PG + 18 di catalogo di 1° livello
+    expect(righe.length).toBeGreaterThan(18); // 4 del PG (preparati e noti non preparati) + 18 di catalogo di 1° livello
     expect(righe.some((x) => x.catalogo)).toBe(true);
     expect(righe.every((x) => !/° liv\./.test(x.testo))).toBe(true);
     // Tutti gli incantesimi del PG stanno prima di tutti quelli di catalogo…
@@ -117,8 +118,17 @@ test.describe('Incantesimi', () => {
     expect(righe.slice(0, idxCatalogo).every((x) => !x.catalogo)).toBe(true);
     expect(righe.slice(idxCatalogo).every((x) => x.catalogo)).toBe(true);
     // …e dentro ciascun blocco i nomi sono in ordine alfabetico A-Z.
-    const nomiPg = righe.filter((x) => !x.catalogo).map((x) => x.nome);
-    expect(nomiPg).toEqual([...nomiPg].sort((a, b) => a.localeCompare(b, 'it')));
+    // Gli incantesimi del PG stanno in due sottogruppi: prima i preparati
+    // (A-Z), poi i suoi noti non preparati (A-Z) — con il preset base
+    // «Sempre pronti» (v4.139.0) Vaelion ha anche noti non preparati.
+    const righePg = righe.filter((x) => !x.catalogo);
+    const nomiPrep = righePg.filter((x) => x.preparato).map((x) => x.nome);
+    const nomiNonPrep = righePg.filter((x) => !x.preparato).map((x) => x.nome);
+    expect(nomiPrep).toEqual([...nomiPrep].sort((a, b) => a.localeCompare(b, 'it')));
+    expect(nomiNonPrep).toEqual([...nomiNonPrep].sort((a, b) => a.localeCompare(b, 'it')));
+    const ultimoPrep = righePg.map((x) => x.preparato).lastIndexOf(true);
+    const primoNonPrep = righePg.findIndex((x) => !x.preparato);
+    expect(primoNonPrep === -1 || ultimoPrep < primoNonPrep).toBe(true);
     const nomiCat = righe.filter((x) => x.catalogo).map((x) => x.nome);
     expect(nomiCat).toEqual([...nomiCat].sort((a, b) => a.localeCompare(b, 'it')));
 
@@ -144,11 +154,18 @@ test.describe('Incantesimi', () => {
     // Nel gruppo il disattivo sta sotto tutti i preparati del PG.
     const stato = await blocco1.locator('.spell-row').evaluateAll((rows) => rows.map((r) => ({
       nome: [...r.querySelectorAll('button')].find((b) => (b.style.textDecoration || '').includes('underline'))?.textContent?.trim() || '',
+      catalogo: (r.textContent || '').includes('Catalogo'),
       pressed: r.querySelector('button.icona-prepara')?.getAttribute('aria-pressed') ?? null,
     })));
-    const idxDisattivo = stato.findIndex((x) => x.nome === 'Parola di Guarigione');
+    // Solo le righe del PG: prima tutti i preparati, poi i non preparati
+    // (Parola di Guarigione appena disattivata sta tra questi ultimi).
+    const righePg = stato.filter((x) => !x.catalogo);
+    const idxDisattivo = righePg.findIndex((x) => x.nome === 'Parola di Guarigione');
     expect(idxDisattivo).toBeGreaterThanOrEqual(0);
-    expect(stato.slice(0, idxDisattivo).every((x) => x.pressed !== 'false')).toBe(true);
+    expect(righePg[idxDisattivo].pressed).toBe('false');
+    const ultimoPreparato = righePg.map((x) => x.pressed).lastIndexOf('true');
+    const primoNonPreparato = righePg.findIndex((x) => x.pressed === 'false');
+    expect(primoNonPreparato === -1 || ultimoPreparato < primoNonPreparato).toBe(true);
 
     // I candidati stanno nel gruppo stesso, sotto i non preparati del PG:
     // niente blocco separato «Da preparare», né qui né altrove nella pagina.
@@ -393,8 +410,11 @@ test.describe('Incantesimi', () => {
     const barraPreset = page.getByTestId('preset-incantesimi-bar');
     await expect(barraPreset).toBeVisible();
 
+    // 0. Vaelion parte già con il preset base «Sempre pronti» (v4.139.0): 15 preparati.
+    await expect(barraPreset.getByTestId('preset-incantesimi-chip').filter({ hasText: 'Sempre pronti' })).toContainText('(15)');
+
     // 1. Salva i 15 preparati attuali di Vaelion come preset "Base"
-    await barraPreset.getByRole('button', { name: /Salva i preparati attuali come preset/i }).click();
+    await barraPreset.getByRole('button', { name: /Salva preset/i }).click();
     const input = barraPreset.getByPlaceholder(/Nome preset/i);
     await input.fill('Base');
     await barraPreset.getByRole('button', { name: /^Salva$/ }).click();
@@ -419,8 +439,8 @@ test.describe('Incantesimi', () => {
       const r = JSON.parse(localStorage.getItem('scheda-interattiva:v1'));
       return r.personaggi[r.attivo].presetIncantesimi;
     });
-    expect(salvati).toHaveLength(2);
-    expect(salvati.map((p) => p.nome)).toEqual(['Base', 'Esplorazione']);
+    expect(salvati).toHaveLength(3);
+    expect(salvati.map((p) => p.nome)).toEqual(['Sempre pronti', 'Base', 'Esplorazione']);
 
     // 4. Applica "Base" con un tocco: Parola di Guarigione torna preparata (15/15)
     await chipBase.getByRole('button', { name: /^Base/ }).click();
@@ -429,11 +449,11 @@ test.describe('Incantesimi', () => {
     // 5. Ricarica la pagina: i preset restano presenti nei dati del PG
     await page.reload();
     await chiudiMenuIniziale(page);
-    await expect(page.getByTestId('preset-incantesimi-chip')).toHaveCount(2);
+    await expect(page.getByTestId('preset-incantesimi-chip')).toHaveCount(3);
 
     // 6. Elimina "Esplorazione"
     await page.getByTestId('preset-incantesimi-bar').getByRole('button', { name: /Elimina il preset "Esplorazione"/i }).click();
-    await expect(page.getByTestId('preset-incantesimi-chip')).toHaveCount(1);
+    await expect(page.getByTestId('preset-incantesimi-chip')).toHaveCount(2);
     await expect(page.getByTestId('preset-incantesimi-chip').filter({ hasText: 'Esplorazione' })).toHaveCount(0);
   });
 });

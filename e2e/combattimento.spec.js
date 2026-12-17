@@ -60,7 +60,7 @@ test.describe('Combattimento', () => {
   });
 
   test('chip tempo e gittata visibili nella riga, tocco apre la nuvoletta con i dettagli', async ({ page }) => {
-    for (const [nome, azione, distanza] of [['Inaridire', '1 Azione', '9m'], ['Randello Incantato', 'Azione Bonus', 'Tocco'], ['Morsa del Gelo', '1 Azione', '18m'], ['Parola di Guarigione', 'Azione Bonus', '18m']]) {
+    for (const [nome, azione, distanza] of [['Crescita di Spine', '1 Azione', '45m'], ['Randello Incantato', 'Azione Bonus', 'Tocco'], ['Morsa del Gelo', '1 Azione', '18m'], ['Parola di Guarigione', 'Azione Bonus', '18m']]) {
       const riga = page.locator('tr.attacchi-riga').filter({ hasText: nome });
       await expect(riga.locator('.chip-tempo')).toHaveText(azione);
       await expect(riga.locator('.chip-gittata')).toHaveText(distanza);
@@ -126,7 +126,7 @@ test.describe('Combattimento', () => {
   });
 
   test('un incantesimo a tiro salvezza (Morsa del Gelo) mostra solo la CD, nessun tiro per colpire', async ({ page }) => {
-    for (const nome of ['Morsa del Gelo', 'Inaridire']) {
+    for (const nome of ['Morsa del Gelo', 'Metallo Rovente']) {
       const riga = page.locator('tr.attacchi-riga').filter({ hasText: nome });
       await expect(riga.locator('.badge-tiro-colpire')).toHaveCount(0);
       await expect(riga.locator('.badge-tiro-salvezza')).toHaveText(/Costituzione · CD 17/);

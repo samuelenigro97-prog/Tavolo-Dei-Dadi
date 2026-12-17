@@ -1931,14 +1931,14 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.139.0';
+const APP_VERSION = '4.139.1';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
   const idWendell = 'pg-wendell';
   const idFlyora = 'pg-flyora';
   const idElevorn = 'pg-elevorn';
-  return {
+  const roster = {
     attivo: idVaelion,
     personaggi: {
       [idVaelion]: { ...schedaVuota(), ...normalizeImported(VAELION_JSON) },
@@ -1947,6 +1947,10 @@ function rosterPredefinito() {
       [idElevorn]: { ...schedaVuota(), ...normalizeImported(ELEVORN_JSON) },
     }
   };
+  // Anche al primissimo avvio (nessun salvataggio locale) Vaelion parte col
+  // preset «Sempre pronti» applicato, come sui roster caricati da disco/sync.
+  applicaPresetSempreProntiVaelion(roster);
+  return roster;
 }
 
 function rosterVuoto() {
