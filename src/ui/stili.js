@@ -40,7 +40,12 @@ export const styles = {
   panel: {
     background: C.panel,
     border: `1.5px solid var(--c-bordo-barra, ${C.border})`,
-    borderRadius: 6,
+    // Raggio unico per TUTTE le sezioni (v4.140.3): 14px come blocchi
+    // caratteristiche, riquadri vitali e PF (--raggio-m/--raggio-l).
+    // Prima era 6 e, essendo inline, vinceva sul var(--raggio-l) della
+    // classe .sezione: i pannelli delle sezioni (Competenze, Risorse,
+    // Poteri...) restavano quasi squadrati mentre il resto era a 14.
+    borderRadius: 14,
     padding: 12,
     marginBottom: 8,
     boxSizing: 'border-box',

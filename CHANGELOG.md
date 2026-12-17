@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.140.3] – 2026-12-17
+
+### Cambiato
+- **Angoli delle sezioni uniformati a 14px**: audit dei `border-radius` — le sezioni (`<Sezione>`) usano `styles.panel`, il cui `borderRadius: 6` inline vinceva sulla regola `.sezione { border-radius: var(--raggio-l) }` (14px), così i pannelli di sezione (Competenze, Risorse di Classe, Poteri e le altre sezioni) restavano quasi squadrati mentre blocchi caratteristiche, riquadri vitali e riquadro PF erano già a 14px (`--raggio-m`). Ora `styles.panel` è a 14: stesso raggio ovunque — scheda, incantesimi, poteri, colonne laterali. Restano diversi solo elementi non-sezione (pulsanti e chip `--raggio-s` 3px, badge tondi 50%, modali 12px, barra superiore del personaggio 12px).
+
 ## [4.140.2] – 2026-12-17
 
 ### Corretto

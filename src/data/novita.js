@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.140.3',
+    voci: {
+      it: [
+        'Angoli uniformati: tutte le sezioni ora hanno lo stesso raggio arrotondato (14) dei blocchi caratteristiche e dei riquadri vitali — anche i pannelli Competenze, Risorse di Classe e Poteri, che prima restavano quasi squadrati.',
+      ],
+      en: [
+        'Corners unified: every section now has the same rounded radius (14) as the ability blocks and vital boxes — including the Skills, Class Resources and Powers panels, which used to stay almost square.',
+      ],
+    },
+  },
+  {
     versione: '4.140.2',
     voci: {
       it: [
