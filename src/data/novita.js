@@ -5,6 +5,19 @@
 
 export const NOVITA = [
   {
+    versione: '4.140.4',
+    voci: {
+      it: [
+        'Cronologia dei tiri riparata: ora si salva sul dispositivo e non si azzera più quando la pagina si ricarica o l\'app si riavvia — i tiri restano lì dove li hai lasciati.',
+        'Il riquadro con l\'esito del tiro ora è un tutt\'uno con la barra superiore: attaccato sotto di essa, senza spazio vuoto in mezzo.',
+      ],
+      en: [
+        'Roll history fixed: it is now saved on the device and no longer resets when the page reloads or the app restarts — your rolls stay where you left them.',
+        'The roll result box is now one piece with the top bar: attached right under it, with no empty gap in between.',
+      ],
+    },
+  },
+  {
     versione: '4.140.3',
     voci: {
       it: [

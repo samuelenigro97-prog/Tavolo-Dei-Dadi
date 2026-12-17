@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.140.4] – 2026-12-17
+
+### Corretto
+- **Cronologia dei tiri che si azzerava**: lo `storico` dei tiri era solo uno stato in memoria (`useState([])`), mai salvato: a ogni ricarica della pagina, riavvio della PWA o aggiornamento dell'app la cronologia ripartiva da zero, e i tiri fatti prima sparivano (restavano solo gli ultimi, es. Turno/Iniziativa/Acrobazia dopo un aggiornamento). I tiri in sé venivano registrati correttamente da tutti i percorsi (dadi rapidi, formula personalizzata, tiri dalla scheda — verificati uno a uno). Ora la cronologia è persistita in `localStorage` (`scheda-interattiva:storico-tiri`, max 60 voci come prima) e si ritrova intatta alla riapertura; «Svuota» la azzera anche dal salvataggio.
+
+### Cambiato
+- **Riquadro esito tiro tutt'uno con la barra superiore**: il banner del tiro (`.barra-tiro`) era un box separato sotto la barra, con un vuoto visibile in mezzo (margine della barra 10px coperto solo in parte dal -9px del banner, ombre su entrambi i lati del contatto). Ora il margine negativo (-11px) copre il margine della barra e si infila 1px sotto il suo bordo inferiore (la barra ha z-index più alto): il riquadro nasce da dietro il bordo della barra, con lo stesso sfondo, lo stesso colore di bordo e lo stesso blur; niente bordo superiore né raggio in alto (resta 12px solo sotto) e ombra solo verso il basso. Vale per ogni esito mostrato lì (tiri d20, danni, tiri liberi e formule).
+
 ## [4.140.3] – 2026-12-17
 
 ### Cambiato

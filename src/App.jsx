@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.140.3';
+const APP_VERSION = '4.140.4';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -3591,7 +3591,19 @@ export default function App() {
   }, [nuvolettaCorrezioni]);
   const [espressioneLibera, setEspressioneLibera] = useState('');
   const [erroreEspressione, setErroreEspressione] = useState(false);
-  const [storico, setStorico] = useState([]);
+  // Cronologia dei tiri: salvata in locale (come tema e preset), cosi NON
+  // si azzera a ogni ricarica della pagina o riavvio della PWA — prima era
+  // solo in memoria e Samuele la ritrovava vuota dopo ogni aggiornamento
+  // dell'app o riapertura, come se non funzionasse.
+  const [storico, setStorico] = useState(() => {
+    try {
+      const s = JSON.parse(localStorage.getItem('scheda-interattiva:storico-tiri') || '[]');
+      return Array.isArray(s) ? s.slice(0, 60) : [];
+    } catch { return []; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem('scheda-interattiva:storico-tiri', JSON.stringify(storico)); } catch { /* niente */ }
+  }, [storico]);
   const [mostraDadiModal, setMostraDadiModal] = useState(false);
   const [mostraMenuHubMobile, setMostraMenuHubMobile] = useState(false);
   const [mostraIspirazioneBgModal, setMostraIspirazioneBgModal] = useState(false);

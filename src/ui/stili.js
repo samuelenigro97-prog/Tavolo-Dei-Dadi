@@ -114,7 +114,7 @@ export const styles = {
     border: '1.5px solid var(--c-bordo-barra, var(--c-border))',
     borderRadius: '0 0 12px 12px',
     padding: '8px 16px 8px 12px',
-    margin: '0 auto 10px',
+    margin: '-11px auto 10px',
     display: 'flex',
     flexDirection: 'column',
     boxShadow: '0 4px 20px rgba(0, 0, 0, 0.16), 0 1px 4px rgba(0, 0, 0, 0.08)',
@@ -2456,15 +2456,21 @@ tbody tr:hover, .riga-azione:hover {
   z-index: 1100 !important;
   width: fit-content !important;
   max-width: min(540px, calc(100% - 16px)) !important;
-  margin: -9px auto 10px !important;
-  padding: 8px 16px 8px 12px !important;
+  /* Tutt'uno con la barra superiore (v4.140.4): il margine negativo copre
+     il margin-bottom della barra (10px) e si infila 1px sotto il suo bordo
+     inferiore — la barra ha z-index piu alto, quindi il banner sembra
+     nascere da dietro il suo bordo: niente vuoto ne linea di stacco.
+     Sfondo, colore del bordo e blur sono gli stessi della barra; niente
+     bordo superiore ne raggio in alto; l'ombra pesa solo verso il basso. */
+  margin: -11px auto 10px !important;
+  padding: 9px 16px 8px 12px !important;
   backdrop-filter: blur(14px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
   background: color-mix(in srgb, var(--c-panel) 96%, transparent) !important;
   border: 1.5px solid var(--c-bordo-barra, var(--c-border)) !important;
   border-top: none !important;
   border-radius: 0 0 12px 12px !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.16), 0 1px 4px rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 14px 24px -12px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.10) !important;
   animation: tiro-da-barra 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
   will-change: transform, opacity;
 }
@@ -2483,7 +2489,7 @@ tbody tr:hover, .riga-azione:hover {
 @media (max-width: 768px) {
   .barra-tiro {
     top: 38px !important;
-    margin: -7px auto 8px !important;
+    margin: -11px auto 8px !important;
   }
 }
 /* testata: titolo centrato in alto, i due gruppi di pulsanti sotto (ciascuno una
