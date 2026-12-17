@@ -63,7 +63,7 @@ export const ARTEFICE = {
     {nome: 'Ritorno dell\'Arma', desc: 'Arma con proprietà lancio ottiene +1 e ritorna in mano subito dopo l\'attacco.'}
   ],
   incantesimi: {
-    trucchetti: ['Fiamma Creata', 'Guida', 'Lama Booming', 'Lama di Fiamma Verde', 'Luce', 'Mano Magica', 'Messaggio', 'Prestidigitazione', 'Raggio di Gelo', 'Rattoppo', 'Resistenza', 'Scossa', 'Sferzata Spinale', 'Spruzzo Velenoso', 'Trucco della Corda'],
+    trucchetti: ['Fiamma Creata', 'Guida', 'Lama Booming', 'Lama Verdefiamma', 'Luce', 'Mano Magica', 'Messaggio', 'Prestidigitazione', 'Raggio di Gelo', 'Rattoppo', 'Resistenza', 'Scossa', 'Sferzata Spinale', 'Spruzzo Velenoso', 'Trucco della Corda'],
     livello_1: ['Allarme', 'Assorbire Elementi', 'Caduta Morbida', 'Camuffare Se Stesso', 'Cura Ferite', 'Falso Vita', 'Identificare', 'Individuazione della Magia', 'Passo Veloce', 'Purificare Cibo e Bevande', 'Santuario', 'Scattare', 'Saltare', 'Unto'],
     // Livelli successivi
   }

@@ -59,7 +59,7 @@ test('Flyora (5.5): tratti dell\'Elfo 2024, nessuna competenza con la spada cort
 
 test('Lyrian (5.0): incantesimi del Warlock/Lama Iettatrice, giavellotto con la Forza', () => {
   const colpo = LYRIAN_JSON.incantesimiLista.find((i) => i.livello === 1 && i.nome !== 'Scudo');
-  assert.equal(colpo.nome, 'Colpo Irato'); // Wrathful Smite: lista estesa della Lama Iettatrice
+  assert.equal(colpo.nome, 'Punizione Collerica'); // Wrathful Smite: lista estesa della Lama Iettatrice
   assert.ok(datiIncantesimo(colpo.nome));
   const giav = LYRIAN_JSON.attacchi.find((a) => /giavellotto/i.test(a.nome));
   assert.equal(giav.bonus, mod(10) + 3);

@@ -678,7 +678,7 @@ export const LYRIAN_JSON = {
     { id: 'ly-inc-01', nome: 'Deflagrazione Occulta', livello: 0, preparato: true },
     { id: 'ly-inc-02', nome: 'Prestidigitazione', livello: 0, preparato: true },
     { id: 'ly-inc-11', nome: 'Scudo', livello: 1, preparato: true },
-    { id: 'ly-inc-12', nome: 'Colpo Irato', livello: 1, preparato: true, conc: true }
+    { id: 'ly-inc-12', nome: 'Punizione Collerica', livello: 1, preparato: true, conc: true }
   ],
   maxTrucchetti: 2,
   maxIncantesimi: 2,

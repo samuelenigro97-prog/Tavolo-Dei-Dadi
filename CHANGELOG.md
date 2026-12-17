@@ -1,5 +1,14 @@
 # Changelog
 
+## [4.140.1] – 2026-12-17
+
+### Cambiato
+- **Medaglione personaggio in Hellfire Notte**: la targa stemma in alto (nome del PG, classe, edizione) passa dalla pergamena chiara (#f3e7c6) al vetro scuro smerigliato dei pannelli Notte — fondo `color-mix(in srgb, var(--c-panel) 60%, transparent)` con bagliore brace e `backdrop-filter: blur(16px) saturate(1.2)`. Bordo invariato; nome ed edizione in crema #f6ead0, nome classe schiarito verso il crema, medaglione circolare su vetro scuro con icona di classe schiarita. In Hellfire Giorno la targa resta pergamena, coerente coi pannelli chiari.
+- **Titoli di sezione Magia ingranditi**: «Trucchetti» e «Incantesimi» da fontSize 12 a 20 (×1,67), stesso font titoli (Pirata One in Hellfire) e stesso colore; invariate le intestazioni di livello.
+
+### Corretto
+- **Nomi incantesimi ufficiali italiani 2014**: controllo completo del catalogo contro i nomi ufficiali dell'edizione 2014 (Manuale del Giocatore, Guida Omnicomprensiva di Xanathar, Calderone Omnicomprensivo di Tasha). «Chiamare il Fulmine» diventa «Invocare il Fulmine»; corretti tra gli altri Dardo di Fuoco, Fiotto Acido, Dardo di Caos, Miscela Caustica di Tasha, Scudiscio Mentale di Tasha, le sei Punizioni del paladino (Incandescente, Tonante, Collerica, Marchiante, Accecante, Demoralizzante), Corona di Stelle, Lama d'Ombra, Parola Radiosa, Rombo di Tuono, Lenza Elettrizzante, Lama Roboante, Lama Verdefiamma, Scheggia della Mente, Turbine di Spade, Evoca Folletto, Evoca Non Morto, Evoca Bestia d'Ombra, Evoca Immondo, Lama del Disastro, Frecce Infuocate, Regressione Mentale, Parola del Potere Stordire, Modellare Acqua, Controllare Fiamme. I vecchi nomi restano riconosciuti come alias: schede e preset salvati continuano a funzionare, e il preset «Sempre pronti» di Vaelion usa il nome corretto.
+
 ## [4.140.0] – 2026-12-17
 
 ### Cambiato

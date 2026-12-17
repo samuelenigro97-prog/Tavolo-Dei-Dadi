@@ -5,6 +5,19 @@
 
 export const NOVITA = [
   {
+    versione: '4.140.1',
+    voci: {
+      it: [
+        'Nomi degli incantesimi allineati ai nomi ufficiali italiani 2014: «Chiamare il Fulmine» diventa «Invocare il Fulmine», corrette anche le Punizioni del paladino e vari nomi da Xanathar e Tasha. Le schede salvate con i vecchi nomi continuano a funzionare.',
+        'Medaglione del personaggio in Hellfire Notte: la targa in alto con nome e classe diventa vetro scuro smerigliato come gli altri pannelli Notte, bordo dorato invariato e testi in crema (in Giorno resta la pergamena). Titoli «Trucchetti» e «Incantesimi» nella vista Magia ingranditi, da 12 a 20.',
+      ],
+      en: [
+        'Spell names aligned to the official Italian 2014 names: "Chiamare il Fulmine" is now "Invocare il Fulmine", paladin Smites and several Xanathar/Tasha names fixed too. Saved sheets with the old names keep working.',
+        'Character medallion in Hellfire Night: the top plaque with name and class becomes dark frosted glass like the other Night panels, gold border unchanged and cream text (in Day it stays parchment). "Trucchetti" and "Incantesimi" headings in the Magic view enlarged, from 12 to 20.',
+      ],
+    },
+  },
+  {
     versione: '4.140.0',
     voci: {
       it: [
@@ -2051,7 +2064,7 @@ export const NOVITA = [
         'Specie per edizione (nella 5.0 nani, gnomi e halfling hanno 7,5 m; gli elfi 5.5 hanno il Lignaggio Elfico) e personaggi d\'esempio ricontrollati: attacchi di Vaelion con i Guanti della Forza Orchesca, arco corto di Wendell 1d6, tratti 2024 di Flyora, incantesimo di Lyrian dalla lista giusta.',
         'Altre regole per edizione: condizioni 5.0/5.5 (Afferrato, Incapacitato, Invisibile, Stordito…, con gli effetti nel tooltip dei chip), Sensi Primordiali del Ranger 5.0 costa uno slot (niente contatore), Colpo Accurato 5.5 fa danni extra solo dal 5° livello, testi inglesi degli incantesimi per edizione, tabelle delle sottoclassi 5.0/5.5 separate.',
         'Assorbire Elementi, Marchio del Cacciatore, Maledizione e Dardo Incantato non mostrano più un tiro per colpire che non fanno.',
-        'Stregone con dado vita d6 (era d8) e Stregoneria Esplosiva come trucchetto da 1d8 (prima aveva i dati di Onda di Caos).',
+        'Stregone con dado vita d6 (era d8) e Stregoneria Esplosiva come trucchetto da 1d8 (prima aveva i dati di Dardo di Caos).',
       ],
       en: [
         'Bonus Actions fills itself: cantrips and spells with a "Bonus Action" casting time (e.g. Shillelagh, Healing Word) appear there instead of in Combat.',

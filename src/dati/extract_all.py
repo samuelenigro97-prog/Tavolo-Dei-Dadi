@@ -145,8 +145,8 @@ with open(os.path.join(out_dir, 'tratti-opzionali-tasha.js'), 'w') as f:
 
 # 4. INCANTESIMI
 incantesimi_js = """export const INCANTESIMI_TASHA = [
-  { nome: 'Lama Booming (Lama Rombante)', livello: 0, scuola: 'Invocazione', tempo: '1 azione', gittata: 'Mischia', componenti: 'S, M', durata: '1 round', desc: 'Attacchi e se il bersaglio si muove subisce danni.', classi: ['Mago', 'Stregone', 'Warlock', 'Artefice'] },
-  { nome: 'Lama di Fiamma Verde', livello: 0, scuola: 'Invocazione', tempo: '1 azione', gittata: 'Mischia', componenti: 'S, M', durata: 'Istantanea', desc: 'Attacchi e fuoco salta su un altro nemico.', classi: ['Mago', 'Stregone', 'Warlock', 'Artefice'] },
+  { nome: 'Lama Booming (Lama Roboante)', livello: 0, scuola: 'Invocazione', tempo: '1 azione', gittata: 'Mischia', componenti: 'S, M', durata: '1 round', desc: 'Attacchi e se il bersaglio si muove subisce danni.', classi: ['Mago', 'Stregone', 'Warlock', 'Artefice'] },
+  { nome: 'Lama Verdefiamma', livello: 0, scuola: 'Invocazione', tempo: '1 azione', gittata: 'Mischia', componenti: 'S, M', durata: 'Istantanea', desc: 'Attacchi e fuoco salta su un altro nemico.', classi: ['Mago', 'Stregone', 'Warlock', 'Artefice'] },
   { nome: 'Armatura di Agathys', livello: 1, scuola: 'Abiurazione', tempo: '1 azione', gittata: 'Personale', componenti: 'V, S, M', durata: '1 ora', desc: 'PF temporanei e danni a chi ti attacca in mischia.', classi: ['Warlock', 'Paladino (Conquista)'] }
 ];
 """

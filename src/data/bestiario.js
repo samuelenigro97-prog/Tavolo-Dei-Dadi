@@ -1420,7 +1420,7 @@ export const EVOCAZIONI = [
       'Passo fatato (Azione bonus): si teletrasporta fino a 9 m e attiva un effetto a scelta tra Furia (vantaggio al prossimo attacco), Inganno (diventa invisibile) o Mirra (crea oscurità inebriante).',
     ],
     azioni: ['Spada corta: bonus attacco incantesimi, 1d6+3 + livello slot danni perforanti + 1d6 danni da forza.'],
-    note: 'Incantesimo Evoca Fatato (3° livello).',
+    note: 'Incantesimo Evoca Folletto (3° livello).',
   },
   {
     nome: 'Spirito dell’Ombra (Tasha)', nomeEn: 'Shadow Spirit (Summon Shadowspawn)', tipo: 'Mostruosità (Evocazione Tasha)',

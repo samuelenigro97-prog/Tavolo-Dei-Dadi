@@ -354,7 +354,7 @@ export function autoIdratazionePersonaggioPredefinito(s, id) {
  *  Samuele, 2026-12-16), coi nomi canonici del catalogo dell'app. */
 export const PRESET_SEMPRE_PRONTI_VAELION = [
   'Evocare Animali', 'Evocare Creature Boschive', 'Evocare Elementale', 'Metamorfosi',
-  'Dissolvi Magie', 'Crescita Vegetale', 'Chiamare il Fulmine', 'Libertà di Movimento',
+  'Dissolvi Magie', 'Crescita Vegetale', 'Invocare il Fulmine', 'Libertà di Movimento',
   'Cura Ferite di Massa', 'Parola di Guarigione', 'Ristorare Inferiore', 'Passare Senza Tracce',
   'Metallo Rovente', 'Crescita di Spine', 'Intralciare',
 ];

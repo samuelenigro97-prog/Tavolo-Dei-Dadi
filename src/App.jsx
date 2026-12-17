@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.140.0';
+const APP_VERSION = '4.140.1';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -15642,7 +15642,7 @@ export default function App() {
                           </span>
                         )}
                       </div>
-                      <h3 style={{ ...styles.panelTitle, margin: 0, padding: 0, color: C.ink, textAlign: 'center', justifySelf: 'center', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+                      <h3 style={{ ...styles.panelTitle, margin: 0, padding: 0, color: C.ink, textAlign: 'center', justifySelf: 'center', fontSize: 20, textTransform: 'uppercase', letterSpacing: 0.6 }}>
                         {t('spell.trucchetti')}
                       </h3>
                       <div style={{ justifySelf: 'end', display: 'inline-flex', alignItems: 'center', gap: 6 }} onClick={(e) => e.stopPropagation()}>
@@ -15671,7 +15671,7 @@ export default function App() {
                     {maxLiv >= 1 && (
                       <div className="sottosezione-titolo" style={{ display: 'grid', gridTemplateColumns: 'minmax(28px, 1fr) auto minmax(28px, 1fr)', alignItems: 'center', columnGap: 6, marginTop: 18, marginBottom: 8 }}>
                         <div />
-                        <h3 style={{ ...styles.panelTitle, margin: 0, padding: 0, color: C.ink, textAlign: 'center', justifySelf: 'center', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+                        <h3 style={{ ...styles.panelTitle, margin: 0, padding: 0, color: C.ink, textAlign: 'center', justifySelf: 'center', fontSize: 20, textTransform: 'uppercase', letterSpacing: 0.6 }}>
                           {t('spell.incantesimi')}
                         </h3>
                         {/* Il conteggio "Preparati" è sceso nell'intestazione del 1° Livello qui

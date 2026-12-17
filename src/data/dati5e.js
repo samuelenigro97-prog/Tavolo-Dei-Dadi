@@ -2752,9 +2752,9 @@ export const INCANTESIMI_FONTI = {
   'Evoca Aberrazione': 'tasha', 'Evoca Bestia': 'tasha', 'Evoca Celestiale': 'tasha',
   'Evoca Costrutto': 'tasha', 'Evoca Elementale': 'tasha', 'Evoca Folletto': 'tasha',
   'Evoca Immondo': 'tasha', 'Evoca Spirito dell’Ombra': 'tasha', 'Evoca Spirito dell\'Ombra': 'tasha',
-  'Evoca Non Morto': 'tasha', 'Calderone Caustico di Tasha': 'tasha', 'Frusta Mentale di Tasha': 'tasha',
+  'Evoca Non Morto': 'tasha', 'Miscela Caustica di Tasha': 'tasha', 'Scudiscio Mentale di Tasha': 'tasha',
   'Aspetto Ultraterreno di Tasha': 'tasha', 'Lama del Disastro': 'tasha', 'Sudario Spirituale': 'tasha',
-  'Spada dell’Inganno': 'tasha', 'Scheggia Mentale': 'tasha', 'Sogno del Velo Blu': 'tasha',
+  'Spada dell’Inganno': 'tasha', 'Scheggia della Mente': 'tasha', 'Sogno del Velo Blu': 'tasha',
 
   // Xanathar's Guide to Everything (XGtE)
   'Assorbire Elementi': 'xanathar', 'Dardo del Caos': 'xanathar', 'Catapulta': 'xanathar',
@@ -2764,7 +2764,7 @@ export const INCANTESIMI_FONTI = {
   'Alba': 'xanathar', 'Arma Sacra': 'xanathar', 'Drago Illusorio': 'xanathar',
   'Oscurità Esasperante': 'xanathar', 'Tempio degli Dei': 'xanathar', 'Corona di Stelle': 'xanathar',
   'Rintocco dei Morti': 'xanathar', 'Infestazione': 'xanathar', 'Ferinità Primordiale': 'xanathar',
-  'Parola di Radiosità': 'xanathar', 'Dardo Psichico': 'xanathar', 'Trasferimento Vitale': 'xanathar',
+  'Parola Radiosa': 'xanathar', 'Dardo Psichico': 'xanathar', 'Trasferimento Vitale': 'xanathar',
 
   // Fizban's Treasury of Dragons (FTD)
   'Evoca Spirito Draconico': 'fizban_mm', 'Passo di Ashardalon': 'fizban_mm',

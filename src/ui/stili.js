@@ -3410,6 +3410,35 @@ tbody tr:hover, .riga-azione:hover {
   backdrop-filter: blur(16px) saturate(1.2);
 }
 
+/* Medaglione personaggio in Hellfire Notte (v4.140.1): la targa stemma
+   lascia la pergamena chiara e prende lo stesso vetro scuro smerigliato
+   dei pannelli Notte (fondo pannello al 60% + blur), cosi l'intestazione
+   della scheda e coerente col resto della schermata. Il bordo resta
+   quello dorato/di classe invariato; i testi passano a crema pergamena
+   e l'accento di classe viene schiarito per restare leggibile sul
+   fondo scuro. In Hellfire Giorno la targa resta pergamena, coerente
+   coi pannelli chiari del tema giorno. */
+:root[data-preset="hellfire"][data-tema="scuro"] .hellfire-stemma {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 110, 40, 0.14), rgba(0, 0, 0, 0) 55%),
+    color-mix(in srgb, var(--c-panel) 60%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+}
+:root[data-preset="hellfire"][data-tema="scuro"] .hellfire-stemma-medaglione {
+  background: radial-gradient(circle at 50% 32%, rgba(249, 240, 218, 0.18) 0%, rgba(0, 0, 0, 0.28) 80%);
+  color: color-mix(in srgb, var(--hf-acc, #8c2b1d) 50%, #f9f0da);
+}
+:root[data-preset="hellfire"][data-tema="scuro"] .hellfire-stemma-nome select,
+:root[data-preset="hellfire"][data-tema="scuro"] .hellfire-stemma-nome-testo,
+:root[data-preset="hellfire"][data-tema="scuro"] .hellfire-stemma-nome-input,
+:root[data-preset="hellfire"][data-tema="scuro"] .hellfire-stemma-edizione {
+  color: #f6ead0;
+}
+:root[data-preset="hellfire"][data-tema="scuro"] .hellfire-stemma-classe {
+  color: color-mix(in srgb, var(--hf-acc, #8c2b1d) 45%, #f9f0da);
+}
+
 /* Etichette piccole e funzionali in IM Fell English SC con Hellfire e
    Hellfire Notte; Pirata One resta solo ai titoli grandi (nome del
    personaggio, classe nel medaglione, titoli principali). */
