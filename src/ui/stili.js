@@ -103,23 +103,16 @@ export const styles = {
     clipPath: 'polygon(0% 0%, 100% 0%, 100% 62%, 50% 100%, 0% 62%)',
     border: `1px solid ${C.border}`,
   },
-  // Barra del tiro (sticky centrata sotto la barra fissa, a misura del contenuto)
+  // Barra del tiro (v4.140.5): seconda riga DENTRO la barra superiore,
+  // stesso contenitore — niente sfondo/bordo/ombra/backdrop propri (sono
+  // quelli della barra): solo il contenuto centrato.
   rollBar: {
-    position: 'sticky',
-    top: 'max(42px, calc(env(safe-area-inset-top) + 38px))',
-    zIndex: 1100,
-    width: 'fit-content',
-    maxWidth: 'min(540px, calc(100% - 16px))',
-    background: 'color-mix(in srgb, var(--c-panel, #24201d) 96%, transparent)',
-    border: '1.5px solid var(--c-bordo-barra, var(--c-border))',
-    borderRadius: '0 0 12px 12px',
-    padding: '8px 16px 8px 12px',
-    margin: '-11px auto 10px',
     display: 'flex',
     flexDirection: 'column',
-    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.16), 0 1px 4px rgba(0, 0, 0, 0.08)',
-    backdropFilter: 'blur(14px) saturate(140%)',
-    WebkitBackdropFilter: 'blur(14px) saturate(140%)',
+    alignItems: 'center',
+    width: '100%',
+    boxSizing: 'border-box',
+    padding: '3px 8px 5px',
   },
   dado: (rolling, crit, fumble, facce = 20) => {
     let clipPath = 'polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%)'; // default d20 hexagon
@@ -1711,7 +1704,7 @@ tbody tr:hover, .riga-azione:hover {
 .griglia-scheda {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .griglia-scheda > * { min-width: 0; }
 /* Blocco "Privilegi & Talenti" sotto la Magia: i due box privilegi affiancati,
@@ -1735,7 +1728,7 @@ tbody tr:hover, .riga-azione:hover {
      (es. con il riquadro Poteri) scende sotto, senza stirare i riquadri delle
      altre due colonne, che restano alla loro altezza naturale e allineate fra loro. */
   grid-template-rows: auto minmax(0, 1fr);
-  column-gap: 14px;
+  column-gap: 12px;
   row-gap: 12px;
   align-items: stretch;
 }
@@ -1744,16 +1737,16 @@ tbody tr:hover, .riga-azione:hover {
   grid-row: 1 / span 2;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 }
 .profilo-col-sinistra .profilo-poteri-box {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   display: flex;
   flex-direction: column;
 }
 .profilo-col-sinistra .profilo-poteri-box > .sezione {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   margin-bottom: 0 !important;
 }
 .profilo-main {
@@ -1761,7 +1754,7 @@ tbody tr:hover, .riga-azione:hover {
   grid-row: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 12px;
   min-width: 0;
   height: 100%;
@@ -1771,11 +1764,17 @@ tbody tr:hover, .riga-azione:hover {
   grid-row: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 12px;
   min-width: 0;
   height: 100%;
 }
+
+/* Spaziature uniformi nella Scheda (v4.140.5): dentro le griglie della
+   scheda le sezioni NON sommano il loro margin-bottom (8px) al gap della
+   colonna — un solo valore di distanza ovunque: 12px, in verticale e in
+   orizzontale, tra sezioni e tra card. */
+.profilo-griglia .sezione, .griglia-scheda > .sezione { margin-bottom: 0 !important; }
 
 /* Tier 1: Sinistra (Ritratto con proporzione verticale rettangolare 3:4), Centro (Anagrafica + Punti Vita), Destra (Forza + Des + Cos) */
 .ritratto-tier-1 {
@@ -2311,14 +2310,8 @@ tbody tr:hover, .riga-azione:hover {
     opacity: 0;
     transition-delay: 0s;
   }
-  :root[data-barra-a-scomparsa="si"] .barra-tiro {
-    top: 9px !important;
-    margin: -7px auto 10px !important;
-    border-top: none !important;
-    border-top-left-radius: 0 !important;
-    border-top-right-radius: 0 !important;
-    animation: tiro-da-barra 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
-  }
+  /* Il banner del tiro vive DENTRO la barra (v4.140.5): quando la barra
+     si nasconde/mostra lo segue da solo, nessuna regola propria. */
 }
 @keyframes tiro-da-barra {
   0% { opacity: 0; transform: translateY(-100%); }
@@ -2450,29 +2443,16 @@ tbody tr:hover, .riga-azione:hover {
 @media (prefers-reduced-motion: reduce) {
   :root[data-barra-a-scomparsa="si"] .combat-tracker-fisso { transition: none !important; }
 }
+/* Esito del tiro DENTRO la barra superiore (v4.140.5): il banner e' la
+   seconda riga della barra stessa — stesso contenitore, stesso sfondo,
+   stesso bordo esterno, stessa ombra. Qui resta solo la comparsa morbida:
+   niente position sticky, sfondo, bordo, ombra o margini negativi propri. */
 .barra-tiro {
-  position: sticky !important;
-  top: 42px !important;
-  z-index: 1100 !important;
-  width: fit-content !important;
-  max-width: min(540px, calc(100% - 16px)) !important;
-  /* Tutt'uno con la barra superiore (v4.140.4): il margine negativo copre
-     il margin-bottom della barra (10px) e si infila 1px sotto il suo bordo
-     inferiore — la barra ha z-index piu alto, quindi il banner sembra
-     nascere da dietro il suo bordo: niente vuoto ne linea di stacco.
-     Sfondo, colore del bordo e blur sono gli stessi della barra; niente
-     bordo superiore ne raggio in alto; l'ombra pesa solo verso il basso. */
-  margin: -11px auto 10px !important;
-  padding: 9px 16px 8px 12px !important;
-  backdrop-filter: blur(14px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
-  background: color-mix(in srgb, var(--c-panel) 96%, transparent) !important;
-  border: 1.5px solid var(--c-bordo-barra, var(--c-border)) !important;
-  border-top: none !important;
-  border-radius: 0 0 12px 12px !important;
-  box-shadow: 0 14px 24px -12px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.10) !important;
-  animation: tiro-da-barra 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
-  will-change: transform, opacity;
+  animation: tiro-in-barra 0.25s ease-out;
+}
+@keyframes tiro-in-barra {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Banner di Forma Selvatica / Metamorfosi aperta: bordi, raggio e ombre allineati alla barra in alto */
@@ -2485,12 +2465,6 @@ tbody tr:hover, .riga-azione:hover {
   background: color-mix(in srgb, var(--c-panel) 96%, transparent) !important;
   animation: banner-apri-dolce 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   will-change: transform, opacity;
-}
-@media (max-width: 768px) {
-  .barra-tiro {
-    top: 38px !important;
-    margin: -11px auto 8px !important;
-  }
 }
 /* testata: titolo centrato in alto, i due gruppi di pulsanti sotto (ciascuno una
    griglia ordinata). Su desktop MOLTO largo i pulsanti passano in colonna a
@@ -3388,6 +3362,22 @@ tbody tr:hover, .riga-azione:hover {
   letter-spacing: 0.6px;
 }
 
+/* Nome esattamente al centro della barra selettore (v4.140.5): griglia
+   minmax(0,1fr) auto minmax(0,1fr) — medaglione+classe a sinistra, badge
+   edizione a destra, nome nella colonna centrale: il centro del nome e'
+   il centro vero della barra, qualunque sia la larghezza dei due lati,
+   su desktop e su mobile. La linea decorativa in questa barra sparisce:
+   stava fra medaglione e nome e con la griglia non ha una colonna sua. */
+.hellfire-stemma-selettore {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+}
+.hellfire-stemma-selettore .hellfire-stemma-medaglione-box { justify-self: start; }
+.hellfire-stemma-selettore .hellfire-stemma-linea { display: none; }
+.hellfire-stemma-selettore .hellfire-stemma-nome { justify-self: center; max-width: min(520px, 54vw); }
+.hellfire-stemma-selettore .hellfire-stemma-edizione { justify-self: end; }
+
 
 /* Hellfire Club Notte: riquadri vitali e blocchi caratteristica in vetro
    scuro, come i pannelli (v4.140.0). La regola pergamena chiara di
@@ -3558,5 +3548,114 @@ tbody tr:hover, .riga-azione:hover {
 @media (prefers-reduced-motion: reduce) {
   .hellfire-braci { animation: none !important; }
 }
+
+/* Particelle ambientali per tutte le ambientazioni (v4.140.5): un solo
+   livello fisso a tutto schermo, stesso principio leggero delle braci
+   Hellfire (solo background-position e opacity animate, nessun repaint
+   pesante). Ogni ambientazione ha il suo tipo, coerente con la scena.
+   Spente con le animazioni statiche e con prefers-reduced-motion. */
+.sfondo-particelle {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; background-repeat: repeat;
+}
+.particelle-braci {
+  opacity: 0.45; background-size: 300px 300px;
+  background-image:
+    radial-gradient(2px 2px at 24px 40px, rgba(255, 150, 60, 0.85) 50%, rgba(255, 150, 60, 0) 52%),
+    radial-gradient(1.6px 1.6px at 140px 110px, rgba(255, 110, 45, 0.8) 50%, rgba(255, 110, 45, 0) 52%),
+    radial-gradient(2.4px 2.4px at 80px 190px, rgba(255, 185, 95, 0.7) 50%, rgba(255, 185, 95, 0) 52%),
+    radial-gradient(1.6px 1.6px at 210px 230px, rgba(255, 125, 55, 0.8) 50%, rgba(255, 125, 55, 0) 52%),
+    radial-gradient(2px 2px at 255px 70px, rgba(255, 165, 75, 0.7) 50%, rgba(255, 165, 75, 0) 52%);
+}
+.particelle-polvere {
+  opacity: 0.35; background-size: 300px 300px;
+  background-image:
+    radial-gradient(1.6px 1.6px at 30px 60px, rgba(235, 215, 175, 0.8) 50%, rgba(235, 215, 175, 0) 52%),
+    radial-gradient(1.2px 1.2px at 120px 150px, rgba(235, 215, 175, 0.7) 50%, rgba(235, 215, 175, 0) 52%),
+    radial-gradient(1.8px 1.8px at 200px 90px, rgba(235, 215, 175, 0.75) 50%, rgba(235, 215, 175, 0) 52%),
+    radial-gradient(1.2px 1.2px at 260px 210px, rgba(235, 215, 175, 0.7) 50%, rgba(235, 215, 175, 0) 52%),
+    radial-gradient(1.5px 1.5px at 90px 250px, rgba(235, 215, 175, 0.75) 50%, rgba(235, 215, 175, 0) 52%);
+}
+.particelle-lucciole {
+  opacity: 0.55; background-size: 300px 300px;
+  background-image:
+    radial-gradient(2px 2px at 40px 80px, rgba(190, 255, 130, 0.9) 50%, rgba(190, 255, 130, 0) 52%),
+    radial-gradient(1.6px 1.6px at 150px 200px, rgba(255, 240, 150, 0.85) 50%, rgba(255, 240, 150, 0) 52%),
+    radial-gradient(2.2px 2.2px at 230px 120px, rgba(170, 255, 120, 0.8) 50%, rgba(170, 255, 120, 0) 52%),
+    radial-gradient(1.6px 1.6px at 90px 260px, rgba(255, 240, 150, 0.8) 50%, rgba(255, 240, 150, 0) 52%),
+    radial-gradient(2px 2px at 275px 40px, rgba(190, 255, 130, 0.85) 50%, rgba(190, 255, 130, 0) 52%);
+}
+.particelle-spore {
+  opacity: 0.4; background-size: 300px 300px;
+  background-image:
+    radial-gradient(2px 2px at 50px 100px, rgba(160, 220, 130, 0.8) 50%, rgba(160, 220, 130, 0) 52%),
+    radial-gradient(1.6px 1.6px at 170px 60px, rgba(190, 230, 150, 0.75) 50%, rgba(190, 230, 150, 0) 52%),
+    radial-gradient(2.4px 2.4px at 240px 180px, rgba(150, 210, 120, 0.7) 50%, rgba(150, 210, 120, 0) 52%),
+    radial-gradient(1.6px 1.6px at 110px 230px, rgba(190, 230, 150, 0.75) 50%, rgba(190, 230, 150, 0) 52%),
+    radial-gradient(2px 2px at 285px 270px, rgba(160, 220, 130, 0.8) 50%, rgba(160, 220, 130, 0) 52%);
+}
+.particelle-bolle {
+  opacity: 0.4; background-size: 300px 300px;
+  background-image:
+    radial-gradient(2.2px 2.2px at 35px 120px, rgba(170, 235, 255, 0.85) 50%, rgba(170, 235, 255, 0) 52%),
+    radial-gradient(1.6px 1.6px at 130px 40px, rgba(200, 245, 255, 0.8) 50%, rgba(200, 245, 255, 0) 52%),
+    radial-gradient(2.6px 2.6px at 215px 200px, rgba(170, 235, 255, 0.75) 50%, rgba(170, 235, 255, 0) 52%),
+    radial-gradient(1.6px 1.6px at 265px 90px, rgba(200, 245, 255, 0.8) 50%, rgba(200, 245, 255, 0) 52%),
+    radial-gradient(2px 2px at 95px 275px, rgba(170, 235, 255, 0.8) 50%, rgba(170, 235, 255, 0) 52%);
+}
+.particelle-neve {
+  opacity: 0.55; background-size: 300px 300px;
+  background-image:
+    radial-gradient(2.2px 2.2px at 25px 30px, rgba(255, 255, 255, 0.9) 50%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(1.6px 1.6px at 110px 130px, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(2.6px 2.6px at 190px 70px, rgba(255, 255, 255, 0.9) 50%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(1.6px 1.6px at 250px 190px, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(2px 2px at 70px 240px, rgba(255, 255, 255, 0.9) 50%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(1.8px 1.8px at 285px 285px, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0) 52%);
+}
+.particelle-sabbia {
+  opacity: 0.4; background-size: 300px 300px;
+  background-image:
+    radial-gradient(1.8px 1.8px at 20px 90px, rgba(230, 195, 110, 0.85) 50%, rgba(230, 195, 110, 0) 52%),
+    radial-gradient(1.3px 1.3px at 100px 170px, rgba(230, 195, 110, 0.8) 50%, rgba(230, 195, 110, 0) 52%),
+    radial-gradient(2px 2px at 180px 50px, rgba(240, 210, 130, 0.8) 50%, rgba(240, 210, 130, 0) 52%),
+    radial-gradient(1.3px 1.3px at 240px 230px, rgba(230, 195, 110, 0.8) 50%, rgba(230, 195, 110, 0) 52%),
+    radial-gradient(1.6px 1.6px at 285px 140px, rgba(240, 210, 130, 0.85) 50%, rgba(240, 210, 130, 0) 52%);
+}
+.particelle-pioggia {
+  opacity: 0.35; background-size: 120px 300px;
+  background-image:
+    radial-gradient(1px 7px at 15px 40px, rgba(190, 215, 245, 0.85) 50%, rgba(190, 215, 245, 0) 52%),
+    radial-gradient(1px 6px at 55px 150px, rgba(190, 215, 245, 0.8) 50%, rgba(190, 215, 245, 0) 52%),
+    radial-gradient(1px 7px at 95px 90px, rgba(190, 215, 245, 0.85) 50%, rgba(190, 215, 245, 0) 52%),
+    radial-gradient(1px 6px at 35px 230px, rgba(190, 215, 245, 0.8) 50%, rgba(190, 215, 245, 0) 52%),
+    radial-gradient(1px 7px at 110px 265px, rgba(190, 215, 245, 0.85) 50%, rgba(190, 215, 245, 0) 52%);
+}
+.particelle-arcane {
+  opacity: 0.5; background-size: 300px 300px;
+  background-image:
+    radial-gradient(2px 2px at 45px 70px, rgba(200, 150, 255, 0.9) 50%, rgba(200, 150, 255, 0) 52%),
+    radial-gradient(1.6px 1.6px at 145px 170px, rgba(170, 110, 255, 0.85) 50%, rgba(170, 110, 255, 0) 52%),
+    radial-gradient(2.4px 2.4px at 225px 100px, rgba(215, 170, 255, 0.8) 50%, rgba(215, 170, 255, 0) 52%),
+    radial-gradient(1.6px 1.6px at 105px 255px, rgba(170, 110, 255, 0.85) 50%, rgba(170, 110, 255, 0) 52%),
+    radial-gradient(2px 2px at 270px 215px, rgba(200, 150, 255, 0.9) 50%, rgba(200, 150, 255, 0) 52%);
+}
+:root:not([data-animazioni="statico"]) .particelle-braci { animation: particelle-sali 9s linear infinite, particelle-luce 3.4s ease-in-out infinite alternate; }
+:root:not([data-animazioni="statico"]) .particelle-polvere { animation: particelle-sali 26s linear infinite; }
+:root:not([data-animazioni="statico"]) .particelle-lucciole { animation: particelle-sali 19s linear infinite, particelle-luce 2.8s ease-in-out infinite alternate; }
+:root:not([data-animazioni="statico"]) .particelle-spore { animation: particelle-sali 21s linear infinite, particelle-luce 4.2s ease-in-out infinite alternate; }
+:root:not([data-animazioni="statico"]) .particelle-bolle { animation: particelle-sali 12s linear infinite; }
+:root:not([data-animazioni="statico"]) .particelle-neve { animation: particelle-scendi 11s linear infinite; }
+:root:not([data-animazioni="statico"]) .particelle-sabbia { animation: particelle-vento 7s linear infinite; }
+:root:not([data-animazioni="statico"]) .particelle-pioggia { animation: particelle-pioggia 0.9s linear infinite; }
+:root:not([data-animazioni="statico"]) .particelle-arcane { animation: particelle-sali 16s linear infinite, particelle-luce 3.8s ease-in-out infinite alternate; }
+@keyframes particelle-sali { from { background-position: 0 300px; } to { background-position: 0 0; } }
+@keyframes particelle-scendi { from { background-position: 0 0; } to { background-position: 0 300px; } }
+@keyframes particelle-vento { from { background-position: 0 0; } to { background-position: 300px 0; } }
+@keyframes particelle-pioggia { from { background-position: 0 0; } to { background-position: 120px 300px; } }
+@keyframes particelle-luce { from { opacity: 0.3; } to { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) {
+  .sfondo-particelle { animation: none !important; }
+}
+
 
 `;

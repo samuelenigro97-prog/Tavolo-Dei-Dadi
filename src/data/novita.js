@@ -5,6 +5,37 @@
 
 export const NOVITA = [
   {
+    versione: '4.140.5',
+    voci: {
+      it: [
+        'Esito del tiro tutt\'uno con la barra, per davvero: il riquadro del risultato ora è la seconda riga della barra superiore stessa — stesso sfondo, stesso bordo, niente più effetto «cartellino appeso».',
+        'Contatore degli incantesimi preparati corretto: i 10 incantesimi bonus del manuale «Araldi del Segreto» non contano più nel limite (si lanciano con Segreti/Debito) — per Vaelion il contatore torna 15/15, e un massimo salvato gonfiato dai bonus si sblocca da solo.',
+        'Titoli di sezione uniformati: TRUCCHETTI, INCANTESIMI, COMBATTIMENTO, AZIONI BONUS e REAZIONI hanno finalmente tutti la stessa grandezza.',
+        'La card del bonus di competenza ora si chiama «BONUS COMPETENZA».',
+        'Tornati i riquadri colorati nelle righe degli incantesimi: tempo, gittata, area, concentrazione, rituale e danno di nuovo nei loro badge colorati, come prima.',
+        'Effetti particellari in tutte le ambientazioni: polvere in taverna, mercato, città e sotterranei; lucciole nella foresta; spore nella palude; bolle in mare; neve su ghiacciaio e montagna; pioggia nella tempesta; braci all\'accampamento; sabbia nel deserto; moti arcani nel tempio.',
+        'Randello Incantato non è più attivo per Vaelion: senza randello/bastone in inventario l\'attacco incantato è stato tolto dalla scheda e non torna da solo; il trucco resta conosciuto.',
+        'Spaziature della scheda uniformate: un solo valore di distanza (12px) tra card e sezioni, in verticale e in orizzontale — niente più bande vuote o distanze diverse tra le caratteristiche.',
+        'Numeri delle caratteristiche uniformati: nelle card FORZA, DESTREZZA, COSTITUZIONE, INTELLIGENZA, SAGGEZZA e CARISMA il punteggio a destra ora è grande quanto il modificatore a sinistra.',
+        'Via i cerchietti di competenza: nelle carte caratteristica le righe di abilità e tiri salvezza non mostrano più il pallino ○/● — bonus e nome partono più a destra, allineati col modificatore; restano le stelle di expertise (★/✦) e i badge Vant. La competenza si imposta cliccando sul bonus della riga.',
+        'Nome del personaggio esattamente al centro della barra: medaglione e classe a sinistra, edizione a destra, e il nome sta nel centro vero della barra, su desktop e mobile.',
+      ],
+      en: [
+        'Roll result truly one with the bar: the result box is now the second row of the top bar itself — same background, same border, no more «hanging tag» look.',
+        'Prepared spells counter fixed: the 10 bonus spells from the «Araldi del Segreto» manual no longer count toward the limit (they are cast with Secrets/Debt) — Vaelion is back to 15/15, and a saved cap inflated by the bonus spells unlocks itself.',
+        'Section titles unified: CANTRIPS, SPELLS, COMBAT, BONUS ACTIONS and REACTIONS are finally all the same size.',
+        'The proficiency bonus card is now labelled «BONUS COMPETENZA».',
+        'The coloured chips are back in the spell rows: time, range, area, concentration, ritual and damage are shown in their coloured badges again, as before.',
+        'Particle effects in every ambience: dust in tavern, market, city and dungeon; fireflies in the forest; spores in the swamp; bubbles at sea; snow on glacier and mountain; rain in the storm; embers at the camp; sand in the desert; arcane motes in the temple.',
+        'Shillelagh is no longer active for Vaelion: with no club/staff in the inventory, the enchanted attack has been removed from the sheet and will not come back on its own; the cantrip stays known.',
+        'Sheet spacing unified: a single gap value (12px) between cards and sections, vertically and horizontally — no more empty bands or uneven distances between ability cards.',
+        'Ability numbers unified: in the STRENGTH, DEXTERITY, CONSTITUTION, INTELLIGENCE, WISDOM and CHARISMA cards the score on the right is now the same size as the modifier on the left.',
+        'Proficiency dots removed: in the ability cards, skill and saving throw rows no longer show the ○/● dot — bonus and name start further right, aligned with the modifier; the expertise stars (★/✦) and the Adv. badges stay. Proficiency is toggled by clicking the row bonus.',
+        'Character name exactly in the centre of the bar: medallion and class on the left, edition badge on the right, and the name sits at the true centre of the bar, on desktop and mobile.',
+      ],
+    },
+  },
+  {
     versione: '4.140.4',
     voci: {
       it: [

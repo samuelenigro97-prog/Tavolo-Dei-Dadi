@@ -79,7 +79,7 @@ test.describe('Sezioni: angoli decorati', () => {
         return el ? Math.round(el.getBoundingClientRect().height) : null;
       };
       return {
-        comp: getH('BONUS DI COMPETENZA'),
+        comp: getH('BONUS COMPETENZA'),
         iniz: getH('INIZIATIVA'),
         vel: getH('VELOCITÀ'),
         sfin: getH('SFINIMENTO'),

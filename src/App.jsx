@@ -4,7 +4,7 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { ICONE_CLASSE, ICONE_SPECIE, generaAvatarBestia } from "./ritratti";
 import { t, tr, setLinguaAttuale, traduciDato } from "./i18n";
 import { avviaAmbiente, fermaAmbiente, setVolumeAmbiente, eseguiEffettoSonoro, precaricaSfx } from './utils/audioAmbiente';
-import { C, BASE_TEMA, PRESET_COLORI, TEMA_HELLFIRE, TEMA_HELLFIRE_NOTTE, accentoClasseHellfire, ambientazioneCasuale, normalizzaIdAmbientazione } from "./ui/tema.js";
+import { C, BASE_TEMA, PRESET_COLORI, PARTICELLE_AMBIENTAZIONI, TEMA_HELLFIRE, TEMA_HELLFIRE_NOTTE, accentoClasseHellfire, ambientazioneCasuale, normalizzaIdAmbientazione } from "./ui/tema.js";
 import { styles, GLOBAL_CSS } from './ui/stili.js';
 import { Editable, Rollable, iconaTipoDanno, BadgeTiroColpire, BadgeTiroDanno, BadgeTiroSalvezza, caratteristicaDaTesto, CampoModulo, CampoConTendina, CampoTendina, AreaTesto, ListaQuadratini, estraiVociLista, Sezione, CampoBloccato, formattaVoceConIcona, RosaDeiVentiSvg } from './ui/componenti.jsx';
 import { SezionePoteri, BadgePotere } from './ui/PoteriSezione.jsx';
@@ -1246,7 +1246,7 @@ import { normalizzaPoteri, garantisciDebitoAraldi, sincronizzaRisorsePoteri, bon
 import { PoteriRisorse } from './ui/PoteriRisorse.jsx';
 import { unisciPoteriCampagna, poteriCampagnaIncompleti } from './data/poteriCampagna.js';
 import { aggiornaTestiAraldi } from './data/modelliPoteri.js';
-import { incantesimiAraldiMancanti, INCANTESIMI_ARALDI } from './data/incantesimiAraldi.js';
+import { incantesimiAraldiMancanti, INCANTESIMI_ARALDI, eIncantesimoBonusManuale } from './data/incantesimiAraldi.js';
 import { DadiModal } from './ui/modali/DadiModal.jsx';
 import { DiarioModal } from './ui/modali/DiarioModal.jsx';
 import { IspirazioneBgModal } from './ui/modali/IspirazioneBgModal.jsx';
@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.140.4';
+const APP_VERSION = '4.140.5';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -2208,6 +2208,15 @@ function loadState() {
             if (typeof base.note === 'string' && /lista ampliata araldi del segreto/i.test(base.note)) {
               base.note = 'Lista ampliata Araldi: 1 Segreto/liv (+1 Debito)';
             }
+            // Ripara il flag `bonus` degli incantesimi del manuale «Araldi
+            // del Segreto»: import/ricostruzioni passate lo perdevano e i
+            // bonus tornavano «normali», gonfiando il contatore dei
+            // preparati (25 invece di 15 per Vaelion). Chi e' bonus del
+            // manuale torna bonus e preparato (si lancia con Segreti/Debito).
+            if (eIncantesimoBonusManuale(base) && !base.bonus) {
+              base.bonus = true;
+              base.preparato = true;
+            }
             // Auto-completa i dettagli mancanti (gittata/tempo/note vuoti) per
             // gli incantesimi noti: le righe importate o riaggiunte a mano non
             // restano più "vuote" (es. Dardo Incantato → gittata 36m).
@@ -2289,13 +2298,21 @@ function loadState() {
         // Per chi PREPARA (Druido, Chierico, Mago, Paladino, Artefice) conta solo
         // i preparati (non quelli disattivi in lista), così la lista non inquina mai il cap.
         if (Array.isArray(s.incantesimiLista)) {
-          const nTruc = s.incantesimiLista.filter((x) => x.livello === 0 && !x.bonus).length;
+          const nTruc = s.incantesimiLista.filter((x) => x.livello === 0 && !eIncantesimoBonusManuale(x)).length;
           const preparaClasse = classePreparaIncantesimi(s.classe);
-          const nInc = s.incantesimiLista.filter((x) => x.livello > 0 && !x.bonus && (!preparaClasse || x.preparato !== false)).length;
+          const nInc = s.incantesimiLista.filter((x) => x.livello > 0 && !eIncantesimoBonusManuale(x) && (!preparaClasse || x.preparato !== false)).length;
+          const nBonusInc = s.incantesimiLista.filter((x) => x.livello > 0 && eIncantesimoBonusManuale(x)).length;
           const baseTruc = trucchettiMax(s.classe, s.livello, s.sottoclasse);
           const baseInc = incantesimiMaxAuto(s, s.versione === '2014' ? '2014' : '2024');
           if (!(s.maxTrucchetti > 0) && baseTruc != null && nTruc > baseTruc) s.maxTrucchetti = nTruc;
           if (!(s.maxIncantesimi > 0) && baseInc != null && nInc > baseInc) s.maxIncantesimi = nInc;
+          // Sblocca un massimo salvato gonfiato dai bonus del manuale: il
+          // valore salvato supera l'automatico, i soli incantesimi NON bonus
+          // ci stanno dentro e normali + bonus spiegano il valore salvato
+          // (es. 25 = 15 normali + 10 bonus): l'eccesso erano i bonus contati
+          // per sbaglio, torna l'automatico. Un massimo piu' alto scelto di
+          // proposito (non spiegato dai bonus) resta invece rispettato.
+          if (s.maxIncantesimi > 0 && baseInc != null && s.maxIncantesimi > baseInc && nInc <= baseInc && nInc + nBonusInc >= s.maxIncantesimi) s.maxIncantesimi = 0;
         }
         if (Array.isArray(s.presetIncantesimi)) {
           s.presetIncantesimi = normalizzaPresetIncantesimi(s.presetIncantesimi);
@@ -2484,6 +2501,7 @@ function normalizeImported(rawDati) {
             gittata: str(s.gittata),
             note: str(s.note),
             preparato: s.preparato !== false,
+            ...(eIncantesimoBonusManuale({ ...s, nome }) ? { bonus: true } : {}),
             ...(s.conc ? { conc: true } : {}),
             ...(s.rituale ? { rituale: true } : {}),
           };
@@ -2500,13 +2518,21 @@ function normalizeImported(rawDati) {
   const versionePin = dati.versione === '2014' ? '2014' : '2024';
   const livelloPin = num(dati.livello, base.livello);
   const schedaPin = { classe: str(dati.classe), sottoclasse: str(dati.sottoclasse), livello: livelloPin, incantatore: { caratteristica: carIncantatore }, caratteristiche: car };
-  const nTruccPin = incantesimiLista.filter((s) => s.livello === 0 && !s.bonus).length;
+  const nTruccPin = incantesimiLista.filter((s) => s.livello === 0 && !eIncantesimoBonusManuale(s)).length;
   const preparaPin = classePreparaIncantesimi(str(dati.classe));
-  const nIncPin = incantesimiLista.filter((s) => s.livello > 0 && !s.bonus && (!preparaPin || s.preparato !== false)).length;
+  const nIncPin = incantesimiLista.filter((s) => s.livello > 0 && !eIncantesimoBonusManuale(s) && (!preparaPin || s.preparato !== false)).length;
+  const nBonusPin = incantesimiLista.filter((s) => s.livello > 0 && eIncantesimoBonusManuale(s)).length;
   const baseTruccPin = trucchettiMax(str(dati.classe), livelloPin, str(dati.sottoclasse));
   const baseIncPin = incantesimiMaxAuto(schedaPin, versionePin);
   const maxTruccIniziale = num(dati.maxTrucchetti, 0) || (baseTruccPin != null && nTruccPin > baseTruccPin ? nTruccPin : 0);
-  const maxIncIniziale = num(dati.maxIncantesimi, 0) || (baseIncPin != null && nIncPin > baseIncPin ? nIncPin : 0);
+  // I bonus del manuale «Araldi del Segreto» NON contano nel tetto: se il
+  // massimo salvato supera l'automatico, i soli incantesimi normali ci
+  // stanno dentro e normali + bonus spiegano il valore salvato, l'eccesso
+  // erano i bonus contati per sbaglio e il valore salvato si ignora (torna
+  // l'automatico). Un massimo piu' alto scelto di proposito resta valido.
+  const maxIncSalvato = num(dati.maxIncantesimi, 0);
+  const maxIncIniziale = (baseIncPin != null && maxIncSalvato > baseIncPin && nIncPin <= baseIncPin && nIncPin + nBonusPin >= maxIncSalvato ? 0 : maxIncSalvato)
+    || (baseIncPin != null && nIncPin > baseIncPin ? nIncPin : 0);
   const multiclassePin = Array.isArray(dati.multiclasse)
     ? dati.multiclasse.map((m) => ({
         classe: traduciEN(str(m && m.classe)),
@@ -7641,10 +7667,10 @@ export default function App() {
   // Gli incantesimi BONUS (da razza/sottoclasse/talento) non contano verso il
   // limite: sono aggiunti "forzatamente" e marcati a parte.
   const incLista = Array.isArray(scheda?.incantesimiLista) ? scheda.incantesimiLista : [];
-  const nTrucchetti = incLista.filter((s) => s.livello === 0 && !s.bonus).length;
-  const nIncantesimi = incLista.filter((s) => s.livello > 0 && !s.bonus).length;
-  const nBonusTrucchetti = incLista.filter((s) => s.livello === 0 && s.bonus).length;
-  const nBonus = incLista.filter((s) => s.livello > 0 && s.bonus).length;
+  const nTrucchetti = incLista.filter((s) => s.livello === 0 && !eIncantesimoBonusManuale(s)).length;
+  const nIncantesimi = incLista.filter((s) => s.livello > 0 && !eIncantesimoBonusManuale(s)).length;
+  const nBonusTrucchetti = incLista.filter((s) => s.livello === 0 && eIncantesimoBonusManuale(s)).length;
+  const nBonus = incLista.filter((s) => s.livello > 0 && eIncantesimoBonusManuale(s)).length;
   // Incantatori che PREPARANO (Mago, Chierico, Druido, Paladino): il "libro/lista"
   // dei conosciuti è illimitato, ma ogni giorno se ne preparano fino a un massimo.
   // Gli altri (Stregone, Bardo, Warlock, Ranger) CONOSCONO un numero fisso, sempre
@@ -7663,7 +7689,7 @@ export default function App() {
     ...incLista,
     ...catalogoMostrato,
   ];
-  const nPreparati = incLista.filter((s) => s.livello > 0 && !s.bonus && s.preparato !== false).length;
+  const nPreparati = incLista.filter((s) => s.livello > 0 && !eIncantesimoBonusManuale(s) && s.preparato !== false).length;
   // base = override manuale (>0) oppure automatico da classe/livello/versione
   const baseTrucchetti = (scheda?.maxTrucchetti > 0) ? scheda.maxTrucchetti : (scheda ? trucchettiMax(scheda.classe, scheda.livello, scheda.sottoclasse) : null);
   const baseIncantesimi = (scheda?.maxIncantesimi > 0) ? scheda.maxIncantesimi : (scheda ? incantesimiMaxAuto(scheda, versione) : null);
@@ -7898,6 +7924,7 @@ export default function App() {
     <div className="app-shell" style={styles.app}>
       <div id="ambient-bg-layer" aria-hidden="true" style={{ ...styles.ambientBg, background: ambientBackgroundStyle }} />
       {presetColori === 'hellfire' && <div className="hellfire-braci" aria-hidden="true" />}
+      {PARTICELLE_AMBIENTAZIONI[presetColori] && <div className={`sfondo-particelle particelle-${PARTICELLE_AMBIENTAZIONI[presetColori]}`} aria-hidden="true" />}
       <style>{GLOBAL_CSS}</style>
 
 
@@ -8571,7 +8598,7 @@ export default function App() {
         // Quanti trucchetti scegliere qui: non solo quelli guadagnati con QUESTO
         // livello, ma tutto il divario rispetto al totale conosciuto — così il
         // Level Up assorbe anche eventuali trucchetti mai scelti in precedenza.
-        const trucchettiGiaConosciuti = (scheda.incantesimiLista || []).filter((s) => s.livello === 0 && !s.bonus).map((s) => (s.nome || '').toLowerCase());
+        const trucchettiGiaConosciuti = (scheda.incantesimiLista || []).filter((s) => s.livello === 0 && !eIncantesimoBonusManuale(s)).map((s) => (s.nome || '').toLowerCase());
         const trucchettiDaScegliere = trNew != null ? Math.max(0, trNew - trucchettiGiaConosciuti.length) : 0;
         const suggeritiTrucchetti = trucchettiDaScegliere > 0 ? incantesimiClasseLivello(targetClasse, 0, targetSottoclasse, versione) : [];
         const trucchettiScelti = (levelUpBozza.trucchettiScelti || []).filter((n) => !trucchettiGiaConosciuti.includes(n.toLowerCase()));
@@ -9987,12 +10014,13 @@ export default function App() {
           style={{
             ...styles.panel,
             // Barra in alto sul tema del personaggio (colori della sua classe): niente tema generico.
+            // Colonna (v4.140.5): prima riga = selettore personaggio, seconda
+            // riga = esito del tiro, DENTRO lo stesso contenitore.
             borderRadius: 12,
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 6,
-            flexWrap: 'nowrap',
+            flexDirection: 'column',
+            alignItems: 'stretch',
+            gap: 0,
             padding: '5px 8px',
             marginBottom: 10,
           }}
@@ -10443,9 +10471,7 @@ export default function App() {
               </>
             );
           })()}
-        </section>
-
-        {/* Banner animato del tiro: compatto, a misura del contenuto, si chiude al click */}
+        {/* Banner animato del tiro: seconda riga DENTRO la barra superiore (stesso contenitore, v4.140.5), si chiude al click */}
         {(rolling || tiro || danni) && (
           <div
             ref={barraTiroRef}
@@ -10517,6 +10543,7 @@ export default function App() {
             </div>
           </div>
         )}
+        </section>
 
         {/* Testata: anagrafica + riquadri vitali uniformi */}
         <section className="sezione profilo-sezione" aria-label={t("profilo.titolo")} style={{ ...styles.panel, position: 'relative' }}>
@@ -11788,7 +11815,7 @@ export default function App() {
               </div>{/* fine pm-tier-1 (Anagrafica + Punti Ferita) */}
 
               {/* Gruppo Vitali: Difesa, mobilità, riposo, visione, resistenze, condizioni */}
-              <div className="pm-vitali-container profilo-vitali-box" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="pm-vitali-container profilo-vitali-box" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {/* Tier 2: Difesa e mobilità (CA, Riposo, Comp, Iniziativa, Velocità, Sfinimento) */}
                 <div className="pm-tier-2">
                   <div className="vitali-difesa">
@@ -12290,9 +12317,9 @@ export default function App() {
                           </span>
                         )}
                       </div>
-                      <div className="car-punteggio" style={{ flexShrink: 0, fontSize: 14, fontWeight: 'bold', color: C.goldDark, display: 'flex', alignItems: 'center' }} title={sostituitaDaForma ? `Punteggio forma: ${punteggioEffettivo} (PG base: ${scheda.caratteristiche[key]})` : t('tip.punteggio_car')}>
+                      <div className="car-punteggio" style={{ flexShrink: 0, fontSize: 22, fontWeight: 'bold', color: C.goldDark, display: 'flex', alignItems: 'center' }} title={sostituitaDaForma ? `Punteggio forma: ${punteggioEffettivo} (PG base: ${scheda.caratteristiche[key]})` : t('tip.punteggio_car')}>
                         {sostituitaDaForma ? (
-                          <span style={{ fontWeight: 800, color: '#2e7d32', fontSize: 14 }}>
+                          <span style={{ fontWeight: 800, color: '#2e7d32', fontSize: 22 }}>
                             {punteggioEffettivo}
                           </span>
                         ) : (
@@ -12318,7 +12345,7 @@ export default function App() {
                                   setFontePopover((v) => (v && v.tipo === 'car' && v.key === key ? null : { tipo: 'car', key, ...posizionePopover(r, window) }));
                                 }}
                                 title={t('inv.fonte_bonus_tip')}
-                                style={{ marginLeft: 4, fontSize: 14, fontWeight: 'bold', color: C.goldDark, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                                style={{ marginLeft: 4, fontSize: 22, fontWeight: 'bold', color: C.goldDark, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
                               >→ {punteggioEffettivo}</button>
                               {fontePopover?.tipo === 'car' && fontePopover.key === key && createPortal(
                                 <div
@@ -12355,20 +12382,23 @@ export default function App() {
                           background: tsMancante ? 'rgba(231,76,60,0.12)' : 'transparent',
                           padding: tsMancante ? '2px 4px' : styles.skillRow(true).padding,
                         }}
-                        title={tsMancante ? `${tsMancante.testo} (clicca per tirare, clicca sul pallino per impostare)` : `Tieni premuto e rilascia: tiro salvezza di ${t('attr.' + key)} · click sul pallino: competenza`}
+                        title={tsMancante ? `${tsMancante.testo} (clicca per tirare, clicca sul bonus per impostare)` : `Tieni premuto e rilascia: tiro salvezza di ${t('attr.' + key)} · click sul bonus: competenza`}
                         onRoll={() => lanciaD20(`Tiro salvezza: ${t('attr.' + key)}`, bonusTS, { tipoTiro: 'salvezza', carattKey: key })}
                       >
-                        <span
-                          style={styles.dot(scheda.tiriSalvezza[key] ? 1 : 0)}
+                        {/* Niente cerchietto di competenza (v4.140.5): resta lo
+                            spazio (16px) che tiene la colonna dei bonus allineata
+                            al modificatore in testata; la competenza si imposta
+                            cliccando sul bonus. Il dato resta nella scheda. */}
+                        <span aria-hidden="true" style={{ width: 16, flexShrink: 0 }} />
+                        <strong
+                          style={{ width: 26, flexShrink: 0, textAlign: 'center', cursor: 'pointer' }}
+                          title={tr('Clic: imposta/togli la competenza', 'Click: toggle proficiency')}
                           onPointerDown={(e) => e.stopPropagation()}
                           onClick={(e) => {
                             e.stopPropagation();
                             aggiorna({ tiriSalvezza: { ...scheda.tiriSalvezza, [key]: !scheda.tiriSalvezza[key] } });
                           }}
-                        >
-                          {scheda.tiriSalvezza[key] ? '●' : '○'}
-                        </span>
-                        <strong style={{ width: 26, flexShrink: 0, textAlign: 'center' }}>{conSegno(bonusTS)}</strong>
+                        >{conSegno(bonusTS)}</strong>
                         <em className="skill-nome" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0, flex: 1 }}>{t('attr.tiro_salvezza')}</em>
                         {(() => {
                           const vInfoTs = trovaVantaggioTiroSalvezza(scheda, key);
@@ -12511,20 +12541,32 @@ export default function App() {
                           background: abMancante ? 'rgba(231,76,60,0.12)' : 'transparent',
                           padding: abMancante ? '2px 4px' : styles.skillRow(true).padding,
                         }}
-                        title={abMancante ? `${abMancante.testo} (clicca per tirare, clicca sul pallino per impostare)` : `Tieni premuto e rilascia: prova di ${t('skill.' + a.key)}${infoTooltip ? ` · ${infoTooltip}` : ''} · click sul pallino: niente → competenza (●) → competenza di classe/razza (★) → Maestria/Expertise, doppia competenza (✦)`}
+                        title={abMancante ? `${abMancante.testo} (clicca per tirare, clicca sul bonus per impostare)` : `Tieni premuto e rilascia: prova di ${t('skill.' + a.key)}${infoTooltip ? ` · ${infoTooltip}` : ''} · click sul bonus: niente → competenza → competenza di classe/razza (★) → Maestria/Expertise, doppia competenza (✦)`}
                         onRoll={() => lanciaD20(`${t('skill.' + a.key)}`, bonus, { tipoTiro: 'prova', modalitaForzata })}
                       >
-                        <span
-                          style={styles.dot(liv)}
+                        {liv >= 2 ? (
+                          <span
+                            style={styles.dot(liv)}
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              aggiorna({ abilita: { ...scheda.abilita, [a.key]: liv === 2 ? 3 : 0 } });
+                            }}
+                          >
+                            {liv === 3 ? '✦' : '★︎'}
+                          </span>
+                        ) : (
+                          <span aria-hidden="true" style={{ width: 16, flexShrink: 0 }} />
+                        )}
+                        <strong
+                          style={{ width: 26, flexShrink: 0, textAlign: 'center', cursor: 'pointer' }}
+                          title={tr('Clic: cambia competenza (niente → competenza → classe/razza → Maestria)', 'Click: cycle proficiency (none → proficient → class/race → Expertise)')}
                           onPointerDown={(e) => e.stopPropagation()}
                           onClick={(e) => {
                             e.stopPropagation();
                             aggiorna({ abilita: { ...scheda.abilita, [a.key]: liv === 0 ? 1 : liv === 1 ? 2 : liv === 2 ? 3 : 0 } });
                           }}
-                        >
-                          {liv === 3 ? '✦' : liv === 2 ? '★\uFE0E' : liv === 1 ? '●' : '○'}
-                        </span>
-                        <strong style={{ width: 26, flexShrink: 0, textAlign: 'center' }}>{conSegno(bonus)}</strong>
+                        >{conSegno(bonus)}</strong>
                         <span
                           className="skill-nome"
                           style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0, flex: 1, cursor: 'help', textDecoration: 'underline dotted', textUnderlineOffset: 2 }}
@@ -13240,7 +13282,7 @@ export default function App() {
               {/* Intestazione Combattimento & Filtri Armi / Incantesimi Offensivi */}
               <div className="sottosezione-titolo" style={{ display: 'grid', gridTemplateColumns: 'minmax(28px, 1fr) auto minmax(28px, 1fr)', alignItems: 'center', columnGap: 6, marginTop: 18, marginBottom: 8 }}>
                 <div style={{ justifySelf: 'start' }} />
-                <h3 style={{ ...styles.panelTitle, margin: 0, padding: 0, color: C.ink, textAlign: 'center', justifySelf: 'center', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+                <h3 style={{ ...styles.panelTitle, margin: 0, padding: 0, color: C.ink, textAlign: 'center', justifySelf: 'center', fontSize: 20, textTransform: 'uppercase', letterSpacing: 0.6 }}>
                   {t('combat.titolo')}
                 </h3>
                 <div style={{ justifySelf: 'end', display: 'inline-flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -13606,7 +13648,7 @@ export default function App() {
                         {cat !== 'Azione' && (
                           <div className="sottosezione-titolo" style={{ display: 'grid', gridTemplateColumns: 'minmax(28px, 1fr) auto minmax(28px, 1fr)', alignItems: 'center', columnGap: 6, marginTop: 18, marginBottom: 8 }}>
                             <div />
-                            <h3 style={{ ...styles.panelTitle, margin: 0, padding: 0, color: C.ink, textAlign: 'center', justifySelf: 'center', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+                            <h3 style={{ ...styles.panelTitle, margin: 0, padding: 0, color: C.ink, textAlign: 'center', justifySelf: 'center', fontSize: 20, textTransform: 'uppercase', letterSpacing: 0.6 }}>
                               {cat === 'Bonus' ? t('combat.azioni_bonus') : t('combat.reazioni')}
                             </h3>
                             {/* I chip della reazione vanno su una riga propria sotto il titolo:
@@ -14787,7 +14829,7 @@ export default function App() {
                     const nome = nomeNuovoPreset.trim();
                     if (!nome) return;
                     const preparatiAttuali = incLista
-                      .filter((s) => Number(s.livello || 0) > 0 && !s.bonus && s.preparato !== false)
+                      .filter((s) => Number(s.livello || 0) > 0 && !eIncantesimoBonusManuale(s) && s.preparato !== false)
                       .map((s) => s.nome)
                       .filter(Boolean);
                     if (preparatiAttuali.length === 0) {
@@ -14985,7 +15027,7 @@ export default function App() {
 
                 const cambiaPreparazione = (s) => {
                   const staPreparando = s.preparato === false;
-                  if (staPreparando && preparatiPieni && !s.bonus && Number(s.livello || 0) > 0) return;
+                  if (staPreparando && preparatiPieni && !eIncantesimoBonusManuale(s) && Number(s.livello || 0) > 0) return;
                   if (s.catalogo) {
                     const { catalogo: _catalogo, id: _id, desc: _desc, classi: _classi, conc: _conc, rituale: _rituale, ...base } = s;
                     aggiorna({ incantesimiLista: [...scheda.incantesimiLista, {
@@ -15054,8 +15096,8 @@ export default function App() {
 
                   const nomeNorm = String(s.nome || '').trim().toLowerCase();
                   const isDuplicato = !s.catalogo && (conteggiNomi[nomeNorm] || 0) > 1;
-                  const isTroppoAlto = !s.catalogo && !s.bonus && s.livello > maxSlotLiv && maxSlotLiv > 0;
-                  const isRowInEccesso = (isEccessoLiv && !s.bonus && !s.catalogo && (liv === 0 || !classePreparata || s.preparato !== false)) || isDuplicato || isTroppoAlto;
+                  const isTroppoAlto = !s.catalogo && !eIncantesimoBonusManuale(s) && s.livello > maxSlotLiv && maxSlotLiv > 0;
+                  const isRowInEccesso = (isEccessoLiv && !eIncantesimoBonusManuale(s) && !s.catalogo && (liv === 0 || !classePreparata || s.preparato !== false)) || isDuplicato || isTroppoAlto;
                   const isRowUnpreparedMancante = isMancanteLiv && classePreparata && liv >= 1 && s.preparato === false;
 
                   // Nuvoletta unica (tocco sul nome): prima l'essenziale, poi due frasi di descrizione.
@@ -15074,6 +15116,20 @@ export default function App() {
                   ];
                   const essenziale = righeInfo.filter(Boolean).join('\n');
                   const testoModal = [essenziale, spieg].filter(Boolean).join('\n\n');
+
+                  const chipIncantesimo = (icona, label, val, colore, classe, testoPieno) => val ? (
+                    <span
+                      key={label}
+                      className={classe}
+                      style={colore
+                        ? { fontSize: 11, background: `${colore}1f`, border: `1px solid ${colore}`, borderRadius: 4, padding: '1px 5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 3, color: colore, fontWeight: 700 }
+                        : { fontSize: 11, background: C.panel, border: `1px solid ${C.border}`, borderRadius: 4, padding: '1px 5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 3 }}
+                      title={testoPieno ? `${label}: ${testoPieno}` : `${label}: ${val}`}
+                    >
+                      {icona && <span aria-hidden="true">{icona}</span>}
+                      <span style={colore ? undefined : { color: C.inkDim }}>{val}</span>
+                    </span>
+                  ) : null;
 
                   const isUltimoCritInc = ultimoAttaccoCritico && (ultimoAttaccoCritico.id === s.id || ultimoAttaccoCritico.nome === s.nome);
                   const isAraldiSpell = Boolean(
@@ -15306,44 +15362,24 @@ export default function App() {
                             onClick={() => aggiorna({ incantesimiLista: scheda.incantesimiLista.map((x) => (x.id === s.id ? { ...x, bonus: false } : x)) })}
                           >✦ {isAraldiSpell ? 'Araldi' : t('spell.bonus_badge')}</span>
                         )}
-                        {/* Riga riassuntiva compatta: i dati chiave dell'incantesimo
-                            (tempo, gittata, attacco o CD, danno, durata) in una
-                            sola riga di testo sotto il titolo, al posto dei
-                            chip separati. Dettaglio completo nella vista
-                            espansa e nella nuvoletta del nome. */}
-                        {(() => {
-                          const parti = [];
-                          const tempoBreve = /azione bonus/i.test(tempoLabel || '')
-                            ? (en ? 'Bonus action' : 'Azione bonus')
-                            : /reazione/i.test(tempoLabel || '')
-                              ? (en ? 'Reaction' : 'Reazione')
-                              : /azione/i.test(tempoLabel || '')
-                                ? (en ? 'Action' : 'Azione')
-                                : tempoLabel;
-                          if (tempoBreve) parti.push(tempoBreve);
-                          if (gittata) parti.push(traduciDato(gittata));
-                          if (area) parti.push(traduciDato(area));
-                          if (isTSInc && modIncantatore !== null) {
-                            const carTS = caratteristicaTiroSalvezzaIncantesimo(s.nome, s.note);
-                            parti.push(`CD ${8 + scheda.bonusCompetenza + modIncantatore}${carTS ? ' ' + carTS : ''}`);
-                          } else if (haDadoInc && modIncantatore !== null && !senzaTiroInc && tipoDanno !== 'Guarigione') {
-                            const bAtt = scheda.bonusCompetenza + modIncantatore;
-                            parti.push(`${en ? 'Attack' : 'Attacco'} ${bAtt >= 0 ? '+' : ''}${bAtt}`);
-                          }
-                          if (danno) parti.push(`${danno}${tipoDanno ? ' ' + traduciDato(tipoDanno) : ''}`);
-                          if (durataInc && !/istantane/i.test(durataInc)) parti.push(traduciDato(durataInc));
-                          if (isConcRow && !/concentrazion|concentration/i.test(durataInc || '')) parti.push(en ? 'Concentration' : 'Concentrazione');
-                          if (isRitualeRow) parti.push(en ? 'Ritual' : 'Rituale');
-                          if (note && (/araldi del segreto.*senza slot.*segreto.*debito/i.test(note) || /lista ampliata araldi/i.test(note) || isAraldiSpell)) {
-                            parti.push(en ? 'Araldi: 1 Secret/lvl (+1 Debt)' : 'Araldi: 1 Segreto/liv (+1 Debito)');
-                          }
-                          if (!parti.length) return null;
-                          return (
-                            <div className="spell-riassunto" style={{ flexBasis: '100%', order: 90, fontSize: 12, lineHeight: 1.35, color: attenuaGrigio ? C.inkDim : C.ink }}>
-                              {parti.join(' \u00b7 ')}
-                            </div>
-                          );
-                        })()}
+                        {/* Chip colorati come nelle Azioni (tempo, gittata, area, concentrazione, rituale, danno): ripristinati in v4.140.5 — in v4.138.0 erano stati appiattiti in una riga di testo semplice. Il resto nella nuvoletta del nome. */}
+                        <div className="spell-chips" tabIndex={0} role="group" aria-label={tr('Dettagli dell\'incantesimo', 'Spell details')} style={{ display: 'flex', flexWrap: 'nowrap', gap: 4, alignItems: 'center', overflowX: 'auto', flex: '1 1 auto', minWidth: 0, scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                          {chipIncantesimo('', t('spell.chip_tempo'), tempoLabel, attenuaGrigio ? undefined : coloreCategoria('tempo', notteAttiva), 'chip-tempo')}
+                          {chipIncantesimo('', t('spell.chip_gittata'), traduciDato(gittata), attenuaGrigio ? undefined : coloreCategoria('gittata', notteAttiva), 'chip-gittata')}
+                          {area && chipIncantesimo('', 'Area', traduciDato(area), attenuaGrigio ? undefined : coloreCategoria('gittata', notteAttiva), 'chip-area')}
+                          {isConcRow && chipIncantesimo('', en ? 'Concentration' : 'Concentrazione', en ? 'Concentration' : 'Concentrazione', attenuaGrigio ? undefined : coloreCategoria('concentrazione', notteAttiva), 'chip-concentrazione')}
+                          {isRitualeRow && chipIncantesimo('', en ? 'Ritual' : 'Rituale', en ? 'Ritual' : 'Rituale', attenuaGrigio ? undefined : coloreCategoria('rituale', notteAttiva), 'chip-rituale')}
+                          {(danno || tipoDanno) && !parseEspressioneDado(danno) && (
+                            chipIncantesimo(iconaTipoDanno(tipoDanno), 'Danno', [danno, tipoDanno].filter(Boolean).join(' '), attenuaGrigio ? undefined : coloreCategoria(tipoDanno === 'Guarigione' ? 'guarigione' : 'danno', notteAttiva))
+                          )}
+                          {note && (() => {
+                            const isAraldiNota = (/araldi del segreto.*senza slot.*segreto.*debito/i.test(note) || /lista ampliata araldi/i.test(note) || isAraldiSpell);
+                            const notaBreve = isAraldiNota
+                              ? (en ? 'Araldi: 1 Secret/lvl (+1 Debt)' : 'Araldi: 1 Segreto/liv (+1 Debito)')
+                              : note;
+                            return chipIncantesimo('', t('spell.chip_note'), notaBreve, (!attenuaGrigio && isAraldiNota) ? 'var(--c-araldi, #a45a2a)' : undefined, 'chip-nota', note);
+                          })()}
+                        </div>
                         {(haDadoInc || (modIncantatore !== null && isTSInc)) && (
                           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
                             {modIncantatore !== null && isTSInc && (

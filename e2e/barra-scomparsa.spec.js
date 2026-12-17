@@ -28,7 +28,7 @@ test('la barra si nasconde e scende passando col cursore in cima allo schermo', 
   await expect.poll(fondo, { timeout: 4000 }).toBeLessThan(22);
 });
 
-test('banner del tiro compatto a misura del contenuto, senza pulsante X e senza div vuoti: si chiude cliccandolo', async ({ page }) => {
+test('banner del tiro tutt’uno con la barra (riga interna, v4.140.5), senza pulsante X e senza div vuoti: si chiude cliccandolo', async ({ page }) => {
   await apriScheda(page);
   const barra = page.locator('.barra-superiore-fissa');
   // Tiro salvezza: doppio clic sulla riga del tiro salvezza (Rollable).
@@ -41,14 +41,22 @@ test('banner del tiro compatto a misura del contenuto, senza pulsante X e senza 
   // Niente pulsante X di chiusura.
   await expect(banner.getByTitle('Chiudi risultato tiro')).toHaveCount(0);
   await expect(banner.locator('button', { hasText: '✖' })).toHaveCount(0);
-  // Banner stretto a misura del contenuto (molto più stretto della barra superiore) e centrato.
+  // Banner tutt'uno con la barra (v4.140.5): è una riga DENTRO la sezione
+  // della barra (suo figlio diretto), larga quanto l'interno della barra e
+  // contenuta nei suoi bordi — non un cartellino separato appeso sotto.
+  await expect(barra.locator(':scope > .barra-tiro')).toHaveCount(1);
   const boxBarra = await barra.boundingBox();
   const boxBanner = await banner.boundingBox();
-  expect(boxBanner.width).toBeLessThan(boxBarra.width * 0.65);
-  expect(boxBanner.width).toBeGreaterThan(120);
-  const centroBarra = boxBarra.x + boxBarra.width / 2;
-  const centroBanner = boxBanner.x + boxBanner.width / 2;
-  expect(Math.abs(centroBarra - centroBanner)).toBeLessThan(8);
+  expect(boxBanner.width).toBeGreaterThan(boxBarra.width * 0.8);
+  expect(boxBanner.y).toBeGreaterThanOrEqual(boxBarra.y);
+  expect(boxBanner.y + boxBanner.height).toBeLessThanOrEqual(boxBarra.y + boxBarra.height + 1);
+  // Nessuno sfondo/ombra propri: quelli visibili sono della barra.
+  const stileBanner = await banner.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { bg: cs.backgroundColor, shadow: cs.boxShadow };
+  });
+  expect(stileBanner.bg).toBe('rgba(0, 0, 0, 0)');
+  expect(stileBanner.shadow).toBe('none');
   // Nessun div vuoto sotto la riga del risultato.
   const divVuoti = await banner.evaluate((el) => [...el.querySelectorAll('div')].filter((d) => d.children.length === 0 && !d.textContent.trim()).length);
   expect(divVuoti).toBe(0);

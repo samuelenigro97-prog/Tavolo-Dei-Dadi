@@ -187,7 +187,7 @@ export const DIZIONARIO = {
     'vital.percezione_passiva': 'Percezione passiva',
     'vital.resistenze': 'Resistenze',
     'vital.visione': 'Visione',
-    'vital.competenza': 'Bonus di competenza',
+    'vital.competenza': 'Bonus competenza',
     'vital.sfinimento': 'Sfinimento',
     'vital.ispirazione': 'Ispirazione',
     'vital.condizioni': 'Condizioni',

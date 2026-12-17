@@ -285,8 +285,14 @@ export function autoIdratazionePersonaggioPredefinito(s, id) {
     if (s.addestramento && (!s.addestramento.armi || !s.addestramento.armi.includes('scimitarre')) && VAELION_JSON.addestramento) {
       s.addestramento = { ...s.addestramento, armi: VAELION_JSON.addestramento.armi };
     }
-    if (Array.isArray(s.attacchi) && !s.attacchi.some((a) => /randello incantato|shillelagh/i.test(a.nome))) {
-      s.attacchi = VAELION_JSON.attacchi;
+    // Randello Incantato NON e' attivo per Vaelion (decisione di Samuele,
+    // 17/12/2026): non ha randello/bastone nell'inventario, quindi l'attacco
+    // salvato «Randello Incantato» (+9 con SAG) va tolto dalla scheda e NON
+    // deve piu' essere ripristinato in automatico a ogni caricamento (prima
+    // questa migrazione lo reimponeva). Il trucco resta conosciuto nella
+    // lista incantesimi, semplicemente non attivo: nessun effetto collegato.
+    if (Array.isArray(s.attacchi)) {
+      s.attacchi = s.attacchi.filter((a) => !/randello incantato|shillelagh/i.test(a.nome || ''));
     }
     if (Array.isArray(s.incantesimiLista)) {
       const haRandello = s.incantesimiLista.some((x) => /randello incantato|shillelagh/i.test(x.nome));

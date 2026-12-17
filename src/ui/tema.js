@@ -213,3 +213,28 @@ export function accentoClasseHellfire(classe) {
   const hit = ALIAS_ACCENTI_HELLFIRE.find(([alias]) => c.includes(alias));
   return hit ? ACCENTI_CLASSE_HELLFIRE[hit[1]] : '#8c2b1d';
 }
+
+/**
+ * Particelle ambientali per ambientazione (v4.140.5): tipo di effetto
+ * particellare da mostrare sullo sfondo, coerente con la scena. Stesso
+ * principio leggero delle braci Hellfire (che restano a parte, storiche):
+ * un solo livello CSS animato in background-position/opacity.
+ * 'default' (Classica) e 'hellfire' non compaiono: la prima e' la base
+ * neutra, la seconda ha gia' le sue braci (.hellfire-braci). Il sotterraneo
+ * (dungeon) e' la «grotta»: pulviscolo lento come taverna e citta'.
+ */
+export const PARTICELLE_AMBIENTAZIONI = {
+  taverna: 'polvere',
+  mercato: 'polvere',
+  citta: 'polvere',
+  dungeon: 'polvere',
+  foresta: 'lucciole',
+  palude: 'spore',
+  mare: 'bolle',
+  tundra: 'neve',
+  montagna: 'neve',
+  tempesta: 'pioggia',
+  accampamento: 'braci',
+  deserto: 'sabbia',
+  tempio: 'arcane',
+};
