@@ -57,9 +57,13 @@ test.describe('Incantesimi', () => {
       return (r.personaggi[r.attivo].incantesimiLista || []).find((x) => x.nome === 'Metamorfosi')?.note;
     });
     expect(notaSalvata).toBe('Conc.');
-    // Concentrazione compare una sola volta (chip dedicato) e la nota "Conc." non diventa un secondo chip.
-    await expect(riga.locator('.chip-concentrazione')).toHaveCount(1);
+    // Dalla v4.138.0 i chip della riga chiusa sono sostituiti dalla riga
+    // riassuntiva compatta: «Concentrazione» compare una sola volta, come
+    // testo del riassunto, e la nota "Conc." non diventa un secondo elemento.
+    await expect(riga.locator('.chip-concentrazione')).toHaveCount(0);
     await expect(riga.locator('.chip-nota')).toHaveCount(0);
+    const riassunto = await riga.locator('.spell-riassunto').innerText();
+    expect((riassunto.match(/Concentrazione/g) || []).length).toBe(1);
     await expect(riga.getByText('Conc.', { exact: true })).toHaveCount(0);
     await riga.getByRole('button', { name: 'Metamorfosi', exact: true }).click();
     const nuvola = page.getByText(/Tempo di lancio:/).last();

@@ -3335,6 +3335,23 @@ tbody tr:hover, .riga-azione:hover {
   font-size: 13px; color: var(--c-ink-dim); white-space: nowrap;
 }
 
+/* Stemma in tutti i temi (v4.138.0): stemma e nome della classe stanno su
+   una targa pergamena, cosi gli accenti di classe — scelti per la
+   pergamena — restano leggibili (>= 4,5:1) anche sui pannelli scuri degli
+   altri temi e di Hellfire Notte. Il nome usa l'accento scurito con
+   inchiostro seppia: gli accenti piu chiari (Paladino, Monaco, Chierico)
+   sulla pergamena pura stavano a ~3,5-3,9:1; cosi salgono sopra 5:1.
+   Lo stemma nel medaglione mantiene il colore di classe puro. */
+.hellfire-stemma {
+  background: #f3e7c6;
+  border: 1px solid var(--hf-acc);
+  border-radius: 999px;
+  padding: 4px 16px 4px 5px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.hellfire-stemma-classe { color: color-mix(in srgb, var(--hf-acc) 76%, #2d1b0d); }
+
+
 /* Hellfire Club Notte: riquadri vitali scuri con alone di brace, come la
    variante pergamena di Hellfire ma su pannello scuro. */
 :root[data-preset="hellfire-notte"] .riquadro-pf,
