@@ -3388,18 +3388,26 @@ tbody tr:hover, .riga-azione:hover {
 }
 
 
-/* Hellfire Club Notte: riquadri vitali scuri con alone di brace, come la
-   variante pergamena di Hellfire ma su pannello scuro. */
+/* Hellfire Club Notte: riquadri vitali e blocchi caratteristica in vetro
+   scuro, come i pannelli (v4.140.0). La regola pergamena chiara di
+   Hellfire (.riquadro-pf/.vital-box col gradiente #f9f0da, !important)
+   vinceva su questa per la cascata e lasciava i riquadri lattiginosi
+   anche in Notte: qui il fondo torna marrone-nero traslucido al 60% con
+   blur da vetro smerigliato e l'!important pareggia la cascata. */
 :root[data-preset="hellfire"][data-tema="scuro"] .riquadro-pf,
 :root[data-preset="hellfire"][data-tema="scuro"] .vital-box {
   background:
     radial-gradient(120% 90% at 50% 0%, rgba(255, 110, 40, 0.14), rgba(0, 0, 0, 0) 55%),
-    var(--c-panel);
+    color-mix(in srgb, var(--c-panel) 60%, transparent) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
 }
 :root[data-preset="hellfire"][data-tema="scuro"] .blocco-car {
   background:
     radial-gradient(120% 90% at 50% 0%, rgba(255, 110, 40, 0.14), rgba(0, 0, 0, 0) 55%),
-    var(--c-panel) !important;
+    color-mix(in srgb, var(--c-panel) 60%, transparent) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
 }
 
 /* Etichette piccole e funzionali in IM Fell English SC con Hellfire e
@@ -3453,6 +3461,38 @@ tbody tr:hover, .riga-azione:hover {
   background: color-mix(in srgb, var(--c-panel) 69%, transparent);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
+}
+
+/* ===== Hellfire Club: pannelli in vetro smerigliato (v4.140.0) =====
+   Niente piu effetto latte: i pannelli Hellfire diventano vetro come su
+   macOS/iOS — blur forte (16px) e saturazione 1.2, cosi lo sfondo si
+   vede attraverso e colora il vetro invece di sparire sotto una lastra
+   chiara piatta.
+   - Giorno: pergamena al 65% con sopra un velo luminoso da vetro (20%);
+     il velo tiene il contrasto dell'inchiostro seppia sul caso peggiore
+     reale (sfondo velato e sfocato a 16px, misurato sull'immagine
+     hellfire.jpg): testo principale >= 7,1:1.
+   - Notte: vetro scuro — marrone-nero (#1d130c) al 60%, bordo sottile
+     chiaro rgba(255,255,255,0.12); testo pergamena invariato, contrasto
+     sul caso peggiore reale (hellfire-notte.jpg) >= 12,7:1 per il testo
+     principale e >= 7,1:1 per il secondario.
+   Le regole generiche sopra restano per gli altri preset. */
+:root[data-preset="hellfire"]:not([data-tema="scuro"]) .sezione,
+:root[data-preset="hellfire"]:not([data-tema="scuro"]) .profilo-sezione {
+  background:
+    linear-gradient(rgba(255, 246, 222, 0.20), rgba(255, 246, 222, 0.20)),
+    color-mix(in srgb, var(--c-panel) 65%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+}
+:root[data-preset="hellfire"][data-tema="scuro"] .sezione,
+:root[data-preset="hellfire"][data-tema="scuro"] .profilo-sezione {
+  background: color-mix(in srgb, var(--c-panel) 60%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  border-color: rgba(255, 255, 255, 0.12);
+  outline: 1px solid rgba(255, 255, 255, 0.12);
+  outline-offset: -1px;
 }
 
 /* Azioni: i chip informativi (tempo, gittata, concentrazione, rituale)

@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.140.0] – 2026-12-17
+
+### Cambiato
+- **Pannelli Hellfire in vetro smerigliato**: basta effetto latte. Sui preset Hellfire i pannelli ora sono vetro come su macOS/iOS — sfocatura forte (16px) e saturazione 1.2, così lo sfondo si vede attraverso e li colora: di giorno pergamena traslucida al 65% con un velo luminoso da vetro, di notte vetro scuro (marrone-nero al 60%) con bordo sottile chiaro. Contrasto del testo principale verificato sul caso peggiore reale dello sfondo: ≥ 7:1 in entrambe le varianti (≥ 12:1 di notte).
+- **Riquadri vitali Hellfire Notte**: Punti Ferita, Classe Armatura, Riposo e blocchi caratteristica non mostrano più il gradiente pergamena chiaro in modalità notte (restava visibile per un conflitto di cascata CSS): ora sono vetro scuro come i pannelli.
+
 ## [4.139.1] – 2026-12-17
 
 ### Corretto

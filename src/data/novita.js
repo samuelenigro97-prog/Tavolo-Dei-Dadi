@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.140.0',
+    voci: {
+      it: [
+        'Pannelli Hellfire in vetro smerigliato: di giorno pergamena traslucida, di notte vetro scuro con bordo chiaro — niente più effetto latte, lo sfondo si vede attraverso come su iPhone.',
+      ],
+      en: [
+        'Hellfire panels are now frosted glass: translucent parchment by day, dark glass with a light edge by night — no more milky effect, the backdrop shows through like on iPhone.',
+      ],
+    },
+  },
+  {
     versione: '4.139.1',
     voci: {
       it: [
