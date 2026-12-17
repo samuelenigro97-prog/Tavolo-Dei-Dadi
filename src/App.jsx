@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.140.1';
+const APP_VERSION = '4.140.2';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -4411,7 +4411,7 @@ export default function App() {
     // Caratteri del tema Hellfire (auto-ospitati, OFL): titoli da locandina
     // vintage e testo da vecchio manuale; fuori dal tema tornano quelli base.
     if (presetColori === 'hellfire') {
-      set('--font-title', "'Pirata One', 'Cinzel', Georgia, serif");
+      set('--font-title', "'Pirata One', Georgia, serif");
       set('--font-body', "'IM Fell English', Georgia, 'Times New Roman', serif");
     } else {
       root.style.removeProperty('--font-title');
@@ -9781,7 +9781,7 @@ export default function App() {
             {stanzaUi.creato && (
               <div style={{ marginTop: 12, padding: 12, textAlign: 'center', background: C.panelLight, border: `1px solid ${C.border}`, borderRadius: 8 }}>
                 <div style={styles.detail}>{t('stanze.codice')}</div>
-                <div style={{ color: C.goldDark, fontSize: 28, fontWeight: 800, letterSpacing: 3, fontFamily: 'monospace', margin: '4px 0' }}>{formattaCodiceStanza(stanzaUi.creato)}</div>
+                <div style={{ color: C.goldDark, fontSize: 28, fontWeight: 800, letterSpacing: 3, fontFamily: 'var(--font-mono)', margin: '4px 0' }}>{formattaCodiceStanza(stanzaUi.creato)}</div>
                 
                 {/* QR Code generato al volo tramite API standard priva di tracking */}
                 <div style={{ margin: '10px auto 6px', display: 'inline-block', padding: 6, background: '#fff', borderRadius: 8, boxShadow: '0 2px 8px rgba(0,0,0,0.15)' }}>
@@ -9809,7 +9809,7 @@ export default function App() {
                   onKeyDown={(e) => { if (e.key === 'Enter' && normalizzaCodiceStanza(stanzaUi.codice).length === 10) apriStanzaDaCodice(); }}
                   placeholder="23456-ABCDE"
                   autoCapitalize="characters"
-                  style={{ ...styles.inlineInput, flex: 1, minWidth: 0, fontFamily: 'monospace', textTransform: 'uppercase', letterSpacing: 1.5 }}
+                  style={{ ...styles.inlineInput, flex: 1, minWidth: 0, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: 1.5 }}
                 />
                 <button style={styles.buttonPrimary} disabled={stanzaUi.caricamento || normalizzaCodiceStanza(stanzaUi.codice).length !== 10} onClick={apriStanzaDaCodice}>{t('stanze.apri')}</button>
               </div>
@@ -9837,7 +9837,7 @@ export default function App() {
               readOnly
               value={condivisione.link}
               onFocus={(e) => e.target.select()}
-              style={{ ...styles.textarea, height: 90, fontSize: 12, fontFamily: 'monospace' }}
+              style={{ ...styles.textarea, height: 90, fontSize: 12, fontFamily: 'var(--font-mono)' }}
             />
             {condivisione.ritrattoRimosso && (
               <p style={{ ...styles.detail, fontSize: 12, marginTop: 8, color: C.goldDark }}>
@@ -12469,13 +12469,18 @@ export default function App() {
                     const abMancante = controlliAttivi.find((c) => c.tipo === 'abilita' && c.targetKey === a.key);
                     const vInfo = trovaVantaggioAbilita(scheda, a.key);
                     const sInfo = trovaSvantaggioAbilita(scheda, a.key);
-                    const siAnnullano = Boolean(vInfo && sInfo);
-                    const modalitaForzata = siAnnullano ? 'normale' : (vInfo ? 'vantaggio' : (sInfo ? 'svantaggio' : undefined));
+                    // Vantaggio condizionato (attivo === false, es. Affabilità
+                    // «su uso»): badge informativo, MAI vantaggio forzato nel tiro.
+                    const vAttivo = Boolean(vInfo && vInfo.attivo !== false);
+                    const siAnnullano = Boolean(vAttivo && sInfo);
+                    const modalitaForzata = siAnnullano ? 'normale' : (vAttivo ? 'vantaggio' : (sInfo ? 'svantaggio' : undefined));
 
                     const infoTooltip = siAnnullano
                       ? (lingua === 'en'
                         ? `Advantage from ${vInfo.fonte} and Disadvantage from ${sInfo.fonte} cancel each other out (normal roll)`
                         : `Vantaggio da ${vInfo.fonte} e Svantaggio da ${sInfo.fonte} si annullano (tiro normale)`)
+                      : vInfo && !vAttivo
+                        ? (lingua === 'en' ? `Conditional advantage from ${vInfo.fonteEn || vInfo.fonte} (${vInfo.dettaglio})` : `Vantaggio condizionato da ${vInfo.fonte} (${vInfo.dettaglio})`)
                       : vInfo
                         ? (lingua === 'en' ? `Advantage from ${vInfo.fonteEn || vInfo.fonte} (${vInfo.dettaglio})` : `Vantaggio da ${vInfo.fonte} (${vInfo.dettaglio})`)
                         : sInfo
@@ -12538,7 +12543,7 @@ export default function App() {
                           >
                             ⚖ Vant.+Svant.
                           </span>
-                        ) : vInfo ? (
+                        ) : vAttivo ? (
                           <span
                             style={{
                               ...styles.buttonMini,
@@ -12555,6 +12560,26 @@ export default function App() {
                             title={infoTooltip}
                           >
                             ✨ Vant.
+                          </span>
+                        ) : vInfo ? (
+                          <span
+                            style={{
+                              fontSize: 10,
+                              fontWeight: 700,
+                              padding: '0 4px',
+                              borderRadius: 4,
+                              background: 'rgba(100,100,100,0.12)',
+                              color: C.inkDim,
+                              border: `1px solid ${C.border}`,
+                              marginLeft: 4,
+                              whiteSpace: 'nowrap',
+                              lineHeight: '14px',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                            }}
+                            title={infoTooltip}
+                          >
+                            {vInfo.badgeText || '✨ Vant. su uso'}
                           </span>
                         ) : sInfo ? (
                           <span
@@ -19382,7 +19407,7 @@ function VersioneWatermark({ versione, onAggiorna }) {
         right: 8,
         zIndex: 1400,
         fontSize: 10,
-        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+        fontFamily: 'var(--font-mono)',
         fontWeight: nuovaVersioneVista || flash ? 700 : 600,
         letterSpacing: 0.5,
         color: 'var(--c-ink, currentColor)',

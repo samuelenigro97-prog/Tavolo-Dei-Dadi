@@ -430,23 +430,12 @@ export const styles = {
 };
 
 export const GLOBAL_CSS = `
-/* Font autoospitato (nessun CDN) per l'identità "vecchio manuale" dell'app:
-   così resta disponibile offline, coerente con la regola "solo caratteri
-   di sistema" — qui è precacheato dal service worker come un asset normale.
-   È fisso: non dipende dall'Ambientazione scelta (quella resta solo colori
-   e scena/audio), è come l'app si presenta sempre. */
-@font-face {
-  font-family: 'Cinzel';
-  src: url('./fonts/cinzel-700.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-/* Caratteri del tema «Hellfire Club» (ambientazione hellfire): Pirata One per
-   i titoli da locandina vintage, IM Fell English per il testo da vecchio
-   manuale. Auto-ospitati come Cinzel, licenza SIL OFL 1.1: il testo della
-   licenza è in public/fonts/FONT-HELLFIRE-OFL.txt. Si attivano solo col tema
-   Hellfire (variabili --font-title/--font-body impostate da App.jsx). */
+/* Caratteri dell'app (v4.140.2): SOLO due famiglie in tutta l'app —
+   Pirata One per i titoli da locandina vintage, IM Fell English (e la
+   sua variante SC per il maiuscoletto) per testi, numeri, badge,
+   tooltip e pulsanti. Auto-ospitati, licenza SIL OFL 1.1: il testo
+   della licenza è in public/fonts/FONT-HELLFIRE-OFL.txt. Cinzel è
+   stato rimosso: i titoli usano Pirata One in ogni tema. */
 @font-face {
   font-family: 'Pirata One';
   src: url('./fonts/pirata-one.woff2') format('woff2');
@@ -485,8 +474,9 @@ export const GLOBAL_CSS = `
   --c-magico: #2b64b4;
   --c-car-forza: #a8443a; --c-car-destrezza: #4f7d3a; --c-car-costituzione: #a0702a;
   --c-car-intelligenza: #3f6a9e; --c-car-saggezza: #7a5aa0; --c-car-carisma: #b06a74;
-  --font-title: 'Cinzel', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace;
+  --font-title: 'Pirata One', Georgia, serif;
+  --font-body: 'IM Fell English', Georgia, 'Times New Roman', serif;
+  --font-mono: 'IM Fell English', Georgia, serif;
 }
 :root[data-tema="scuro"] {
   --c-bg: #070607;
@@ -2520,7 +2510,7 @@ tbody tr:hover, .riga-azione:hover {
   border-radius: 0 !important;
   background: transparent !important;
   /* Attaccata alla "i" finale del titolo (niente spazio prima nel markup): stesso font
-     (Cinzel/Georgia) e stessa linea di base, così il numero poggia in basso come le lettere */
+     (Pirata One/IM Fell) e stessa linea di base, così il numero poggia in basso come le lettere */
   color: var(--c-ink-dim);
   font-family: inherit;
   font-size: 12px;
@@ -3326,7 +3316,7 @@ tbody tr:hover, .riga-azione:hover {
 }
 .hellfire-stemma-testo { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
 .hellfire-stemma-classe {
-  font-family: 'Pirata One', 'Cinzel', Georgia, serif;
+  font-family: 'Pirata One', Georgia, serif;
   font-size: 19px; letter-spacing: 1.5px; color: var(--hf-acc, #8c2b1d);
   text-transform: uppercase; white-space: nowrap;
 }
@@ -3362,7 +3352,7 @@ tbody tr:hover, .riga-azione:hover {
 .hellfire-stemma-nome select {
   flex: 1 1 auto; min-width: 0; width: 100%;
   background: transparent; border: none; outline: none; cursor: pointer;
-  font-family: var(--font-title, 'Cinzel', Georgia, serif);
+  font-family: var(--font-title, Georgia, serif);
   font-size: 17px; font-weight: bold; color: #2d1b0d;
   text-align: center; text-overflow: ellipsis; padding: 2px 4px;
 }
@@ -3370,19 +3360,19 @@ tbody tr:hover, .riga-azione:hover {
   flex: 1 1 auto; min-width: 0; width: 100%;
   background: transparent; border: none; outline: none;
   border-bottom: 1.5px solid var(--hf-acc, #8c2b1d);
-  font-family: var(--font-title, 'Cinzel', Georgia, serif);
+  font-family: var(--font-title, Georgia, serif);
   font-size: 17px; font-weight: bold; color: #2d1b0d; text-align: center;
   padding: 2px 4px;
 }
 .hellfire-stemma-nome-testo {
   width: 100%; text-align: center; overflow: hidden;
   text-overflow: ellipsis; white-space: nowrap;
-  font-family: var(--font-title, 'Cinzel', Georgia, serif);
+  font-family: var(--font-title, Georgia, serif);
   font-size: 17px; font-weight: bold; color: #2d1b0d;
 }
 .hellfire-stemma-edizione {
   flex: 0 0 auto; user-select: none;
-  font-family: var(--font-title, 'Cinzel', Georgia, serif);
+  font-family: var(--font-title, Georgia, serif);
   font-weight: 800; font-size: 15px; color: #2d1b0d; opacity: 0.85;
   letter-spacing: 0.6px;
 }

@@ -5,6 +5,19 @@
 
 export const NOVITA = [
   {
+    versione: '4.140.2',
+    voci: {
+      it: [
+        'Vantaggi corretti: Affabilità non dà più un vantaggio permanente — su Inganno, Intimidire e Persuasione ora il badge dice «Vant. su uso» e il tiro resta normale finché non usi il privilegio; il badge sbagliato su Natura è sparito. Sistemati anche Percezione e Indagare: il vantaggio di Occhio Risvegliato parte solo da Debito 15, come da manuale.',
+        'Font uniformati: in tutta l\'app restano solo Pirata One per i titoli e IM Fell per testi, numeri, badge e pulsanti. Cinzel e i font di sistema sono stati rimossi.',
+      ],
+      en: [
+        'Advantages fixed: Affability no longer grants a permanent advantage — on Deception, Intimidation and Persuasion the badge now reads "Adv. on use" and the roll stays normal until you use the feature; the wrong badge on Nature is gone. Perception and Investigation fixed too: Awakened Eye advantage only starts at Debt 15, as per the manual.',
+        'Fonts unified: across the whole app only Pirata One for headings and IM Fell for text, numbers, badges and buttons remain. Cinzel and system fonts have been removed.',
+      ],
+    },
+  },
+  {
     versione: '4.140.1',
     voci: {
       it: [

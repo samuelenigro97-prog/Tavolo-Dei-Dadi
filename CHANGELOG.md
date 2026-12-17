@@ -1,5 +1,14 @@
 # Changelog
 
+## [4.140.2] – 2026-12-17
+
+### Corretto
+- **Vantaggio di Affabilità non più permanente**: `trovaVantaggioAbilita` ricavava i vantaggi dai poteri attivi con un abbinamento libero sul testo, e la descrizione di Affabilità («tiri con vantaggio… contrario alla natura del bersaglio») faceva scattare un badge «Vant.» permanente su Natura e sulle tre abilità di Carisma. Ora: Affabilità dà un vantaggio **condizionato** solo su Inganno, Intimidire e Persuasione — badge «✨ Vant. su uso», nessun vantaggio automatico nel tiro e nessun +5 ai punteggi passivi; si attiva usando il privilegio (1 uso per riposo breve/lungo, recupero con 1 Segreto, +1 Debito a uso, come già tracciato in scheda). Natura non ha più nessun badge da Affabilità.
+- **Soglie del Debito rispettate nei badge**: il ramo «poteri attivi» ora usa `potereInEffetto` (attivo + sbloccato + condizione raggiunta) e salta il potere-elenco delle Soglie: Percezione e Indagare non mostrano più il vantaggio di Occhio Risvegliato prima di Debito 15, e il +1 CA resta gated dalla stessa soglia. Voce nell'Ombra (Debito 5) su Intuizione invariata, corretta.
+
+### Cambiato
+- **Font: solo Pirata One e IM Fell in tutta l'app.** Rimossi il caricamento e il file di Cinzel (era il font titoli del tema base e la riserva nelle catene Hellfire): `--font-title` è ora Pirata One in ogni tema. `--font-mono` e gli usi `monospace` (codici, modale cloud) passano a IM Fell English; aggiunta `--font-body` IM Fell English anche fuori da Hellfire. Restano come famiglie caricate solo Pirata One e IM Fell English (regular, corsivo e variante SC per il maiuscoletto); Georgia/serif restano solo come riserva di sistema nelle catene e nelle schermate di errore/caricamento.
+
 ## [4.140.1] – 2026-12-17
 
 ### Cambiato

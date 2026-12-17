@@ -2,7 +2,7 @@
 // Funzioni pure (nessun React, nessuno stato): testabili in isolamento.
 import { modificatore, bonusCompetenzaDaLivello } from './dadi.js';
 import { ABILITA } from '../data/caratteristiche.js';
-import { bonusPotereBersaglio, soglieDebitoAttive } from './poteri.js';
+import { bonusPotereBersaglio, potereInEffetto, soglieDebitoAttive } from './poteri.js';
 
 export function formattaNomePg(nome) {
   if (!nome || typeof nome !== 'string') return '';
@@ -979,10 +979,37 @@ export function trovaVantaggioAbilita(scheda, abilitaKey) {
     };
   }
 
-  // 3. Poteri Attivi
+  // 3. Poteri in effetto: attivi, sbloccati e con l'eventuale condizione
+  // raggiunta (es. la soglia Debito del potere dedicato). Il potere che
+  // elenca le Soglie del Debito non passa di qui: i suoi effetti sono gia
+  // gestiti dal ramo dedicato sopra, soglia per soglia — altrimenti il
+  // testo dell'elenco darebbe i vantaggi di TUTTE le soglie, anche quelle
+  // non ancora raggiunte (era il caso di Percezione e Indagare a Debito 6).
   if (Array.isArray(scheda.poteri)) {
     for (const pot of scheda.poteri) {
-      if (!pot?.attivo) continue;
+      if (!potereInEffetto(scheda, pot)) continue;
+      if (/soglie del debito/i.test(pot.nome || '')) continue;
+      // Affabilita (Araldi del Segreto): il vantaggio NON e permanente —
+      // scatta solo usando il privilegio (1 uso per riposo breve o lungo,
+      // recuperabile con 1 Segreto, +1 Debito a uso) e solo sulle prove di
+      // Carisma Inganno, Intimidire e Persuasione. Qui si segnala come
+      // condizionato: badge «Vant. su uso», nessun vantaggio automatico
+      // nel tiro. (Col testo libero, la frase «contrario alla natura del
+      // bersaglio» faceva scattare un badge permanente anche su Natura.)
+      if (/^affabilit/i.test(pot.nome || '')) {
+        if (['inganno', 'intimidire', 'persuasione'].includes(abilitaKey)) {
+          return {
+            attivo: false,
+            condizionale: 'su uso',
+            badgeText: '✨ Vant. su uso',
+            fonte: pot.nome || 'Affabilità',
+            fonteEn: 'Affability',
+            dettaglio: 'Solo usando Affabilità (1 uso per riposo breve o lungo; recupero con 1 Segreto; +1 Debito a uso): CD 15 o meno = successo automatico, CD più alta = vantaggio. Non su creature ostili in combattimento.',
+            tipo: 'potere',
+          };
+        }
+        continue;
+      }
       const testo = `${pot.nome || ''} ${pot.descrizione || ''} ${pot.effetto || ''}`.toLowerCase();
       if (/(vantaggio|advantage)/i.test(testo) && matchAbilitaNelTesto(abilitaKey, testo)) {
         return {
@@ -1417,7 +1444,7 @@ export function calcolaPunteggioPassivo(scheda, abilitaKey) {
   const vant = trovaVantaggioAbilita(scheda, abilitaKey);
   const svant = trovaSvantaggioAbilita(scheda, abilitaKey);
 
-  if (vant && !svant) {
+  if (vant && vant.attivo !== false && !svant) {
     passivo += 5;
   } else if (!vant && svant) {
     passivo -= 5;
