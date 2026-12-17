@@ -2890,6 +2890,197 @@ const EFFETTI_OGGETTO_DEF = [
   ['acciarino', 'Azione: accende una torcia o altro combustibile esposto (altri fuochi in 1 minuto)', 'Action: lights a torch or exposed fuel (any other fire takes 1 minute)', {}],
   ['catena_3m', 'Ha 10 punti ferita; può essere spezzata con una prova di Forza CD 20', 'Has 10 hit points; can be burst with a successful DC 20 Strength check', {}],
   ['corda_15m', 'Ha 2 punti ferita; può essere spezzata con una prova di Forza CD 17', 'Has 2 hit points; can be burst with a successful DC 17 Strength check', {}],
+  // Catalogo magico SRD 2014 completo (giro 2, v4.139.0): oggetti
+  // meravigliosi, armi, armature, anelli, bacchette, bastoni e verghe.
+  ['ascia_berserker', 'Ascia +1 maledetta: +1 PF max per livello; se danneggi una creatura devi attaccare creature a caso finché non colpisci (TS Saggezza CD 15 per resistere)', 'Cursed +1 axe: +1 HP per level; if you damage a creature you must attack random creatures until you hit (DC 15 Wisdom save to resist)', { magico: true, sintonia: true }],
+  ['spada_danzante', 'Azione bonus: la spada vola e attacca da sola per 1 minuto (usa i tuoi modificatori), poi torna in mano', 'Bonus action: the sword flies and attacks on its own for 1 minute (using your modifiers), then returns to your hand', { magico: true, sintonia: true }],
+  ['spada_difensore', 'Spada +3: al primo attacco di ogni turno puoi spostare tutto o parte del bonus alla Classe Armatura fino all\'inizio del tuo prossimo turno', '+3 sword: on your first attack each turn you can shift some or all of the bonus to Armor Class until the start of your next turn', { magico: true, sintonia: true }],
+  ['ammazzadraghi', 'Arma +1; contro i draghi diventa +3 e infligge +3d6 danni', '+1 weapon; against dragons it becomes +3 and deals +3d6 extra damage', { magico: true, sintonia: false }],
+  ['ammazzagiganti', 'Arma +1; contro i giganti diventa +3 con +2d6 danni e il gigante supera un TS Costituzione CD 15 o cade Prono', '+1 weapon; against giants it becomes +3 with +2d6 damage and the giant makes a DC 15 Constitution save or falls Prone', { magico: true, sintonia: false }],
+  ['lama_fortuna', 'Spada +1 (vantaggio nascosto: fortuna); contiene 1d4-1 Desideri; puoi rilanciare un tiro fallito 1/giorno', '+1 sword (hidden luck property); holds 1d4-1 Wishes; reroll one failed roll 1/day', { magico: true, sintonia: true }],
+  ['spada_nove_vite', 'Spada +2 con 1d8+1 cariche: con un 20 naturale contro una creatura con meno di 100 PF la uccidi e consumi una carica', '+2 sword with 1d8+1 charges: on a natural 20 against a creature with under 100 HP you slay it and expend a charge', { magico: true, sintonia: true }],
+  ['arco_giuramento', 'Dichiari un nemico giurato: +3d6 danni e vantaggio contro di lui per 7 giorni (svantaggio contro tutti gli altri)', 'Declare a sworn enemy: +3d6 damage and advantage against it for 7 days (disadvantage against all others)', { magico: true, sintonia: true }],
+  ['spada_acutezza', 'Con un 20 naturale infliggi +4d6 danni taglienti (e tagli un arto se il bersaglio fallisce la prova); emette luce a comando', 'On a natural 20 deal +4d6 slashing damage (and sever a limb on a failed check); sheds light on command', { magico: true, sintonia: true }],
+  ['spada_ferimento', 'Le ferite inflitte non si rimarginano: 1d4 danni necrotici all\'inizio del turno del ferito (TS Costituzione CD 15 per fermarle)', 'Wounds do not heal: 1d4 necrotic damage at the start of the wounded creature\'s turn (DC 15 Constitution save to stop)', { magico: true, sintonia: true }],
+  ['spada_rubavita', 'Con un 20 naturale contro una creatura non costrutto/non morto: +3d6 danni necrotici e ottieni 10 PF temporanei', 'On a natural 20 against a creature that is not a construct or undead: +3d6 necrotic damage and you gain 10 temporary HP', { magico: true, sintonia: false }],
+  ['mazza_terrore', '3 cariche: azione, le creature a scelta entro 9 m superano un TS Saggezza CD 15 o sono Spaventate per 1 minuto', '3 charges: action, chosen creatures within 30 ft make a DC 15 Wisdom save or are Frightened for 1 minute', { magico: true, sintonia: false }],
+  ['mazza_schianto', 'Mazza +1 (+3 contro i costrutti); con un 20 naturale +2d6 danni contundenti (+4d6 contro i costrutti)', '+1 mace (+3 against constructs); on a natural 20 +2d6 bludgeoning damage (+4d6 against constructs)', { magico: true, sintonia: false }],
+  ['martello_fulmini', 'Martello +1: con Guanti della Forza Orchesca e Cintura della Forza dei Giganti diventa +3 e con un 20 stordisce i giganti (TS Costituzione CD 17)', '+1 maul: with Gauntlets of Ogre Power and a Belt of Giant Strength it becomes +3 and on a 20 stuns giants (DC 17 Constitution save)', { magico: true, sintonia: true }],
+  ['martello_nanico_lancio', 'Martello da guerra +3 con proprietà da lancio (6/18 m): +1d8 danni se lanciato (+2d8 contro i giganti), torna in mano', '+3 warhammer with the thrown property (20/60 ft): +1d8 damage when thrown (+2d8 against giants), returns to hand', { magico: true, sintonia: true }],
+  ['giavellotto_fulmine', 'Parola di comando: si trasforma in un fulmine di 36 m, 4d6 danni da fulmine (TS Destrezza CD 13 per dimezzare); 1/giorno', 'Command word: becomes a 120-ft lightning bolt, 4d6 lightning damage (DC 13 Dexterity save for half); 1/day', { magico: true, sintonia: false }],
+  ['tridente_comando_pesci', 'Tridente +1: 3 cariche per Dominare Bestie su bestie con velocità di nuoto (CD 15)', '+1 trident: 3 charges to cast Dominate Beast on beasts with a swimming speed (DC 15)', { magico: true, sintonia: true }],
+  ['pugnale_veleno', 'Azione: lama avvelenata per 1 minuto, +2d10 danni da veleno al primo colpo (TS Costituzione CD 15 per dimezzare); 1/giorno', 'Action: poisoned blade for 1 minute, +2d10 poison damage on first hit (DC 15 Constitution save for half); 1/day', { magico: true, sintonia: false }],
+  ['arma_crudele', 'Con un 20 naturale infliggi +7 danni extra del tipo dell\'arma', 'On a natural 20 deal +7 extra damage of the weapon\'s type', { magico: true, sintonia: false }],
+  ['lama_gelo', 'Spada +1: +1d6 danni da freddo; resistenza ai danni da fuoco; spegne le fiamme non magiche a contatto', '+1 sword: +1d6 cold damage; resistance to fire damage; extinguishes nonmagical flames on contact', { magico: true, sintonia: true }],
+  ['vendicatore_sacro', 'Spada +3: +2d10 danni radiosi contro immondi e non morti; aura di 3 m (9 m da paladino 17°): vantaggio ai TS contro gli incantesimi per te e gli alleati', '+3 sword: +2d10 radiant damage against fiends and undead; 10-ft aura (30 ft for a 17th-level paladin): advantage on saves against spells for you and allies', { magico: true, sintonia: true }],
+  ['freccia_assassina', 'Freccia +1 contro un tipo di creatura: +6d10 danni perforanti (TS Costituzione CD 17 per dimezzare); si consuma', '+1 arrow against one creature type: +6d10 piercing damage (DC 17 Constitution save for half); consumed on use', { magico: true, sintonia: false }],
+  ['bacchetta_vincolo', '7 cariche: Blocca Persone (2 cariche) o Blocca Mostri (5 cariche), CD 17; TS fallito per 5 o più: anche 5d4 danni psichici', '7 charges: Hold Person (2 charges) or Hold Monster (5 charges), DC 17; save failed by 5 or more: also 5d4 psychic damage', { magico: true, sintonia: true }],
+  ['bacchetta_rilevamento_nemico', '7 cariche: percepisci direzione e distanza della creatura ostile più vicina entro 18 m per 1 minuto', '7 charges: sense the direction and distance of the nearest hostile creature within 60 ft for 1 minute', { magico: true, sintonia: false }],
+  ['bacchetta_paura', '7 cariche: Comando (1 carica) o Cono di Paura 9 m (2 cariche), CD 15', '7 charges: Command (1 charge) or 30-ft Cone of Fear (2 charges), DC 15', { magico: true, sintonia: false }],
+  ['bacchetta_individuazione_magico', '3 cariche: lancia Individuazione del Magico senza componenti', '3 charges: cast Detect Magic without components', { magico: true, sintonia: false }],
+  ['bacchetta_paralisi', '7 cariche: raggio a 18 m, TS Costituzione CD 15 o Paralizzato per 1 minuto (nuovo TS a fine turno)', '7 charges: ray at 60 ft, DC 15 Constitution save or Paralyzed for 1 minute (new save at end of each turn)', { magico: true, sintonia: false }],
+  ['bacchetta_polimorfismo', '7 cariche: lancia Metamorfosi (6 cariche), CD 15', '7 charges: cast Polymorph (6 charges), DC 15', { magico: true, sintonia: true }],
+  ['bacchetta_segreti', '3 cariche: vibra se entro 9 m c\'è una porta segreta o una trappola; azione per individuarla esattamente', '3 charges: vibrates if a secret door or trap is within 30 ft; action to pinpoint it', { magico: true, sintonia: false }],
+  ['bacchetta_mago_guerra', 'Bonus (+1/+2/+3 in base alla rarità) ai tiri per colpire con incantesimi; ignori la mezza copertura con gli attacchi di incantesimo', 'Bonus (+1/+2/+3 by rarity) to spell attack rolls; ignore half cover on spell attacks', { magico: true, sintonia: true }],
+  ['bacchetta_ragnatela', '7 cariche: lancia Ragnatela (2 cariche), CD 15', '7 charges: cast Web (2 charges), DC 15', { magico: true, sintonia: true }],
+  ['bacchetta_meraviglie', '7 cariche: effetto magico casuale su un bersaglio a 18 m (tabella della bacchetta)', '7 charges: random magical effect on a target at 60 ft (wand\'s table)', { magico: true, sintonia: false }],
+  ['bastone_incantamento', '10 cariche: Charme su Persone, Comando, Comprensione dei Linguaggi; 1/giorno puoi annullare un incantesimo di ammaliamento su di te senza spendere cariche', '10 charges: Charm Person, Command, Comprehend Languages; 1/day negate a charm spell cast on you without expending charges', { magico: true, sintonia: true }],
+  ['bastone_fuoco', '10 cariche: Mani Brucianti (1), Muro di Fuoco (4), Palla di Fuoco (3); resistenza ai danni da fuoco', '10 charges: Burning Hands (1), Wall of Fire (4), Fireball (3); resistance to fire damage', { magico: true, sintonia: true }],
+  ['bastone_gelo', '10 cariche: Cono di Freddo (5), Muro di Ghiaccio (4), Nebbia (1), Tempesta di Ghiaccio (4); resistenza ai danni da freddo', '10 charges: Cone of Cold (5), Wall of Ice (4), Fog Cloud (1), Ice Storm (4); resistance to cold damage', { magico: true, sintonia: true }],
+  ['bastone_guarigione', '10 cariche: Cura Ferite (1+), Cura Ferite di Massa (5), Ristorare Inferiore (2)', '10 charges: Cure Wounds (1+), Mass Cure Wounds (5), Lesser Restoration (2)', { magico: true, sintonia: true }],
+  ['bastone_colpire', 'Bastone ferrato +3: spendi fino a 3 cariche a colpo, +1d6 danni da forza per carica', '+3 quarterstaff: expend up to 3 charges per hit, +1d6 force damage per charge', { magico: true, sintonia: true }],
+  ['bastone_sciami_insetti', '10 cariche: Infestazione di Insetti (5), Invisibilità (2), nube di insetti che oscura (1)', '10 charges: Insect Plague (5), Invisibility (2), obscuring insect cloud (1)', { magico: true, sintonia: true }],
+  ['bastone_mago', 'Bastone ferrato +2, +2 ai TS contro incantesimi, assorbe incantesimi mirati; 50 cariche per incantesimi arcani; può essere spezzato per un\'esplosione devastante', '+2 quarterstaff, +2 to saves against spells, absorbs targeted spells; 50 charges for arcane spells; can be broken for a devastating retributive strike', { magico: true, sintonia: true }],
+  ['bastone_tuono_fulmine', 'Bastone ferrato +2: proprietà Tuono (2/giorno, assorda) e Fulmine (1/giorno, 9d6), combinabili in Tuono e Fulmine (1/giorno)', '+2 quarterstaff: Thunder property (2/day, deafens) and Lightning property (1/day, 9d6), combinable into Thunder and Lightning (1/day)', { magico: true, sintonia: true }],
+  ['bastone_avvizzimento', 'Bastone ferrato +1: 10 cariche; spendi 3 cariche a colpo per +2d10 danni necrotici e avvizzire un arto (TS Costituzione CD 15)', '+1 quarterstaff: 10 charges; expend 3 charges on a hit for +2d10 necrotic damage and wither a limb (DC 15 Constitution save)', { magico: true, sintonia: true }],
+  ['verga_assorbimento', 'Reazione: assorbi un incantesimo a bersaglio singolo contro di te e immagazzina i suoi livelli (max 50) per lanciare i tuoi incantesimi', 'Reaction: absorb a single-target spell against you and store its levels (max 50) to fuel your own spellcasting', { magico: true, sintonia: true }],
+  ['verga_vigilanza', 'Arma +1: +1 a Percezione e Iniziativa, vantaggio a Percezione; incantesimi di divinazione e protezione a cariche; piantata a terra crea un allarme di 9 m', '+1 weapon: +1 to Perception and Initiative, advantage on Perception; divination and protection spells from charges; planted in the ground creates a 30-ft alarm', { magico: true, sintonia: true }],
+  ['verga_dominio_signorile', 'Arma +3 che si trasforma in sei armi diverse; pulsanti per terrore, drenare vita, arrampicata e orientamento', '+3 weapon that transforms into six different weapons; buttons for fear, life drain, climbing and orientation', { magico: true, sintonia: true }],
+  ['verga_comando', 'Azione: le creature a scelta entro 36 m che ti vedono superano un TS Saggezza CD 15 o sono Affascinate per 8 ore; 1/giorno', 'Action: chosen creatures within 120 ft that can see you make a DC 15 Wisdom save or are Charmed for 8 hours; 1/day', { magico: true, sintonia: true }],
+  ['verga_sicurezza', 'Azione: trasporti te e fino a 199 creature consenzienti in un paradiso extradimensionale (guarigione e riposo); ritorno a comando', 'Action: transport yourself and up to 199 willing creatures to an extradimensional paradise (healing and rest); return on command', { magico: true, sintonia: false }],
+  ['verga_tentacolare', '3 tentacoli animati: attacco in mischia a 4,5 m, +9 a colpire, 1d6 danni; bersaglio colpito da tutti e tre: TS Destrezza CD 15 o velocità dimezzata e svantaggio', '3 animated tentacles: melee attack at 15 ft, +9 to hit, 1d6 damage; target hit by all three: DC 15 Dexterity save or halved speed and disadvantage', { magico: true, sintonia: true }],
+  ['anello_influenza_animale', '3 cariche: Amicizia con gli Animali (1), Paura limitata alle bestie (2), Parlare con gli Animali (1), CD 13', '3 charges: Animal Friendship (1), Fear limited to beasts (2), Speak with Animals (1), DC 13', { magico: true, sintonia: false }],
+  ['anello_djinni', 'Azione: evochi un djinni che ti serve (se muore, l\'anello si distrugge); maledetto: il djinni può restare ostile', 'Action: summon a djinni that serves you (if it dies, the ring is destroyed); cursed: the djinni may remain hostile', { magico: true, sintonia: true }],
+  ['anello_comando_elementale', 'Dominio su un piano elementale (in base all\'anello): incantesimi a cariche, resistenza e poteri del piano legato; attivo solo dopo aver ucciso un elementale di quel piano', 'Dominion over one elemental plane (by ring): spells from charges, resistance and powers of the linked plane; active only after slaying an elemental of that plane', { magico: true, sintonia: true }],
+  ['anello_caduta_morbida', 'Quando cadi, scendi a 18 m per round e non subisci danni da caduta', 'When you fall, descend at 60 ft per round and take no falling damage', { magico: true, sintonia: false }],
+  ['anello_azione_libera', 'Terreno difficile non ti rallenta; magia e effetti non possono ridurre la tua velocità né causarti Paralisi o Intralcio', 'Difficult terrain does not slow you; magic and effects cannot reduce your speed or cause Paralysis or Restraint', { magico: true, sintonia: true }],
+  ['anello_salto', 'Azione bonus: lancia Salto su te stesso a volontà (senza slot)', 'Bonus action: cast Jump on yourself at will (without a spell slot)', { magico: true, sintonia: true }],
+  ['anello_schermo_mentale', 'Impermeabile a lettura del pensiero, divinazione, rilevamento di emozioni e bugie; puoi diventare invisibile alle divinazioni; trattiene l\'anima se muori', 'Immune to thought reading, divination, emotion and lie detection; can become invisible to divinations; holds your soul if you die', { magico: true, sintonia: true }],
+  ['anello_stelle_cadenti', '6 cariche: Luce Danzante/Ferale, Sfere scintillanti esplosive (2), Pioggia di stelle (3, solo all\'aperto di notte)', '6 charges: Dancing/Faerie lights, exploding spark spheres (2), Shooting stars (3, outdoors at night only)', { magico: true, sintonia: true }],
+  ['anello_accumulo_incantesimi', 'Contiene fino a 5 livelli di incantesimi lanciati dentro di esso; chi lo indossa può lanciarli (statistiche di chi li ha immagazzinati)', 'Stores up to 5 levels of spells cast into it; the wearer can cast them (using the storing caster\'s statistics)', { magico: true, sintonia: true }],
+  ['anello_riflessione_incantesimi', 'Vantaggio ai TS contro gli incantesimi; con un 20 naturale a un TS contro un incantesimo che bersaglia solo te, l\'incantesimo rimbalza sull\'incantatore', 'Advantage on saves against spells; on a natural 20 save against a spell targeting only you, the spell rebounds onto the caster', { magico: true, sintonia: true }],
+  ['anello_nuoto', 'Velocità di nuoto di 12 m', 'Swimming speed of 40 ft', { magico: true, sintonia: false }],
+  ['anello_telecinesi', 'Azione: lanci Telecinesi solo su oggetti (non creature) a volontà', 'Action: cast Telekinesis on objects only (not creatures) at will', { magico: true, sintonia: true }],
+  ['anello_ariete', '3 cariche: ariete di forza a 18 m, +7 a colpire per carica, 2d10 danni da forza per carica e spinta (prova di Forza per le creature)', '3 charges: force ram at 60 ft, +7 to hit per charge, 2d10 force damage per charge and push (Strength check for creatures)', { magico: true, sintonia: true }],
+  ['anello_tre_desideri', 'Contiene 3 gemme: spendine una per lanciare Desiderio; quando le gemme finiscono l\'anello perde la magia', 'Holds 3 gems: expend one to cast Wish; when the gems are gone the ring loses its magic', { magico: true, sintonia: false }],
+  ['anello_calore', 'Resistenza ai danni da freddo; tu e l\'equipaggiamento non soffrite il freddo fino a -45 °C', 'Resistance to cold damage; you and your gear are unaffected by cold down to -50 °F', { magico: true, sintonia: true }],
+  ['anello_camminare_acqua', 'Puoi stare in piedi e muoverti su qualsiasi superficie liquida come fosse terreno solido', 'You can stand and move on any liquid surface as if it were solid ground', { magico: true, sintonia: false }],
+  ['anello_raggi_x', 'Azione: vedi attraverso materia solida fino a 9 m per 1 minuto (bloccato da piombo e materiali spessi); usi ripetuti rischiano sfinimento', 'Action: see through solid matter up to 30 ft for 1 minute (blocked by lead and thick materials); repeated use risks exhaustion', { magico: true, sintonia: true }],
+  ['scudo_animato', 'Azione bonus: lo scudo fluttua e ti protegge (+2 CA) per 1 minuto lasciandoti le mani libere', 'Bonus action: the shield floats and protects you (+2 AC) for 1 minute, leaving your hands free', { magico: true, sintonia: true }],
+  ['armatura_invulnerabilita', 'Resistenza a contundenti, perforanti e taglienti; azione: immunità a quei danni per 10 minuti (1/giorno)', 'Resistance to bludgeoning, piercing and slashing; action: immunity to those damage types for 10 minutes (1/day)', { magico: true, sintonia: true }],
+  ['armatura_resistenza', 'Conferisce resistenza a un tipo di danno (in base all\'armatura)', 'Grants resistance to one damage type (by armor)', { magico: true, sintonia: true }],
+  ['armatura_adamantina', 'I colpi critici contro di te diventano colpi normali', 'Critical hits against you become normal hits', { magico: true, sintonia: false }],
+  ['armatura_mithral', 'Nessun requisito di Forza e nessuno svantaggio a Furtività (anche per armature che lo avrebbero)', 'No Strength requirement and no Stealth disadvantage (even for armor that normally imposes it)', { magico: true, sintonia: false }],
+  ['armatura_marinaio', 'Velocità di nuoto pari alla velocità sul terreno; se cadi a 0 PF sott\'acqua risali in superficie', 'Swimming speed equal to walking speed; if you drop to 0 HP underwater you float to the surface', { magico: true, sintonia: false }],
+  ['piastre_naniche', 'Armatura a piastre +2 (CA 20); se un effetto ti muove contro la tua volontà, la distanza è ridotta di 3 m', '+2 plate armor (AC 20); if an effect moves you against your will, the distance is reduced by 10 ft', { magico: true, sintonia: false }],
+  ['cotta_elfica', 'Giaco di maglia +1 (CA 14): sei considerato competente anche se non hai competenza nelle armature medie', '+1 chain shirt (AC 14): you are considered proficient even without medium armor proficiency', { magico: true, sintonia: false }],
+  ['cotta_efreeti', 'Cotta di maglia +3 (CA 19): immunità ai danni da fuoco, cammini sulla lava, capisci e parli l\'Ignan', '+3 chain mail (AC 19): immunity to fire damage, walk on lava, understand and speak Ignan', { magico: true, sintonia: true }],
+  ['armatura_demoniaca', 'Armatura a piastre +1 (CA 19): artigli +1 (1d8 taglienti); capisci e parli l\'Abissale; maledizione: non puoi toglierla finché non sei bersaglio di Rimuovi Maledizione', '+1 plate armor (AC 19): +1 claws (1d8 slashing); understand and speak Abyssal; curse: cannot remove it until targeted by Remove Curse', { magico: true, sintonia: true }],
+  ['armatura_etereita', 'Armatura a piastre +1 (CA 19): azione, effetto di Forma Eterea per 10 minuti (1/giorno)', '+1 plate armor (AC 19): action, Etherealness effect for 10 minutes (1/day)', { magico: true, sintonia: true }],
+  ['armatura_scaglie_drago', 'Armatura di scaglie +1 (CA 15): vantaggio ai TS contro Soffio e Presenza Terrificante dei draghi; resistenza al danno del tipo di drago; percepisci i draghi di quel tipo entro 45 m', '+1 scale mail (AC 15): advantage on saves against dragon Breath and Frightful Presence; resistance to that dragon\'s damage type; sense such dragons within 150 ft', { magico: true, sintonia: true }],
+  ['scudo_acchiappafrecce', 'Scudo +2 (CA +4 impugnato): +2 CA extra contro gli attacchi a distanza; puoi attirare su di te i proiettili diretti entro 1,5 m', '+2 shield (+4 AC wielded): extra +2 AC against ranged attacks; you can attract projectiles aimed within 5 ft of you', { magico: true, sintonia: true }],
+  ['scudo_attrazione_dardi', 'Resistenza ai danni degli attacchi a distanza; maledizione: gli attacchi a distanza entro 3 m si redirigono su di te', 'Resistance to damage from ranged attacks; curse: ranged attacks within 10 ft are redirected to you', { magico: true, sintonia: true }],
+  ['scudo_incantesimo_guardiano', 'Vantaggio ai tiri salvezza contro incantesimi ed effetti magici; gli attacchi di incantesimo contro di te hanno svantaggio', 'Advantage on saving throws against spells and magical effects; spell attacks against you have disadvantage', { magico: true, sintonia: true }],
+  ['amuleto_piani', 'Azione: prova di Intelligenza CD 15 per lanciare Spostamento Planare con precisione (fallimento: destinazione casuale o effetto imprevisto)', 'Action: DC 15 Intelligence check to cast Plane Shift precisely (failure: random destination or mishap)', { magico: true, sintonia: true }],
+  ['amuleto_contro_individuazione', 'Non puoi essere bersaglio di incantesimi di divinazione né percepito da sensori magici di scrutamento', 'You cannot be targeted by divination magic or perceived through magical scrying sensors', { magico: true, sintonia: true }],
+  ['apparato_granchio', 'Barile di metallo sigillato che diventa un granchio meccanico: cammina, nuota e si immerge fino a 270 m; CA 20, 200 PF; porta 2 creature Medie', 'Sealed metal barrel that becomes a mechanical crab: walks, swims and dives to 900 ft; AC 20, 200 HP; carries 2 Medium creatures', { magico: true, sintonia: false }],
+  ['borsa_fagioli', 'Contiene 3d4 fagioli secchi: piantati nella terra producono un effetto magico casuale dopo 1 minuto (tabella della borsa)', 'Holds 3d4 dry beans: planted in earth they produce a random magical effect after 1 minute (bag\'s table)', { magico: true, sintonia: false }],
+  ['borsa_divoratrice', 'Sembra una Borsa Conservante ma divora il contenuto; estrarre un oggetto ha il 50% di attirare la creatura in un altro piano', 'Looks like a Bag of Holding but devours its contents; retrieving an item has a 50% chance of pulling the creature to another plane', { magico: true, sintonia: false }],
+  ['borsa_trucchi', 'Estrai una pallina di pelo e lanciale: diventa una bestia casuale (tabella per colore della borsa) che ti obbedisce per 1 ora; fino a 3 bestie, 1/giorno', 'Pull out a fuzzy ball and throw it: it becomes a random beast (table by bag color) that obeys you for 1 hour; up to 3 beasts, 1/day', { magico: true, sintonia: false }],
+  ['zaino_pratico', 'Spazio extradimensionale (sacca centrale 0,5 m³/36 kg, laterali 0,15 m³/9 kg); l\'oggetto cercato è sempre in cima', 'Extradimensional space (central sack 2 cu ft/80 lb, side sacks 0.5 cu ft/20 lb); the item you seek is always on top', { magico: true, sintonia: false }],
+  ['buco_portatile', 'Panno che diventa un buco extradimensionale cilindrico di 1,8 m di diametro e 3 m di profondità; ripiegato è senza peso', 'Cloth that unfolds into an extradimensional cylindrical hole 6 ft across and 10 ft deep; weightless when folded', { magico: true, sintonia: false }],
+  ['pozzo_molti_mondi', 'Panno che apre un portale verso un altro mondo o piano (a caso la prima volta, poi lo stesso); 1/giorno', 'Cloth that opens a portal to another world or plane (random the first time, then the same one); 1/day', { magico: true, sintonia: false }],
+  ['tappeto_volante', 'Vola a comando portando carico (velocità e capacità in base alla taglia del tappeto, es. 18 m e 90 kg per 90x150 cm)', 'Flies on command carrying a load (speed and capacity by carpet size, e.g. 60 ft and 200 lb for a 3x5 ft carpet)', { magico: true, sintonia: false }],
+  ['ali_volo', 'Azione: ali che danno velocità di volo 18 m per 1 ora (ricarica in 1d12 ore)', 'Action: wings granting a flying speed of 60 ft for 1 hour (recharges in 1d12 hours)', { magico: true, sintonia: true }],
+  ['mantello_aracnide', 'Resistenza ai danni da veleno, velocità di arrampicata pari alla camminata, cammini su pareti e soffitti; Ragnatela 2/giorno (CD 13)', 'Resistance to poison damage, climbing speed equal to walking, walk on walls and ceilings; Web 2/day (DC 13)', { magico: true, sintonia: true }],
+  ['mantello_pipistrello', 'Vantaggio a Furtività; in penombra voli a 12 m tenendo i lembi; 1/giorno Metamorfosi in pipistrello per 1 ora', 'Advantage on Stealth; in dim light fly at 40 ft holding the edges; 1/day Polymorph into a bat for 1 hour', { magico: true, sintonia: true }],
+  ['mantello_manta', 'Sott\'acqua: respiri e nuoti a 18 m con il cappuccio alzato', 'Underwater: breathe and swim at 60 ft with the hood up', { magico: true, sintonia: false }],
+  ['mantello_saltimbanco', '1/giorno: Porta Dimensionale con una nuvola di fumo (puoi portare una creatura consenziente)', '1/day: Dimension Door in a puff of smoke (you may bring one willing creature)', { magico: true, sintonia: false }],
+  ['mantello_resistenza_magica', 'Vantaggio a tutti i tiri salvezza contro gli incantesimi', 'Advantage on all saving throws against spells', { magico: true, sintonia: true }],
+  ['veste_occhi', 'Vedi in tutte le direzioni: vantaggio a Percezione visiva, scurovisione 36 m, vedi invisibile ed etereo; svantaggio contro la luce intensa', 'See in all directions: advantage on sight-based Perception, darkvision 120 ft, see invisible and ethereal; disadvantage against bright light', { magico: true, sintonia: true }],
+  ['veste_colori_scintillanti', 'Azione: motivi ipnotici per 1 minuto; chi ti guarda supera un TS Saggezza CD 14 o è Stordito (vantaggio ai TS contro di essa per chi la guarda)', 'Action: hypnotic patterns for 1 minute; creatures looking at you make a DC 14 Wisdom save or are Stunned', { magico: true, sintonia: true }],
+  ['veste_stelle', 'Sei stelle ricamate: lanciale come Dardo Incantato potenziato; azione con una stella: Spostamento Planare verso il Piano Astrale (la stella rientra all\'alba)', 'Six embroidered stars: throw them as empowered Magic Missiles; action with one star: Plane Shift to the Astral Plane (star returns at dawn)', { magico: true, sintonia: true }],
+  ['veste_arcimago', 'Se non indossi armature: CA 15 + Destrezza; +2 a CD dei TS e ai tiri per colpire con incantesimi; vantaggio ai TS contro gli incantesimi (colore in base all\'allineamento)', 'If you wear no armor: AC 15 + Dexterity; +2 to spell save DC and spell attack rolls; advantage on saves against spells (color by alignment)', { magico: true, sintonia: true }],
+  ['veste_oggetti_utili', 'Toppe ricamate che diventano oggetti reali quando staccate (finestre, barche, pozioni, scale e altro, in base alla tabella)', 'Embroidered patches that become real objects when detached (windows, boats, potions, ladders and more, by table)', { magico: true, sintonia: false }],
+  ['stivali_levitazione', 'Azione: lanci Levitazione su te stesso a volontà', 'Action: cast Levitation on yourself at will', { magico: true, sintonia: true }],
+  ['stivali_andatura_salto', 'Velocità sul terreno +3 m (se non superiore) senza penalità per i carichi; i salti triplicano la distanza', 'Walking speed +10 ft (if not higher) unaffected by encumbrance; jumps triple their distance', { magico: true, sintonia: true }],
+  ['stivali_terre_invernali', 'Resistenza ai danni da freddo; ignori il terreno difficile di ghiaccio e neve; sopporti il freddo fino a -45 °C', 'Resistance to cold damage; ignore difficult terrain from ice and snow; tolerate cold down to -50 °F', { magico: true, sintonia: true }],
+  ['pantofole_ragno', 'Velocità di arrampicata pari alla camminata, anche su pareti e soffitti (mani libere); non funziona su superfici scivolose', 'Climbing speed equal to walking speed, even on walls and ceilings (hands free); does not work on slippery surfaces', { magico: true, sintonia: true }],
+  ['guanti_afferrare_dardi', 'Reazione con una mano libera: riduci di 1d10 + Destrezza i danni di un attacco a distanza; se li azzeri, afferri il proiettile', 'Reaction with a free hand: reduce a ranged attack\'s damage by 1d10 + Dexterity; if reduced to 0, you catch the projectile', { magico: true, sintonia: true }],
+  ['guanti_nuoto_arrampicata', 'Velocità di nuoto e di arrampicata di 9 m; +5 alle prove di Atletica per nuotare e arrampicare', 'Swimming and climbing speed of 30 ft; +5 to Athletics checks for swimming and climbing', { magico: true, sintonia: true }],
+  ['guanti_ladro', 'Invisibili quando indossati: +5 a Rapidità di Mano e alle prove con gli arnesi da scasso', 'Invisible while worn: +5 to Sleight of Hand and to checks with thieves\' tools', { magico: true, sintonia: false }],
+  ['bracciali_arco', 'Competenza con arco lungo e arco corto; +2 ai danni con le armi a distanza di quel tipo', 'Proficiency with longbow and shortbow; +2 damage with ranged attacks from such weapons', { magico: true, sintonia: true }],
+  ['bracciali_difesa', '+2 alla Classe Armatura se non indossi armature né scudo', '+2 to Armor Class if you wear no armor and use no shield', { magico: true, sintonia: true }],
+  ['spilla_schermo', 'Resistenza ai danni da forza e immunità a Dardo Incantato', 'Resistance to force damage and immunity to Magic Missile', { magico: true, sintonia: true }],
+  ['cappello_camuffamento', 'Azione: lanci Camuffare Se Stesso a volontà', 'Action: cast Disguise Self at will', { magico: true, sintonia: true }],
+  ['elmo_brillantezza', 'Gioielli magici: Palla di Fuoco, Muro di Fuoco, Luce Diurna dalle gemme; +1d6 danni da fuoco con le armi; resistenza al fuoco; luce a comando', 'Magical jewels: Fireball, Wall of Fire, Daylight from gems; +1d6 fire damage with weapons; resistance to fire; light on command', { magico: true, sintonia: true }],
+  ['elmo_comprensione_linguaggi', 'Azione: lanci Comprensione dei Linguaggi a volontà', 'Action: cast Comprehend Languages at will', { magico: true, sintonia: false }],
+  ['elmo_teletrasportazione', '3 cariche: lancia Teletrasporto (1 carica); recupera 1d3 cariche all\'alba', '3 charges: cast Teleport (1 charge); regains 1d3 charges at dawn', { magico: true, sintonia: true }],
+  ['occhi_incantamento', 'Azione fissando una creatura entro 9 m: Charme su Persone (CD 13); 1/giorno per bersaglio', 'Action while gazing at a creature within 30 ft: Charm Person (DC 13); 1/day per target', { magico: true, sintonia: true }],
+  ['occhi_vista_minuta', 'Vantaggio alle prove di Intelligenza (Indagare) entro 30 cm; vedi i dettagli fini senza ingrandimento', 'Advantage on Intelligence (Investigation) checks within 1 ft; see fine details without magnification', { magico: true, sintonia: false }],
+  ['gemma_luminosita', '30 cariche: luce intensa 9 m, raggio abbagliante (TS Costituzione CD 15 o Accecato), lampo abbagliante in area (5 cariche)', '30 charges: bright light 30 ft, blinding ray (DC 15 Constitution save or Blinded), blinding flash in an area (5 charges)', { magico: true, sintonia: false }],
+  ['gemma_visione_vera', '3 cariche: visione vera fino a 36 m per 10 minuti', '3 charges: truesight out to 120 ft for 10 minutes', { magico: true, sintonia: true }],
+  ['pietra_ioun', 'Pietra orbitante intorno alla testa: effetto in base al tipo (riserva di incantesimi, caratteristiche, competenze, assorbimento e altro)', 'Stone orbiting your head: effect by type (spell reserve, abilities, proficiencies, absorption and more)', { magico: true, sintonia: true }],
+  ['pietra_controllo_terra', 'Azione leggendo l\'iscrizione: evochi un elementale della terra (Concentrazione, fino a 1 ora); 1/giorno', 'Action while reading the inscription: summon an earth elemental (Concentration, up to 1 hour); 1/day', { magico: true, sintonia: false }],
+  ['coppa_comando_acqua', 'Azione con la coppa piena d\'acqua: evochi un elementale dell\'acqua (Concentrazione, fino a 1 ora); 1/giorno', 'Action with the bowl filled with water: summon a water elemental (Concentration, up to 1 hour); 1/day', { magico: true, sintonia: false }],
+  ['braciere_comando_fuoco', 'Azione con il braciere acceso: evochi un elementale del fuoco (Concentrazione, fino a 1 ora); 1/giorno', 'Action with the brazier lit: summon a fire elemental (Concentration, up to 1 hour); 1/day', { magico: true, sintonia: false }],
+  ['incensiere_controllo_aria', 'Azione con l\'incensiere acceso: evochi un elementale dell\'aria (Concentrazione, fino a 1 ora); 1/giorno', 'Action with the censer lit: summon an air elemental (Concentration, up to 1 hour); 1/day', { magico: true, sintonia: false }],
+  ['collana_adattamento', 'Respiri in qualsiasi ambiente (anche nel vuoto) e vantaggio ai TS contro gas e vapori dannosi inalati', 'Breathe in any environment (even a vacuum) and advantage on saves against inhaled gases and vapors', { magico: true, sintonia: true }],
+  ['collana_palle_fuoco', 'Grani rimovibili da lanciare fino a 18 m: ciascuno esplode come Palla di Fuoco (livello in base al grano, CD 15)', 'Removable beads to throw up to 60 ft: each explodes as Fireball (level by bead, DC 15)', { magico: true, sintonia: false }],
+  ['collana_grani_preghiera', 'Grani che lanciano incantesimi divini come azione bonus (Benedizione, Cura Ferite potenziato, Ristorare e altri in base ai grani presenti)', 'Beads that cast divine spells as a bonus action (Bless, empowered Cure Wounds, Restoration and others by bead present)', { magico: true, sintonia: true }],
+  ['medaglione_pensieri', '3 cariche: lancia Individuazione dei Pensieri (CD 13)', '3 charges: cast Detect Thoughts (DC 13)', { magico: true, sintonia: true }],
+  ['pendente_salute', 'Immune alle malattie (non puoi contrarle e quelle in corso sono soppresse)', 'Immune to disease (you cannot contract diseases and current ones are suppressed)', { magico: true, sintonia: false }],
+  ['pendente_contro_veleno', 'Immunità ai danni da veleno e alla condizione Avvelenato', 'Immunity to poison damage and the Poisoned condition', { magico: true, sintonia: false }],
+  ['pendente_chiusura_ferite', 'A 0 PF ti stabilizzi automaticamente; i Dadi Vita recuperano il doppio dei PF', 'At 0 HP you automatically stabilize; Hit Dice regain twice as many HP', { magico: true, sintonia: true }],
+  ['cintura_affinita_nanica', 'Costituzione +2 (max 20), vantaggio a Carisma (Persuasione) con i nani, scurovisione 18 m, resistenza al veleno, leggi e parli il Nanico; 50% di farsi crescere la barba ogni notte (se non sei nano)', 'Constitution +2 (max 20), advantage on Charisma (Persuasion) with dwarves, darkvision 60 ft, poison resistance, read and speak Dwarvish; 50% chance to grow a beard overnight (if not a dwarf)', { magico: true, sintonia: true }],
+  ['forza_impostata_23', 'Forza diventa 23 (Gigante del Gelo o di Pietra)', 'Strength set to 23 (Frost or Stone Giant)', { magico: true, sintonia: true }],
+  ['forza_impostata_25', 'Forza diventa 25 (Gigante del Fuoco)', 'Strength set to 25 (Fire Giant)', { magico: true, sintonia: true }],
+  ['forza_impostata_27', 'Forza diventa 27 (Gigante delle Nuvole)', 'Strength set to 27 (Cloud Giant)', { magico: true, sintonia: true }],
+  ['forza_impostata_29', 'Forza diventa 29 (Gigante delle Tempeste)', 'Strength set to 29 (Storm Giant)', { magico: true, sintonia: true }],
+  ['ferri_cavallo_velocita', 'Aumentano di 9 m la velocità sul terreno della cavalcatura', 'Increase the mount\'s walking speed by 30 ft', { magico: true, sintonia: false }],
+  ['ferri_cavallo_zefiro', 'La cavalcatura si muove senza lasciare tracce, anche su acqua e vuoti, e non si stanca viaggiando', 'The mount moves without leaving tracks, even over water and gaps, and does not tire while traveling', { magico: true, sintonia: false }],
+  ['manette_dimensionali', 'Bloccano viaggio dimensionale e teletrasporto della creatura ammanettata (prova di Forza o Destrezza CD 30 per liberarsi, 1 volta ogni 30 giorni)', 'Block dimensional travel and teleportation of the shackled creature (DC 30 Strength or Dexterity check to escape, once every 30 days)', { magico: true, sintonia: false }],
+  ['bande_ferro_vincolo', 'Sfera di ferro lanciata a 18 m: attacco a distanza +10; se colpisce, la creatura è Intralciata dalle bande (prova di Forza CD 20 per liberarsi); 1/giorno', 'Iron sphere thrown at 60 ft: ranged attack +10; on a hit the creature is Restrained by the bands (DC 20 Strength check to break free); 1/day', { magico: true, sintonia: false }],
+  ['fiaschetta_ferro', 'Contiene una creatura extraplanare: parola di comando, TS Saggezza CD 17 o è intrappolata; liberata, obbedisce per 1 ora; 1 uso a settimana', 'Holds an extraplanar creature: command word, DC 17 Wisdom save or it is trapped; once released it obeys for 1 hour; 1 use per week', { magico: true, sintonia: false }],
+  ['bottiglia_efreeti', 'Aperta, libera un efreeti: 10% Desideri (3), altrimenti ti serve fedelmente per 1 ora; 1/giorno', 'When opened, releases an efreeti: 10% Wishes (3), otherwise it serves you faithfully for 1 hour; 1/day', { magico: true, sintonia: false }],
+  ['bottiglia_fumo_perenne', 'Stappata emette una nube di fumo che cresce fino a 18 m di raggio (visione oscurata); tappata la nube si dissolve in 10 minuti', 'Uncorked it pours out a smoke cloud growing to a 60-ft radius (heavily obscured); corked, the cloud dissipates in 10 minutes', { magico: true, sintonia: false }],
+  ['caraffa_acqua_infinita', 'Parole di comando: getto da 4 litri, fontana da 20 litri o geyser da 120 litri (spinta e danni a creature colpite)', 'Command words: 1-gallon stream, 5-gallon fountain, or 30-gallon geyser (push and damage to creatures hit)', { magico: true, sintonia: false }],
+  ['cubo_forza', '6 facce attivabili a cariche: barriere che bloccano gas, esseri viventi, non viventi, incantesimi o tutto (36 cariche)', '6 activatable faces from charges: barriers blocking gases, living matter, nonliving matter, spells, or everything (36 charges)', { magico: true, sintonia: true }],
+  ['cubo_portali', '6 facce legate a piani diversi: Porta Dimensionale verso quel piano o portale per creature di quel piano (3/giorno in totale)', '6 faces linked to different planes: Dimension Door toward that plane or a portal for creatures of that plane (3/day total)', { magico: true, sintonia: false }],
+  ['fortezza_istantanea_daern', 'Azione: diventa una fortezza di adamantio 6x6x9 m (CA 20, 100 PF, porta e feritoie); ripiegabile a comando se vuota', 'Action: becomes an adamantine fortress 20x20x30 ft (AC 20, 100 HP, door and arrow slits); folds back on command if empty', { magico: true, sintonia: false }],
+  ['barca_pieghevole', 'Scatola che diventa una barca da 3 m o una nave da 7,5 m con albero e cabina a seconda della parola di comando', 'Box that becomes a 10-ft boat or a 24-ft ship with mast and cabin depending on the command word', { magico: true, sintonia: false }],
+  ['mazzo_molte_cose', 'Dichiara quante carte peschi e pescane entro 1 ora: effetti potentissimi e imprevedibili (tabella del mazzo); oltre il numero dichiarato, le carte volano via da sole', 'Declare how many cards you draw and draw them within 1 hour: extremely powerful, unpredictable effects (deck\'s table); beyond the declared number, cards fly out on their own', { magico: true, sintonia: false }],
+  ['candela_invocazione', 'Accesa (4 ore): luce fioca 9 m, vantaggio a Percezione e prove legate all\'allineamento della candela; un chierico può lanciare Portale (1 volta)', 'Lit (4 hours): dim light 30 ft, advantage on Perception and checks tied to the candle\'s alignment; a cleric can cast Gate (once)', { magico: true, sintonia: true }],
+  ['campana_apertura', '10 cariche: suonala verso una serratura o chiusura entro 36 m: si apre se apribile con chiave o sbarre', '10 charges: strike it toward a lock or closure within 120 ft: it opens if held by a lock, bar or latch', { magico: true, sintonia: false }],
+  ['diadema_distruzione', '1/giorno: lancia Raggio Rovente (3 raggi, +5 a colpire)', '1/day: cast Scorching Ray (3 rays, +5 to hit)', { magico: true, sintonia: false }],
+  ['sfera_cristallo', 'Azione: lanci Scrutare (CD 17) attraverso la sfera; varianti con lettura del pensiero, telepatia o visione vera', 'Action: cast Scrying (DC 17) through the ball; variants with thought reading, telepathy or truesight', { magico: true, sintonia: true }],
+  ['specchio_intrappolamento_vita', '12 celle extradimensionali: chi si specchia entro 9 m supera un TS Carisma CD 15 o è intrappolato; parole di comando per mostrare o liberare i prigionieri', '12 extradimensional cells: creatures gazing within 30 ft make a DC 15 Charisma save or are trapped; command words to display or release prisoners', { magico: true, sintonia: false }],
+  ['lanterna_rivelazione', 'Luce intensa 9 m e fioca +9 m: nella sua luce le creature e gli oggetti invisibili diventano visibili', 'Bright light 30 ft and dim +30 ft: within its light, invisible creatures and objects become visible', { magico: true, sintonia: false }],
+  ['corno_distruzione', 'Azione: cono di tuono di 9 m, 5d6 danni da tuono (TS Costituzione CD 15 per dimezzare) e assordati; oggetti fragili danneggiati; 20% di esplosione', 'Action: 30-ft thunder cone, 5d6 thunder damage (DC 15 Constitution save for half) and deafened; fragile objects damaged; 20% chance of explosion', { magico: true, sintonia: false }],
+  ['corno_valhalla', 'Azione: evochi spiriti berserker (numero in base al materiale del corno) che combattono per te 1 ora; 1 volta ogni 7 giorni', 'Action: summon berserker spirits (number by the horn\'s material) who fight for you for 1 hour; once every 7 days', { magico: true, sintonia: false }],
+  ['flauti_infestazione', '3 cariche: melodia che Spaventa le creature a scelta entro 9 m (TS Saggezza CD 15), tranne chi conosce la parola di comando', '3 charges: melody that Frightens chosen creatures within 30 ft (DC 15 Wisdom save), except those who know the counter word', { magico: true, sintonia: false }],
+  ['flauti_fogne', 'Azione suonando: attiri e controlli sciami di topi entro 45 m (prova di Carisma/Performance CD 10 a round); i topi incantati ti obbediscono', 'Action while playing: attract and control rat swarms within 150 ft (DC 10 Charisma/Performance check each round); charmed rats obey you', { magico: true, sintonia: true }],
+  ['corda_arrampicata', 'Corda di 18 m che si annoda e si muove a comando: sale, si assicura e sostiene fino a 1.400 kg', '60-ft rope that knots and moves on command: climbs, fastens itself and holds up to 3,000 lb', { magico: true, sintonia: false }],
+  ['corda_intralcio', 'Corda di 9 m lanciata fino a 6 m: Intralcia le creature in un raggio di 1,5 m (prova di Forza CD 15 o taglio per liberarsi); si rigenera', '30-ft rope thrown up to 20 ft: Restrains creatures in a 5-ft radius (DC 15 Strength check or cutting to escape); it regenerates', { magico: true, sintonia: false }],
+  ['ventaglio_vento', 'Azione: lancia Folata (CD 13); usi ripetuti in giornata rischiano di strapparlo (30% cumulativo)', 'Action: cast Gust of Wind (DC 13); repeated uses in a day risk tearing it (cumulative 30%)', { magico: true, sintonia: false }],
+  ['colla_sovrana', 'Incolla qualsiasi due oggetti in modo permanente (fa presa in 1 minuto); si scioglie solo con Olio dell\'Etereità, Solvente Universale o Desiderio', 'Permanently bonds any two objects (sets in 1 minute); dissolved only by Oil of Etherealness, Universal Solvent or Wish', { magico: true, sintonia: false }],
+  ['unguento_keoghtom', 'Vasetto con 1d4+1 dosi: azione, la dose guarisce 2d8+2 PF e cura malattie e avvelenamento', 'Jar with 1d4+1 doses: action, a dose heals 2d8+2 HP and cures disease and poisoning', { magico: true, sintonia: false }],
+  ['olio_scivolosita', 'Applicato (10 minuti): effetto di Libertà di Movimento per 8 ore; o versato copre 3 m come un incantesimo Grasso permanente', 'Applied (10 minutes): Freedom of Movement effect for 8 hours; or poured it covers 10 ft like a permanent Grease spell', { magico: true, sintonia: false }],
+  ['olio_etereita', 'Applicato (10 minuti): effetto di Forma Eterea per 1 ora', 'Applied (10 minutes): Etherealness effect for 1 hour', { magico: true, sintonia: false }],
+  ['olio_affilatura', 'Applicato a un\'arma tagliente o perforante (1 minuto): bonus +3 a colpire e ai danni per 1 ora', 'Applied to a slashing or piercing weapon (1 minute): +3 bonus to attack and damage rolls for 1 hour', { magico: true, sintonia: false }],
+  ['pozione_amicizia_animali', 'Azione: lanci Amicizia con gli Animali (CD 13) per 1 ora', 'Action: cast Animal Friendship (DC 13) for 1 hour', { magico: true, sintonia: false }],
+  ['pozione_chiaroveggenza', 'Azione: effetto di Chiaroveggenza (sensore invisibile in un luogo noto) per la durata dell\'incantesimo', 'Action: Clairvoyance effect (invisible sensor at a known location) for the spell\'s duration', { magico: true, sintonia: false }],
+  ['pozione_scalata', 'Azione: velocità di arrampicata pari alla camminata e vantaggio alle prove di arrampicata per 1 ora', 'Action: climbing speed equal to walking speed and advantage on climbing checks for 1 hour', { magico: true, sintonia: false }],
+  ['pozione_diminuzione', 'Azione: effetto Ridurre di Ingrandire/Ridurre per 1d4 ore', 'Action: Reduce effect of Enlarge/Reduce for 1d4 hours', { magico: true, sintonia: false }],
+  ['pozione_forma_gassosa', 'Azione: effetto di Forma Gassosa per 1 ora (Concentrazione)', 'Action: Gaseous Form effect for 1 hour (Concentration)', { magico: true, sintonia: false }],
+  ['pozione_crescita', 'Azione: effetto Ingrandire di Ingrandire/Ridurre per 1d4 ore', 'Action: Enlarge effect of Enlarge/Reduce for 1d4 hours', { magico: true, sintonia: false }],
+  ['pozione_invulnerabilita', 'Azione: resistenza a tutti i danni per 1 minuto', 'Action: resistance to all damage for 1 minute', { magico: true, sintonia: false }],
+  ['pozione_lunga_vita', 'Azione: la tua età fisica si riduce di 1d6+6 anni (minimo 13); usi ripetuti rischiano l\'effetto opposto (1% cumulativo)', 'Action: your physical age decreases by 1d6+6 years (minimum 13); repeated uses risk the opposite effect (cumulative 1%)', { magico: true, sintonia: false }],
+  ['pozione_lettura_pensiero', 'Azione: effetto di Individuazione dei Pensieri per la durata dell\'incantesimo', 'Action: Detect Thoughts effect for the spell\'s duration', { magico: true, sintonia: false }],
+  ['pozione_veleno', 'Sembra una pozione di guarigione: se bevuta, 3d6 danni da veleno e condizione Avvelenato (TS Costituzione CD 13)', 'Looks like a healing potion: if drunk, 3d6 poison damage and the Poisoned condition (DC 13 Constitution save)', { magico: true, sintonia: false }],
+  ['filtro_amore', 'Chi la beve è Affascinato dalla prima creatura che vede entro 10 minuti, per 1 ora (se di specie e genere graditi)', 'The drinker is Charmed by the first creature seen within 10 minutes, for 1 hour (if of a species and gender it would find attractive)', { magico: true, sintonia: false }],
+  ['pergamena_protezione', 'Azione leggendo la pergamena: barriera di 1,5 m per 5 minuti che respinge un tipo di creature (aberrazioni, celestiali, elementali, folletti, immondi o non morti)', 'Action while reading the scroll: 5-ft barrier for 5 minutes that repels one creature type (aberrations, celestials, elementals, fey, fiends or undead)', { magico: true, sintonia: false }],
+  ['statuina_potere_meraviglioso', 'Statuina lanciata a terra: diventa la creatura vivente del suo tipo (corvo d\'argento, elefante di marmo, leoni d\'oro e altri) con usi e durate per tipo', 'Figurine thrown to the ground: becomes the living creature of its type (silver raven, marble elephant, golden lions and others) with uses and durations by type', { magico: true, sintonia: false }],
+  ['gettone_piuma', 'Gettone di Quaal che diventa un oggetto reale (ancora, albero, ventaglio, frusta, barca-cigno, uccello) e poi scompare', 'Quaal\'s token that becomes a real object (anchor, tree, fan, whip, swan boat, bird) and then vanishes', { magico: true, sintonia: false }],
+  ['faretra_ehlonna', 'Faretra extradimensionale: 60 frecce, 18 giavellotti e 6 armi lunghe in tre scomparti, peso fisso di 1 kg', 'Extradimensional quiver: 60 arrows, 18 javelins and 6 long weapons in three compartments, fixed weight of 2 lb', { magico: true, sintonia: false }],
+  ['manuale_salute_corporea', 'Leggilo per 48 ore in 6 giorni: Costituzione +2 (anche il massimo); il libro perde la magia e la ritrova dopo un secolo', 'Read it for 48 hours over 6 days: Constitution +2 (maximum also increases); the book loses its magic and regains it after a century', { magico: true, sintonia: false }],
+  ['manuale_esercizio', 'Leggilo per 48 ore in 6 giorni: Forza +2 (anche il massimo); il libro perde la magia e la ritrova dopo un secolo', 'Read it for 48 hours over 6 days: Strength +2 (maximum also increases); the book loses its magic and regains it after a century', { magico: true, sintonia: false }],
+  ['manuale_golem', 'Contiene le istruzioni per costruire un golem (tipo in base al manuale); bruciato nelle polveri di creazione, il golem obbedisce al costruttore', 'Contains instructions to build a golem (type by manual); burned into the creation powders, the golem obeys its maker', { magico: true, sintonia: false }],
+  ['manuale_rapidita', 'Leggilo per 48 ore in 6 giorni: Destrezza +2 (anche il massimo); il libro perde la magia e la ritrova dopo un secolo', 'Read it for 48 hours over 6 days: Dexterity +2 (maximum also increases); the book loses its magic and regains it after a century', { magico: true, sintonia: false }],
+  ['tomo_pensiero_chiaro', 'Leggilo per 48 ore in 6 giorni: Intelligenza +2 (anche il massimo); il libro perde la magia e la ritrova dopo un secolo', 'Read it for 48 hours over 6 days: Intelligence +2 (maximum also increases); the book loses its magic and regains it after a century', { magico: true, sintonia: false }],
+  ['tomo_comando_influenza', 'Leggilo per 48 ore in 6 giorni: Carisma +2 (anche il massimo); il libro perde la magia e la ritrova dopo un secolo', 'Read it for 48 hours over 6 days: Charisma +2 (maximum also increases); the book loses its magic and regains it after a century', { magico: true, sintonia: false }],
+  ['tomo_comprensione', 'Leggilo per 48 ore in 6 giorni: Saggezza +2 (anche il massimo); il libro perde la magia e la ritrova dopo un secolo', 'Read it for 48 hours over 6 days: Wisdom +2 (maximum also increases); the book loses its magic and regains it after a century', { magico: true, sintonia: false }],
+  ['sfera_annientamento', 'Sfera nera di 60 cm che annienta la materia a contatto; si controlla con una prova di Intelligenza (Arcano) CD 25 contro chi la muove', '2-ft black sphere that annihilates matter on contact; controlled with a DC 25 Intelligence (Arcana) check against whoever moves it', { magico: true, sintonia: false }],
 ];
 
 export const EFFETTI_OGGETTO = EFFETTI_OGGETTO_DEF.map(([id, it, en]) => [id, it, en]);
@@ -2897,6 +3088,206 @@ export const EFFETTI_OGGETTO_MAGICI = new Set(EFFETTI_OGGETTO_DEF.filter(([, , ,
 export const EFFETTI_OGGETTO_SINTONIA = new Set(EFFETTI_OGGETTO_DEF.filter(([, , , m]) => m?.sintonia).map(([id]) => id));
 
 /** Riconosce l'effetto di gioco (SRD 2014) di un oggetto noto del catalogo. */
+
+// Catalogo magico SRD 2014 (tabella di riconoscimento nomi IT/EN):
+// [pattern sul nome, nome canonico, effettoMeccanico, richiedeSintonia]
+const CATALOGO_MAGICO_TABELLA = [
+  [/Ascia\s+del\s+Berserker|Berserker\s+Axe/i, 'Ascia del Berserker', 'ascia_berserker', true],
+  [/Spada\s+Danzante|Dancing\s+Sword/i, 'Spada Danzante', 'spada_danzante', true],
+  [/Spada\s+Difensore|Defender/i, 'Spada Difensore', 'spada_difensore', true],
+  [/Ammazzadraghi|Dragon\s+Slayer/i, 'Ammazzadraghi', 'ammazzadraghi', false],
+  [/Ammazzagiganti|Giant\s+Slayer/i, 'Ammazzagiganti', 'ammazzagiganti', false],
+  [/Lama\s+della\s+Fortuna|Luck\s+Blade/i, 'Lama della Fortuna', 'lama_fortuna', true],
+  [/Spada\s+delle\s+Nove\s+Vite|Nine\s+Lives\s+Stealer/i, 'Spada delle Nove Vite', 'spada_nove_vite', true],
+  [/Arco\s+del\s+Giuramento|Oathbow/i, 'Arco del Giuramento', 'arco_giuramento', true],
+  [/Spada\s+dell(?:’|')Acutezza|Sword\s+of\s+Sharpness/i, 'Spada dell\'Acutezza', 'spada_acutezza', true],
+  [/Spada\s+del\s+Ferimento|Sword\s+of\s+Wounding/i, 'Spada del Ferimento', 'spada_ferimento', true],
+  [/Spada\s+Rubavita|Sword\s+of\s+Life\s+Stealing/i, 'Spada Rubavita', 'spada_rubavita', false],
+  [/Mazza\s+del\s+Terrore|Mace\s+of\s+Terror/i, 'Mazza del Terrore', 'mazza_terrore', false],
+  [/Mazza\s+dello\s+Schianto|Mace\s+of\s+Smiting/i, 'Mazza dello Schianto', 'mazza_schianto', false],
+  [/Martello\s+dei\s+Fulmini|Hammer\s+of\s+Thunderbolts/i, 'Martello dei Fulmini', 'martello_fulmini', true],
+  [/Martello\s+Nanico\s+da\s+Lancio|Dwarven\s+Thrower/i, 'Martello Nanico da Lancio', 'martello_nanico_lancio', true],
+  [/Giavellotto\s+del\s+Fulmine|Javelin\s+of\s+Lightning/i, 'Giavellotto del Fulmine', 'giavellotto_fulmine', false],
+  [/Tridente\s+del\s+Comando\s+dei\s+Pesci|Trident\s+of\s+Fish\s+Command/i, 'Tridente del Comando dei Pesci', 'tridente_comando_pesci', true],
+  [/Pugnale\s+del\s+Veleno|Dagger\s+of\s+Venom/i, 'Pugnale del Veleno', 'pugnale_veleno', false],
+  [/Arma\s+Crudele|Vicious\s+Weapon/i, 'Arma Crudele', 'arma_crudele', false],
+  [/Lama\s+del\s+Gelo|Frost\s+Brand/i, 'Lama del Gelo', 'lama_gelo', true],
+  [/Vendicatore\s+Sacro|Holy\s+Avenger/i, 'Vendicatore Sacro', 'vendicatore_sacro', true],
+  [/Freccia\s+Assassina|Arrow\s+of\s+Slaying/i, 'Freccia Assassina', 'freccia_assassina', false],
+  [/Bacchetta\s+del\s+Vincolo|Wand\s+of\s+Binding/i, 'Bacchetta del Vincolo', 'bacchetta_vincolo', true],
+  [/Bacchetta\s+di\s+Rilevamento\s+del\s+Nemico|Wand\s+of\s+Enemy\s+Detection/i, 'Bacchetta di Rilevamento del Nemico', 'bacchetta_rilevamento_nemico', false],
+  [/Bacchetta\s+della\s+Paura|Wand\s+of\s+Fear/i, 'Bacchetta della Paura', 'bacchetta_paura', false],
+  [/Bacchetta\s+di\s+Individuazione\s+del\s+Magico|Wand\s+of\s+Magic\s+Detection/i, 'Bacchetta di Individuazione del Magico', 'bacchetta_individuazione_magico', false],
+  [/Bacchetta\s+della\s+Paralisi|Wand\s+of\s+Paralysis/i, 'Bacchetta della Paralisi', 'bacchetta_paralisi', false],
+  [/Bacchetta\s+del\s+Polimorfismo|Wand\s+of\s+Polymorph/i, 'Bacchetta del Polimorfismo', 'bacchetta_polimorfismo', true],
+  [/Bacchetta\s+dei\s+Segreti|Wand\s+of\s+Secrets/i, 'Bacchetta dei Segreti', 'bacchetta_segreti', false],
+  [/bacchetta del mago da guerra|wand of the war mage/i, 'Bacchetta del Mago da Guerra', 'bacchetta_mago_guerra', true],
+  [/Bacchetta\s+della\s+Ragnatela|Wand\s+of\s+Web/i, 'Bacchetta della Ragnatela', 'bacchetta_ragnatela', true],
+  [/Bacchetta\s+delle\s+Meraviglie|Wand\s+of\s+Wonder/i, 'Bacchetta delle Meraviglie', 'bacchetta_meraviglie', false],
+  [/Bastone\s+dell(?:’|')Incantamento|Staff\s+of\s+Charming/i, 'Bastone dell\'Incantamento', 'bastone_incantamento', true],
+  [/Bastone\s+del\s+Fuoco|Staff\s+of\s+Fire/i, 'Bastone del Fuoco', 'bastone_fuoco', true],
+  [/Bastone\s+del\s+Gelo|Staff\s+of\s+Frost/i, 'Bastone del Gelo', 'bastone_gelo', true],
+  [/Bastone\s+della\s+Guarigione|Staff\s+of\s+Healing/i, 'Bastone della Guarigione', 'bastone_guarigione', true],
+  [/Bastone\s+del\s+Colpire|Staff\s+of\s+Striking/i, 'Bastone del Colpire', 'bastone_colpire', true],
+  [/Bastone\s+degli\s+Sciami\s+di\s+Insetti|Staff\s+of\s+Swarming\s+Insects/i, 'Bastone degli Sciami di Insetti', 'bastone_sciami_insetti', true],
+  [/Bastone\s+del\s+Mago|Staff\s+of\s+the\s+Magi/i, 'Bastone del Mago', 'bastone_mago', true],
+  [/Bastone\s+del\s+Tuono\s+e\s+del\s+Fulmine|Staff\s+of\s+Thunder\s+and\s+Lightning/i, 'Bastone del Tuono e del Fulmine', 'bastone_tuono_fulmine', true],
+  [/Bastone\s+dell(?:’|')Avvizzimento|Staff\s+of\s+Withering/i, 'Bastone dell\'Avvizzimento', 'bastone_avvizzimento', true],
+  [/Verga\s+dell(?:’|')Assorbimento|Rod\s+of\s+Absorption/i, 'Verga dell\'Assorbimento', 'verga_assorbimento', true],
+  [/Verga\s+della\s+Vigilanza|Rod\s+of\s+Alertness/i, 'Verga della Vigilanza', 'verga_vigilanza', true],
+  [/Verga\s+del\s+Dominio\s+Signorile|Rod\s+of\s+Lordly\s+Might/i, 'Verga del Dominio Signorile', 'verga_dominio_signorile', true],
+  [/Verga\s+del\s+Comando|Rod\s+of\s+Rulership/i, 'Verga del Comando', 'verga_comando', true],
+  [/Verga\s+della\s+Sicurezza|Rod\s+of\s+Security/i, 'Verga della Sicurezza', 'verga_sicurezza', false],
+  [/Verga\s+Tentacolare|Tentacle\s+Rod/i, 'Verga Tentacolare', 'verga_tentacolare', true],
+  [/Anello\s+dell(?:’|')Influenza\s+Animale|Ring\s+of\s+Animal\s+Influence/i, 'Anello dell\'Influenza Animale', 'anello_influenza_animale', false],
+  [/Anello\s+dell(?:’|')Evocazione\s+del\s+Djinni|Ring\s+of\s+Djinni\s+Summoning/i, 'Anello dell\'Evocazione del Djinni', 'anello_djinni', true],
+  [/Anello\s+del\s+Comando\s+Elementale|Ring\s+of\s+Elemental\s+Command/i, 'Anello del Comando Elementale', 'anello_comando_elementale', true],
+  [/Anello\s+della\s+Caduta\s+Morbida|Ring\s+of\s+Feather\s+Falling/i, 'Anello della Caduta Morbida', 'anello_caduta_morbida', false],
+  [/Anello\s+dell(?:’|')Azione\s+Libera|Ring\s+of\s+Free\s+Action/i, 'Anello dell\'Azione Libera', 'anello_azione_libera', true],
+  [/Anello\s+del\s+Salto|Ring\s+of\s+Jumping/i, 'Anello del Salto', 'anello_salto', true],
+  [/Anello\s+dello\s+Schermo\s+Mentale|Ring\s+of\s+Mind\s+Shielding/i, 'Anello dello Schermo Mentale', 'anello_schermo_mentale', true],
+  [/Anello\s+delle\s+Stelle\s+Cadenti|Ring\s+of\s+Shooting\s+Stars/i, 'Anello delle Stelle Cadenti', 'anello_stelle_cadenti', true],
+  [/Anello\s+dell(?:’|')Accumulo\s+di\s+Incantesimi|Ring\s+of\s+Spell\s+Storing/i, 'Anello dell\'Accumulo di Incantesimi', 'anello_accumulo_incantesimi', true],
+  [/Anello\s+della\s+Riflessione\s+degli\s+Incantesimi|Ring\s+of\s+Spell\s+Turning/i, 'Anello della Riflessione degli Incantesimi', 'anello_riflessione_incantesimi', true],
+  [/Anello\s+del\s+Nuoto|Ring\s+of\s+Swimming/i, 'Anello del Nuoto', 'anello_nuoto', false],
+  [/Anello\s+della\s+Telecinesi|Ring\s+of\s+Telekinesis/i, 'Anello della Telecinesi', 'anello_telecinesi', true],
+  [/Anello\s+dell(?:’|')Ariete|Ring\s+of\s+the\s+Ram/i, 'Anello dell\'Ariete', 'anello_ariete', true],
+  [/Anello\s+dei\s+Tre\s+Desideri|Ring\s+of\s+Three\s+Wishes/i, 'Anello dei Tre Desideri', 'anello_tre_desideri', false],
+  [/Anello\s+del\s+Calore|Ring\s+of\s+Warmth/i, 'Anello del Calore', 'anello_calore', true],
+  [/Anello\s+del\s+Camminare\s+sull(?:’|')Acqua|Ring\s+of\s+Water\s+Walking/i, 'Anello del Camminare sull\'Acqua', 'anello_camminare_acqua', false],
+  [/Anello\s+della\s+Visione\s+a\s+Raggi\s+X|Ring\s+of\s+X-ray\s+Vision/i, 'Anello della Visione a Raggi X', 'anello_raggi_x', true],
+  [/Scudo\s+Animato|Animated\s+Shield/i, 'Scudo Animato', 'scudo_animato', true],
+  [/Armatura\s+dell(?:’|')Invulnerabilità|Armor\s+of\s+Invulnerability/i, 'Armatura dell\'Invulnerabilità', 'armatura_invulnerabilita', true],
+  [/Armatura\s+di\s+Resistenza|Armor\s+of\s+Resistance/i, 'Armatura di Resistenza', 'armatura_resistenza', true],
+  [/Armatura\s+Adamantina|Adamantine\s+Armor/i, 'Armatura Adamantina', 'armatura_adamantina', false],
+  [/Armatura\s+di\s+Mithral|Mithral\s+Armor/i, 'Armatura di Mithral', 'armatura_mithral', false],
+  [/Armatura\s+del\s+Marinaio|Mariner(?:’|')s\s+Armor/i, 'Armatura del Marinaio', 'armatura_marinaio', false],
+  [/Piastre\s+Naniche|Dwarven\s+Plate/i, 'Piastre Naniche', 'piastre_naniche', false],
+  [/Cotta\s+Elfica|Elven\s+Chain/i, 'Cotta Elfica', 'cotta_elfica', false],
+  [/Cotta\s+dell(?:’|')Efreeti|Efreeti\s+Chain/i, 'Cotta dell\'Efreeti', 'cotta_efreeti', true],
+  [/Armatura\s+Demoniaca|Demon\s+Armor/i, 'Armatura Demoniaca', 'armatura_demoniaca', true],
+  [/Armatura\s+a\s+Piastre\s+dell(?:’|')Etereità|Plate\s+Armor\s+of\s+Etherealness/i, 'Armatura a Piastre dell\'Etereità', 'armatura_etereita', true],
+  [/Armatura\s+di\s+Scaglie\s+di\s+Drago|Dragon\s+Scale\s+Mail/i, 'Armatura di Scaglie di Drago', 'armatura_scaglie_drago', true],
+  [/Scudo\s+Acchiappafrecce|Arrow-Catching\s+Shield/i, 'Scudo Acchiappafrecce', 'scudo_acchiappafrecce', true],
+  [/Scudo\s+dell(?:’|')Attrazione\s+dei\s+Dardi|Shield\s+of\s+Missile\s+Attraction/i, 'Scudo dell\'Attrazione dei Dardi', 'scudo_attrazione_dardi', true],
+  [/Scudo\s+dell(?:’|')Incantesimo\s+Guardiano|Spellguard\s+Shield/i, 'Scudo dell\'Incantesimo Guardiano', 'scudo_incantesimo_guardiano', true],
+  [/Amuleto\s+dei\s+Piani|Amulet\s+of\s+the\s+Planes/i, 'Amuleto dei Piani', 'amuleto_piani', true],
+  [/Amuleto\s+contro\s+Individuazione\s+e\s+Localizzazione|Amulet\s+of\s+Proof\s+against\s+Detection\s+and\s+Location/i, 'Amuleto contro Individuazione e Localizzazione', 'amuleto_contro_individuazione', true],
+  [/Apparato\s+del\s+Granchio|Apparatus\s+of\s+the\s+Crab/i, 'Apparato del Granchio', 'apparato_granchio', false],
+  [/Borsa\s+dei\s+Fagioli|Bag\s+of\s+Beans/i, 'Borsa dei Fagioli', 'borsa_fagioli', false],
+  [/Borsa\s+Divoratrice|Bag\s+of\s+Devouring/i, 'Borsa Divoratrice', 'borsa_divoratrice', false],
+  [/Borsa\s+dei\s+Trucchi|Bag\s+of\s+Tricks/i, 'Borsa dei Trucchi', 'borsa_trucchi', false],
+  [/Zaino\s+Pratico|Handy\s+Haversack/i, 'Zaino Pratico', 'zaino_pratico', false],
+  [/Buco\s+Portatile|Portable\s+Hole/i, 'Buco Portatile', 'buco_portatile', false],
+  [/Pozzo\s+dei\s+Molti\s+Mondi|Well\s+of\s+Many\s+Worlds/i, 'Pozzo dei Molti Mondi', 'pozzo_molti_mondi', false],
+  [/Tappeto\s+Volante|Carpet\s+of\s+Flying/i, 'Tappeto Volante', 'tappeto_volante', false],
+  [/Ali\s+del\s+Volo|Wings\s+of\s+Flying/i, 'Ali del Volo', 'ali_volo', true],
+  [/Mantello\s+dell(?:’|')Aracnide|Cloak\s+of\s+Arachnida/i, 'Mantello dell\'Aracnide', 'mantello_aracnide', true],
+  [/Mantello\s+del\s+Pipistrello|Cloak\s+of\s+the\s+Bat/i, 'Mantello del Pipistrello', 'mantello_pipistrello', true],
+  [/Mantello\s+della\s+Manta|Cloak\s+of\s+the\s+Manta\s+Ray/i, 'Mantello della Manta', 'mantello_manta', false],
+  [/Mantello\s+del\s+Saltimbanco|Cape\s+of\s+the\s+Mountebank/i, 'Mantello del Saltimbanco', 'mantello_saltimbanco', false],
+  [/Mantello\s+della\s+Resistenza\s+Magica|Mantle\s+of\s+Spell\s+Resistance/i, 'Mantello della Resistenza Magica', 'mantello_resistenza_magica', true],
+  [/Veste\s+degli\s+Occhi|Robe\s+of\s+Eyes/i, 'Veste degli Occhi', 'veste_occhi', true],
+  [/Veste\s+dei\s+Colori\s+Scintillanti|Robe\s+of\s+Scintillating\s+Colors/i, 'Veste dei Colori Scintillanti', 'veste_colori_scintillanti', true],
+  [/Veste\s+delle\s+Stelle|Robe\s+of\s+Stars/i, 'Veste delle Stelle', 'veste_stelle', true],
+  [/Veste\s+dell(?:’|')Arcimago|Robe\s+of\s+the\s+Archmagi/i, 'Veste dell\'Arcimago', 'veste_arcimago', true],
+  [/Veste\s+degli\s+Oggetti\s+Utili|Robe\s+of\s+Useful\s+Items/i, 'Veste degli Oggetti Utili', 'veste_oggetti_utili', false],
+  [/Stivali\s+della\s+Levitazione|Boots\s+of\s+Levitation/i, 'Stivali della Levitazione', 'stivali_levitazione', true],
+  [/Stivali\s+dell(?:’|')Andatura\s+e\s+del\s+Salto|Boots\s+of\s+Striding\s+and\s+Springing/i, 'Stivali dell\'Andatura e del Salto', 'stivali_andatura_salto', true],
+  [/Stivali\s+delle\s+Terre\s+Invernali|Boots\s+of\s+the\s+Winterlands/i, 'Stivali delle Terre Invernali', 'stivali_terre_invernali', true],
+  [/Pantofole\s+dell(?:’|')Arrampicata\s+del\s+Ragno|Slippers\s+of\s+Spider\s+Climbing/i, 'Pantofole dell\'Arrampicata del Ragno', 'pantofole_ragno', true],
+  [/Guanti\s+dell(?:’|')Afferrare\s+Dardi|Gloves\s+of\s+Missile\s+Snaring/i, 'Guanti dell\'Afferrare Dardi', 'guanti_afferrare_dardi', true],
+  [/Guanti\s+del\s+Nuoto\s+e\s+dell(?:’|')Arrampicata|Gloves\s+of\s+Swimming\s+and\s+Climbing/i, 'Guanti del Nuoto e dell\'Arrampicata', 'guanti_nuoto_arrampicata', true],
+  [/Guanti\s+del\s+Ladro|Gloves\s+of\s+Thievery/i, 'Guanti del Ladro', 'guanti_ladro', false],
+  [/Bracciali\s+del\s+Tiro\s+con\s+l(?:’|')Arco|Bracers\s+of\s+Archery/i, 'Bracciali del Tiro con l\'Arco', 'bracciali_arco', true],
+  [/Bracciali\s+della\s+Difesa|Bracers\s+of\s+Defense/i, 'Bracciali della Difesa', 'bracciali_difesa', true],
+  [/Spilla\s+dello\s+Schermo|Brooch\s+of\s+Shielding/i, 'Spilla dello Schermo', 'spilla_schermo', true],
+  [/Cappello\s+del\s+Camuffamento|Hat\s+of\s+Disguise/i, 'Cappello del Camuffamento', 'cappello_camuffamento', true],
+  [/Elmo\s+della\s+Brillantezza|Helm\s+of\s+Brilliance/i, 'Elmo della Brillantezza', 'elmo_brillantezza', true],
+  [/Elmo\s+della\s+Comprensione\s+dei\s+Linguaggi|Helm\s+of\s+Comprehending\s+Languages/i, 'Elmo della Comprensione dei Linguaggi', 'elmo_comprensione_linguaggi', false],
+  [/Elmo\s+della\s+Teletrasportazione|Helm\s+of\s+Teleportation/i, 'Elmo della Teletrasportazione', 'elmo_teletrasportazione', true],
+  [/Occhi\s+dell(?:’|')Incantamento|Eyes\s+of\s+Charming/i, 'Occhi dell\'Incantamento', 'occhi_incantamento', true],
+  [/Occhi\s+della\s+Vista\s+Minuta|Eyes\s+of\s+Minute\s+Seeing/i, 'Occhi della Vista Minuta', 'occhi_vista_minuta', false],
+  [/Gemma\s+della\s+Luminosità|Gem\s+of\s+Brightness/i, 'Gemma della Luminosità', 'gemma_luminosita', false],
+  [/Gemma\s+della\s+Visione\s+Vera|Gem\s+of\s+Seeing/i, 'Gemma della Visione Vera', 'gemma_visione_vera', true],
+  [/pietra di ioun|ioun stone/i, 'Pietra di Ioun', 'pietra_ioun', true],
+  [/Pietra\s+del\s+Controllo\s+degli\s+Elementali\s+della\s+Terra|Stone\s+of\s+Controlling\s+Earth\s+Elementals/i, 'Pietra del Controllo degli Elementali della Terra', 'pietra_controllo_terra', false],
+  [/Coppa\s+del\s+Comando\s+degli\s+Elementali\s+dell(?:’|')Acqua|Bowl\s+of\s+Commanding\s+Water\s+Elementals/i, 'Coppa del Comando degli Elementali dell\'Acqua', 'coppa_comando_acqua', false],
+  [/Braciere\s+del\s+Comando\s+degli\s+Elementali\s+del\s+Fuoco|Brazier\s+of\s+Commanding\s+Fire\s+Elementals/i, 'Braciere del Comando degli Elementali del Fuoco', 'braciere_comando_fuoco', false],
+  [/Incensiere\s+del\s+Controllo\s+degli\s+Elementali\s+dell(?:’|')Aria|Censer\s+of\s+Controlling\s+Air\s+Elementals/i, 'Incensiere del Controllo degli Elementali dell\'Aria', 'incensiere_controllo_aria', false],
+  [/Collana\s+dell(?:’|')Adattamento|Necklace\s+of\s+Adaptation/i, 'Collana dell\'Adattamento', 'collana_adattamento', true],
+  [/Collana\s+delle\s+Palle\s+di\s+Fuoco|Necklace\s+of\s+Fireballs/i, 'Collana delle Palle di Fuoco', 'collana_palle_fuoco', false],
+  [/Collana\s+dei\s+Grani\s+di\s+Preghiera|Necklace\s+of\s+Prayer\s+Beads/i, 'Collana dei Grani di Preghiera', 'collana_grani_preghiera', true],
+  [/Medaglione\s+dei\s+Pensieri|Medallion\s+of\s+Thoughts/i, 'Medaglione dei Pensieri', 'medaglione_pensieri', true],
+  [/Pendente\s+della\s+Salute|Periapt\s+of\s+Health/i, 'Pendente della Salute', 'pendente_salute', false],
+  [/Pendente\s+contro\s+il\s+Veleno|Periapt\s+of\s+Proof\s+against\s+Poison/i, 'Pendente contro il Veleno', 'pendente_contro_veleno', false],
+  [/Pendente\s+della\s+Chiusura\s+delle\s+Ferite|Periapt\s+of\s+Wound\s+Closure/i, 'Pendente della Chiusura delle Ferite', 'pendente_chiusura_ferite', true],
+  [/Cintura\s+dell(?:’|')Affinità\s+Nanica|Belt\s+of\s+Dwarvenkind/i, 'Cintura dell\'Affinità Nanica', 'cintura_affinita_nanica', true],
+  [/Cintura\s+della\s+Forza\s+del\s+Gigante\s+delle\s+Colline|Belt\s+of\s+Hill\s+Giant\s+Strength/i, 'Cintura della Forza del Gigante delle Colline', 'forza_impostata_21', true],
+  [/Cintura\s+della\s+Forza\s+del\s+Gigante\s+del\s+Gelo|Belt\s+of\s+Frost\s+Giant\s+Strength/i, 'Cintura della Forza del Gigante del Gelo', 'forza_impostata_23', true],
+  [/Cintura\s+della\s+Forza\s+del\s+Gigante\s+di\s+Pietra|Belt\s+of\s+Stone\s+Giant\s+Strength/i, 'Cintura della Forza del Gigante di Pietra', 'forza_impostata_23', true],
+  [/Cintura\s+della\s+Forza\s+del\s+Gigante\s+del\s+Fuoco|Belt\s+of\s+Fire\s+Giant\s+Strength/i, 'Cintura della Forza del Gigante del Fuoco', 'forza_impostata_25', true],
+  [/Cintura\s+della\s+Forza\s+del\s+Gigante\s+delle\s+Nuvole|Belt\s+of\s+Cloud\s+Giant\s+Strength/i, 'Cintura della Forza del Gigante delle Nuvole', 'forza_impostata_27', true],
+  [/Cintura\s+della\s+Forza\s+del\s+Gigante\s+delle\s+Tempeste|Belt\s+of\s+Storm\s+Giant\s+Strength/i, 'Cintura della Forza del Gigante delle Tempeste', 'forza_impostata_29', true],
+  [/Ferri\s+di\s+Cavallo\s+della\s+Velocità|Horseshoes\s+of\s+Speed/i, 'Ferri di Cavallo della Velocità', 'ferri_cavallo_velocita', false],
+  [/Ferri\s+di\s+Cavallo\s+dello\s+Zefiro|Horseshoes\s+of\s+a\s+Zephyr/i, 'Ferri di Cavallo dello Zefiro', 'ferri_cavallo_zefiro', false],
+  [/Manette\s+Dimensionali|Dimensional\s+Shackles/i, 'Manette Dimensionali', 'manette_dimensionali', false],
+  [/Bande\s+di\s+Ferro\s+del\s+Vincolo|Iron\s+Bands\s+of\s+Binding/i, 'Bande di Ferro del Vincolo', 'bande_ferro_vincolo', false],
+  [/Fiaschetta\s+di\s+Ferro|Iron\s+Flask/i, 'Fiaschetta di Ferro', 'fiaschetta_ferro', false],
+  [/Bottiglia\s+dell(?:’|')Efreeti|Efreeti\s+Bottle/i, 'Bottiglia dell\'Efreeti', 'bottiglia_efreeti', false],
+  [/Bottiglia\s+del\s+Fumo\s+Perenne|Eversmoking\s+Bottle/i, 'Bottiglia del Fumo Perenne', 'bottiglia_fumo_perenne', false],
+  [/Caraffa\s+dell(?:’|')Acqua\s+Infinita|Decanter\s+of\s+Endless\s+Water/i, 'Caraffa dell\'Acqua Infinita', 'caraffa_acqua_infinita', false],
+  [/Cubo\s+di\s+Forza|Cube\s+of\s+Force/i, 'Cubo di Forza', 'cubo_forza', true],
+  [/Cubo\s+dei\s+Portali|Cubic\s+Gate/i, 'Cubo dei Portali', 'cubo_portali', false],
+  [/fortezza istantanea|instant fortress/i, 'Fortezza Istantanea di Daern', 'fortezza_istantanea_daern', false],
+  [/Barca\s+Pieghevole|Folding\s+Boat/i, 'Barca Pieghevole', 'barca_pieghevole', false],
+  [/Mazzo\s+delle\s+Molte\s+Cose|Deck\s+of\s+Many\s+Things/i, 'Mazzo delle Molte Cose', 'mazzo_molte_cose', false],
+  [/Candela\s+dell(?:’|')Invocazione|Candle\s+of\s+Invocation/i, 'Candela dell\'Invocazione', 'candela_invocazione', true],
+  [/Campana\s+dell(?:’|')Apertura|Chime\s+of\s+Opening/i, 'Campana dell\'Apertura', 'campana_apertura', false],
+  [/Diadema\s+della\s+Distruzione|Circlet\s+of\s+Blasting/i, 'Diadema della Distruzione', 'diadema_distruzione', false],
+  [/Sfera\s+di\s+Cristallo|Crystal\s+Ball/i, 'Sfera di Cristallo', 'sfera_cristallo', true],
+  [/Specchio\s+dell(?:’|')Intrappolamento\s+della\s+Vita|Mirror\s+of\s+Life\s+Trapping/i, 'Specchio dell\'Intrappolamento della Vita', 'specchio_intrappolamento_vita', false],
+  [/Lanterna\s+della\s+Rivelazione|Lantern\s+of\s+Revealing/i, 'Lanterna della Rivelazione', 'lanterna_rivelazione', false],
+  [/Corno\s+della\s+Distruzione|Horn\s+of\s+Blasting/i, 'Corno della Distruzione', 'corno_distruzione', false],
+  [/Corno\s+del\s+Valhalla|Horn\s+of\s+Valhalla/i, 'Corno del Valhalla', 'corno_valhalla', false],
+  [/Flauti\s+dell(?:’|')Infestazione|Pipes\s+of\s+Haunting/i, 'Flauti dell\'Infestazione', 'flauti_infestazione', false],
+  [/Flauti\s+delle\s+Fogne|Pipes\s+of\s+the\s+Sewers/i, 'Flauti delle Fogne', 'flauti_fogne', true],
+  [/Corda\s+dell(?:’|')Arrampicata|Rope\s+of\s+Climbing/i, 'Corda dell\'Arrampicata', 'corda_arrampicata', false],
+  [/Corda\s+dell(?:’|')Intralcio|Rope\s+of\s+Entanglement/i, 'Corda dell\'Intralcio', 'corda_intralcio', false],
+  [/Ventaglio\s+del\s+Vento|Wind\s+Fan/i, 'Ventaglio del Vento', 'ventaglio_vento', false],
+  [/Colla\s+Sovrana|Sovereign\s+Glue/i, 'Colla Sovrana', 'colla_sovrana', false],
+  [/Unguento\s+di\s+Keoghtom|Keoghtom(?:’|')s\s+Ointment/i, 'Unguento di Keoghtom', 'unguento_keoghtom', false],
+  [/Olio\s+della\s+Scivolosità|Oil\s+of\s+Slipperiness/i, 'Olio della Scivolosità', 'olio_scivolosita', false],
+  [/Olio\s+dell(?:’|')Etereità|Oil\s+of\s+Etherealness/i, 'Olio dell\'Etereità', 'olio_etereita', false],
+  [/Olio\s+dell(?:’|')Affilatura|Oil\s+of\s+Sharpness/i, 'Olio dell\'Affilatura', 'olio_affilatura', false],
+  [/Pozione\s+dell(?:’|')Amicizia\s+con\s+gli\s+Animali|Potion\s+of\s+Animal\s+Friendship/i, 'Pozione dell\'Amicizia con gli Animali', 'pozione_amicizia_animali', false],
+  [/Pozione\s+di\s+Chiaroveggenza|Potion\s+of\s+Clairvoyance/i, 'Pozione di Chiaroveggenza', 'pozione_chiaroveggenza', false],
+  [/Pozione\s+di\s+Scalata|Potion\s+of\s+Climbing/i, 'Pozione di Scalata', 'pozione_scalata', false],
+  [/Pozione\s+di\s+Diminuzione|Potion\s+of\s+Diminution/i, 'Pozione di Diminuzione', 'pozione_diminuzione', false],
+  [/Pozione\s+di\s+Forma\s+Gassosa|Potion\s+of\s+Gaseous\s+Form/i, 'Pozione di Forma Gassosa', 'pozione_forma_gassosa', false],
+  [/Pozione\s+di\s+Crescita|Potion\s+of\s+Growth/i, 'Pozione di Crescita', 'pozione_crescita', false],
+  [/Pozione\s+di\s+Invulnerabilità|Potion\s+of\s+Invulnerability/i, 'Pozione di Invulnerabilità', 'pozione_invulnerabilita', false],
+  [/Pozione\s+di\s+Lunga\s+Vita|Potion\s+of\s+Longevity/i, 'Pozione di Lunga Vita', 'pozione_lunga_vita', false],
+  [/Pozione\s+di\s+Lettura\s+del\s+Pensiero|Potion\s+of\s+Mind\s+Reading/i, 'Pozione di Lettura del Pensiero', 'pozione_lettura_pensiero', false],
+  [/Pozione\s+di\s+Veleno|Potion\s+of\s+Poison/i, 'Pozione di Veleno', 'pozione_veleno', false],
+  [/Filtro\s+dell(?:’|')Amore|Philter\s+of\s+Love/i, 'Filtro dell\'Amore', 'filtro_amore', false],
+  [/Pergamena\s+di\s+Protezione|Scroll\s+of\s+Protection/i, 'Pergamena di Protezione', 'pergamena_protezione', false],
+  [/statuina del potere meraviglioso|figurine of wondrous power/i, 'Statuina del Potere Meraviglioso', 'statuina_potere_meraviglioso', false],
+  [/gettone di piuma|feather token/i, 'Gettone di Piuma', 'gettone_piuma', false],
+  [/Faretra\s+di\s+Ehlonna|Quiver\s+of\s+Ehlonna/i, 'Faretra di Ehlonna', 'faretra_ehlonna', false],
+  [/Manuale\s+della\s+Salute\s+Corporea|Manual\s+of\s+Bodily\s+Health/i, 'Manuale della Salute Corporea', 'manuale_salute_corporea', false],
+  [/Manuale\s+dell(?:’|')Esercizio\s+Redditizio|Manual\s+of\s+Gainful\s+Exercise/i, 'Manuale dell\'Esercizio Redditizio', 'manuale_esercizio', false],
+  [/Manuale\s+dei\s+Golem|Manual\s+of\s+Golems/i, 'Manuale dei Golem', 'manuale_golem', false],
+  [/Manuale\s+della\s+Rapidità\s+d(?:’|')Azione|Manual\s+of\s+Quickness\s+of\s+Action/i, 'Manuale della Rapidità d\'Azione', 'manuale_rapidita', false],
+  [/Tomo\s+del\s+Pensiero\s+Chiaro|Tome\s+of\s+Clear\s+Thought/i, 'Tomo del Pensiero Chiaro', 'tomo_pensiero_chiaro', false],
+  [/Tomo\s+della\s+Comando\s+e\s+dell(?:’|')Influenza|Tome\s+of\s+Leadership\s+and\s+Influence/i, 'Tomo della Comando e dell\'Influenza', 'tomo_comando_influenza', false],
+  [/Tomo\s+della\s+Comprensione|Tome\s+of\s+Understanding/i, 'Tomo della Comprensione', 'tomo_comprensione', false],
+  [/Sfera\s+dell(?:’|')Annientamento|Sphere\s+of\s+Annihilation/i, 'Sfera dell\'Annientamento', 'sfera_annientamento', false],
+  [/munizione\s*\+1|ammunition\s*\+1/i, 'Munizione +1', 'arma_magica_1', false],
+  [/munizione\s*\+2|ammunition\s*\+2/i, 'Munizione +2', 'arma_magica_2', false],
+  [/munizione\s*\+3|ammunition\s*\+3/i, 'Munizione +3', 'arma_magica_3', false],
+];
+
 export function effettoOggettoNoto(nome, oggetto = null) {
   const n = String(nome || '').trim();
   const cat = String(oggetto?.categoria || '').trim().toLowerCase();
@@ -2998,6 +3389,13 @@ export function effettoOggettoNoto(nome, oggetto = null) {
   }
   if (/borsa conservante|bag of holding/i.test(n)) {
     return { nome: n, effettoMeccanico: 'borsa_conservante', richiedeSintonia: false };
+  }
+
+
+  // 1b. Catalogo magico SRD 2014 completo (tabella): armi, armature, anelli,
+  // bacchette, bastoni, verghe e oggetti meravigliosi con nome proprio.
+  for (const [patternCatalogo, nomeCatalogo, effettoCatalogo, sintoniaCatalogo] of CATALOGO_MAGICO_TABELLA) {
+    if (patternCatalogo.test(n)) return { nome: nomeCatalogo, effettoMeccanico: effettoCatalogo, richiedeSintonia: sintoniaCatalogo };
   }
 
   // 2. Equipaggiamento magico +1 / +2 / +3 (PRIMA di armature/scudi/armi base!)
@@ -3143,6 +3541,167 @@ export function utilizziOggettoNoto(nome, oggetto = null) {
       nome: 'Bastone del Potere',
       usi: 20, usiMax: 20, ricarica: 'alba',
       effetto: '20 cariche per incantesimi e Colpo Potenziato (recupera 2d8+4 cariche all’alba).',
+    };
+  }
+  if (/bacchetta del vincolo/i.test(n)) {
+    return {
+      nome: 'Bacchetta del Vincolo',
+      usi: 7, usiMax: 7, ricarica: 'alba',
+      effetto: '7 cariche: Blocca Persone (2 cariche) o Blocca Mostri (5), CD 17 (recupera 1d6+1 cariche all\'alba).',
+    };
+  }
+  if (/bacchetta della paralisi/i.test(n)) {
+    return {
+      nome: 'Bacchetta della Paralisi',
+      usi: 7, usiMax: 7, ricarica: 'alba',
+      effetto: '7 cariche: raggio paralizzante, TS Costituzione CD 15 (recupera 1d6+1 cariche all\'alba).',
+    };
+  }
+  if (/bacchetta della paura/i.test(n)) {
+    return {
+      nome: 'Bacchetta della Paura',
+      usi: 7, usiMax: 7, ricarica: 'alba',
+      effetto: '7 cariche: Comando (1 carica) o Cono di Paura (2 cariche), CD 15 (recupera 1d6+1 cariche all\'alba).',
+    };
+  }
+  if (/bacchetta del polimorfismo/i.test(n)) {
+    return {
+      nome: 'Bacchetta del Polimorfismo',
+      usi: 7, usiMax: 7, ricarica: 'alba',
+      effetto: '7 cariche: Metamorfosi (6 cariche), CD 15 (recupera 1d6+1 cariche all\'alba).',
+    };
+  }
+  if (/bacchetta dei segreti/i.test(n)) {
+    return {
+      nome: 'Bacchetta dei Segreti',
+      usi: 3, usiMax: 3, ricarica: 'alba',
+      effetto: '3 cariche: individua porte segrete e trappole entro 9 m (recupera 1d3 cariche all\'alba).',
+    };
+  }
+  if (/bacchetta di individuazione del magico/i.test(n)) {
+    return {
+      nome: 'Bacchetta di Individuazione del Magico',
+      usi: 3, usiMax: 3, ricarica: 'alba',
+      effetto: '3 cariche: Individuazione del Magico senza componenti (recupera 1d3 cariche all\'alba).',
+    };
+  }
+  if (/bacchetta di rilevamento del nemico/i.test(n)) {
+    return {
+      nome: 'Bacchetta di Rilevamento del Nemico',
+      usi: 7, usiMax: 7, ricarica: 'alba',
+      effetto: '7 cariche: percepisci la creatura ostile più vicina entro 18 m per 1 minuto (recupera 1d6+1 cariche all\'alba).',
+    };
+  }
+  if (/bacchetta delle meraviglie/i.test(n)) {
+    return {
+      nome: 'Bacchetta delle Meraviglie',
+      usi: 7, usiMax: 7, ricarica: 'alba',
+      effetto: '7 cariche: effetto casuale dalla tabella della bacchetta (recupera 1d6+1 cariche all\'alba).',
+    };
+  }
+  if (/bacchetta della ragnatela/i.test(n)) {
+    return {
+      nome: 'Bacchetta della Ragnatela',
+      usi: 7, usiMax: 7, ricarica: 'alba',
+      effetto: '7 cariche: Ragnatela (2 cariche), CD 15 (recupera 1d6+1 cariche all\'alba).',
+    };
+  }
+  if (/bastone dell(?:’|')incantamento/i.test(n)) {
+    return {
+      nome: 'Bastone dell\'Incantamento',
+      usi: 10, usiMax: 10, ricarica: 'alba',
+      effetto: '10 cariche: Charme su Persone, Comando, Comprensione dei Linguaggi (recupera 1d6+4 cariche all\'alba).',
+    };
+  }
+  if (/bastone del fuoco/i.test(n)) {
+    return {
+      nome: 'Bastone del Fuoco',
+      usi: 10, usiMax: 10, ricarica: 'alba',
+      effetto: '10 cariche: Mani Brucianti (1), Palla di Fuoco (3), Muro di Fuoco (4) (recupera 1d6+4 cariche all\'alba).',
+    };
+  }
+  if (/bastone del gelo/i.test(n)) {
+    return {
+      nome: 'Bastone del Gelo',
+      usi: 10, usiMax: 10, ricarica: 'alba',
+      effetto: '10 cariche: Nebbia (1), Tempesta di Ghiaccio (4), Muro di Ghiaccio (4), Cono di Freddo (5) (recupera 1d6+4 cariche all\'alba).',
+    };
+  }
+  if (/bastone della guarigione/i.test(n)) {
+    return {
+      nome: 'Bastone della Guarigione',
+      usi: 10, usiMax: 10, ricarica: 'alba',
+      effetto: '10 cariche: Cura Ferite (1+), Ristorare Inferiore (2), Cura Ferite di Massa (5) (recupera 1d6+4 cariche all\'alba).',
+    };
+  }
+  if (/bastone del colpire/i.test(n)) {
+    return {
+      nome: 'Bastone del Colpire',
+      usi: 10, usiMax: 10, ricarica: 'alba',
+      effetto: '10 cariche: fino a 3 a colpo, +1d6 danni da forza per carica (recupera 1d6+4 cariche all\'alba).',
+    };
+  }
+  if (/bastone degli sciami di insetti/i.test(n)) {
+    return {
+      nome: 'Bastone degli Sciami di Insetti',
+      usi: 10, usiMax: 10, ricarica: 'alba',
+      effetto: '10 cariche: nube di insetti (1), Invisibilità (2), Infestazione di Insetti (5) (recupera 1d6+4 cariche all\'alba).',
+    };
+  }
+  if (/bastone dell(?:’|')avvizzimento/i.test(n)) {
+    return {
+      nome: 'Bastone dell\'Avvizzimento',
+      usi: 10, usiMax: 10, ricarica: 'alba',
+      effetto: '10 cariche: 3 a colpo per +2d10 necrotici e avvizzimento (recupera 1d6+4 cariche all\'alba).',
+    };
+  }
+  if (/bastone del tuono e del fulmine/i.test(n)) {
+    return {
+      nome: 'Bastone del Tuono e del Fulmine',
+      usi: 10, usiMax: 10, ricarica: 'alba',
+      effetto: '10 cariche per le proprietà minori; Tuono 2/giorno, Fulmine 1/giorno (recupera 1d6+4 cariche all\'alba).',
+    };
+  }
+  if (/bastone del mago/i.test(n)) {
+    return {
+      nome: 'Bastone del Mago',
+      usi: 50, usiMax: 50, ricarica: 'alba',
+      effetto: '50 cariche per incantesimi arcani; assorbe incantesimi a bersaglio (recupera 4d6 cariche all\'alba).',
+    };
+  }
+  if (/anello dell(?:’|')ariete/i.test(n)) {
+    return {
+      nome: 'Anello dell\'Ariete',
+      usi: 3, usiMax: 3, ricarica: 'alba',
+      effetto: '3 cariche: ariete di forza a 18 m, 2d10 danni da forza per carica (recupera 1d3 cariche all\'alba).',
+    };
+  }
+  if (/gemma della visione vera/i.test(n)) {
+    return {
+      nome: 'Gemma della Visione Vera',
+      usi: 3, usiMax: 3, ricarica: 'alba',
+      effetto: '3 cariche: visione vera 36 m per 10 minuti (recupera 1d3 cariche all\'alba).',
+    };
+  }
+  if (/elmo della teletrasportazione/i.test(n)) {
+    return {
+      nome: 'Elmo della Teletrasportazione',
+      usi: 3, usiMax: 3, ricarica: 'alba',
+      effetto: '3 cariche: Teletrasporto (1 carica) (recupera 1d3 cariche all\'alba).',
+    };
+  }
+  if (/cubo di forza/i.test(n)) {
+    return {
+      nome: 'Cubo di Forza',
+      usi: 36, usiMax: 36, ricarica: 'alba',
+      effetto: '36 cariche: facce barriera da 1 a 6 cariche (recupera 1d20 cariche all\'alba).',
+    };
+  }
+  if (/campana dell(?:’|')apertura/i.test(n)) {
+    return {
+      nome: 'Campana dell\'Apertura',
+      usi: 10, usiMax: 10, ricarica: 'manuale',
+      effetto: '10 cariche totali: apre serrature e chiusure entro 36 m (le cariche non si ricaricano).',
     };
   }
   if (/borsa del guaritore|kit da sanitario|healer.?s kit/i.test(n)) {

@@ -3351,16 +3351,52 @@ tbody tr:hover, .riga-azione:hover {
 }
 .hellfire-stemma-classe { color: color-mix(in srgb, var(--hf-acc) 76%, #2d1b0d); }
 
+/* Barra selettore personaggio (v4.139.0): la barra stemma ospita anche il
+   nome del PG (selettore) e l'edizione; la classe resta solo accanto al
+   medaglione, in corpo piccolo. La targa e pergamena in tutti i temi,
+   quindi i testi usano l'inchiostro seppia. */
+.hellfire-stemma-medaglione-box { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; }
+.hellfire-stemma-selettore .hellfire-stemma-classe { font-size: 13px; letter-spacing: 1px; }
+.hellfire-stemma-nome { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
+.hellfire-stemma-nome-selettore { position: relative; width: 100%; display: flex; }
+.hellfire-stemma-nome select {
+  flex: 1 1 auto; min-width: 0; width: 100%;
+  background: transparent; border: none; outline: none; cursor: pointer;
+  font-family: var(--font-title, 'Cinzel', Georgia, serif);
+  font-size: 17px; font-weight: bold; color: #2d1b0d;
+  text-align: center; text-overflow: ellipsis; padding: 2px 4px;
+}
+.hellfire-stemma-nome-input {
+  flex: 1 1 auto; min-width: 0; width: 100%;
+  background: transparent; border: none; outline: none;
+  border-bottom: 1.5px solid var(--hf-acc, #8c2b1d);
+  font-family: var(--font-title, 'Cinzel', Georgia, serif);
+  font-size: 17px; font-weight: bold; color: #2d1b0d; text-align: center;
+  padding: 2px 4px;
+}
+.hellfire-stemma-nome-testo {
+  width: 100%; text-align: center; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--font-title, 'Cinzel', Georgia, serif);
+  font-size: 17px; font-weight: bold; color: #2d1b0d;
+}
+.hellfire-stemma-edizione {
+  flex: 0 0 auto; user-select: none;
+  font-family: var(--font-title, 'Cinzel', Georgia, serif);
+  font-weight: 800; font-size: 15px; color: #2d1b0d; opacity: 0.85;
+  letter-spacing: 0.6px;
+}
+
 
 /* Hellfire Club Notte: riquadri vitali scuri con alone di brace, come la
    variante pergamena di Hellfire ma su pannello scuro. */
-:root[data-preset="hellfire-notte"] .riquadro-pf,
-:root[data-preset="hellfire-notte"] .vital-box {
+:root[data-preset="hellfire"][data-tema="scuro"] .riquadro-pf,
+:root[data-preset="hellfire"][data-tema="scuro"] .vital-box {
   background:
     radial-gradient(120% 90% at 50% 0%, rgba(255, 110, 40, 0.14), rgba(0, 0, 0, 0) 55%),
     var(--c-panel);
 }
-:root[data-preset="hellfire-notte"] .blocco-car {
+:root[data-preset="hellfire"][data-tema="scuro"] .blocco-car {
   background:
     radial-gradient(120% 90% at 50% 0%, rgba(255, 110, 40, 0.14), rgba(0, 0, 0, 0) 55%),
     var(--c-panel) !important;
@@ -3370,19 +3406,19 @@ tbody tr:hover, .riga-azione:hover {
    Hellfire Notte; Pirata One resta solo ai titoli grandi (nome del
    personaggio, classe nel medaglione, titoli principali). */
 :root[data-preset="hellfire"] .sezione-titolo-testo,
-:root[data-preset="hellfire-notte"] .sezione-titolo-testo,
+:root[data-preset="hellfire"][data-tema="scuro"] .sezione-titolo-testo,
 :root[data-preset="hellfire"] .car-header-label,
-:root[data-preset="hellfire-notte"] .car-header-label,
+:root[data-preset="hellfire"][data-tema="scuro"] .car-header-label,
 :root[data-preset="hellfire"] .vital-box > div:first-child,
-:root[data-preset="hellfire-notte"] .vital-box > div:first-child,
+:root[data-preset="hellfire"][data-tema="scuro"] .vital-box > div:first-child,
 :root[data-preset="hellfire"] .btn-danno-azione,
-:root[data-preset="hellfire-notte"] .btn-danno-azione,
+:root[data-preset="hellfire"][data-tema="scuro"] .btn-danno-azione,
 :root[data-preset="hellfire"] .btn-cura-azione,
-:root[data-preset="hellfire-notte"] .btn-cura-azione,
+:root[data-preset="hellfire"][data-tema="scuro"] .btn-cura-azione,
 :root[data-preset="hellfire"] .campo-modulo-label,
-:root[data-preset="hellfire-notte"] .campo-modulo-label,
+:root[data-preset="hellfire"][data-tema="scuro"] .campo-modulo-label,
 :root[data-preset="hellfire"] .sottosezione-titolo,
-:root[data-preset="hellfire-notte"] .sottosezione-titolo {
+:root[data-preset="hellfire"][data-tema="scuro"] .sottosezione-titolo {
   font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif !important;
   letter-spacing: 0.02em;
 }
@@ -3391,22 +3427,30 @@ tbody tr:hover, .riga-azione:hover {
    Notte) testo pergamena su velo scuro, cosi resta sempre leggibile —
    colore opposto a cio che ha dietro, in ogni tema. */
 :root[data-preset="hellfire"] .versione-watermark-discreta,
-:root[data-preset="hellfire-notte"] .versione-watermark-discreta {
+:root[data-preset="hellfire"][data-tema="scuro"] .versione-watermark-discreta {
   color: #f3e7c6;
   background: rgba(21, 13, 8, 0.55);
   opacity: 0.9;
 }
 
 /* Pannelli semi-trasparenti sopra gli sfondi fotografici/animati (tutti i
-   preset con immagine): il pannello resta al 78% e un leggero blur fonde
-   lo sfondo. Contrasto nel caso peggiore verificato >= 4,5:1: il velo
-   scuro/chiaro gia presente sotto i pannelli piu la quota di pannello
-   mantengono testo e sfondo effettivo lontani (Hellfire ≈ 12:1, Notte
-   ≈ 12:1, temi chiari ≈ 13:1, temi scuri ≈ 12:1). Il preset piatto
-   (default) resta invariato. */
-:root:not([data-preset="default"]) .sezione,
-:root:not([data-preset="default"]) .profilo-sezione {
-  background: color-mix(in srgb, var(--c-panel) 78%, transparent);
+   preset con immagine): pannelli chiari al 72%, pannelli scuri al 69%
+   (v4.139.0: trasparenza piu visibile, specie su Hellfire Notte dove al
+   78% i pannelli sembravano pieni), blur 4px invariato. Contrasto del
+   testo principale ricalcolato sul caso peggiore reale (pannello composto
+   sul punto piu sfavorevole dello sfondo velato): Hellfire giorno ≈ 7:1
+   (inchiostro seppia su pergamena composta, fondo quasi nero), Hellfire
+   Notte ≈ 11,7:1, temi scuri ≈ 12,4:1, temi chiari ≈ 7,1:1. Il preset
+   piatto (default) resta invariato. */
+:root:not([data-preset="default"]):not([data-tema="scuro"]) .sezione,
+:root:not([data-preset="default"]):not([data-tema="scuro"]) .profilo-sezione {
+  background: color-mix(in srgb, var(--c-panel) 72%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+:root:not([data-preset="default"])[data-tema="scuro"] .sezione,
+:root:not([data-preset="default"])[data-tema="scuro"] .profilo-sezione {
+  background: color-mix(in srgb, var(--c-panel) 69%, transparent);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }

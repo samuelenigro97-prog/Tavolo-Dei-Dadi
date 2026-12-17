@@ -21,6 +21,7 @@
 
 import { VAELION_JSON, WENDELL_JSON, ELEVORN_JSON, FLYORA_JSON, LYRIAN_JSON } from './esempi.js';
 import { RITRATTO_AQUILA_GIGANTE_VAELION } from './ritrattoAquilaVaelion.js';
+import { applicaPresetIncantesimiLista, normalizzaPresetIncantesimi } from '../rules/regole.js';
 
 export const FORMA_AQUILA_GIGANTE_VAELION = {
   attiva: true,
@@ -346,5 +347,38 @@ export function autoIdratazionePersonaggioPredefinito(s, id) {
       if (s.abilita.intimidire === 1) s.abilita.intimidire = 2;
       if (s.abilita.percezione === 1) s.abilita.percezione = 2;
     }
+  }
+}
+
+/** I 15 incantesimi del preset base «Sempre pronti» di Vaelion (scelta di
+ *  Samuele, 2026-12-16), coi nomi canonici del catalogo dell'app. */
+export const PRESET_SEMPRE_PRONTI_VAELION = [
+  'Evocare Animali', 'Evocare Creature Boschive', 'Evocare Elementale', 'Metamorfosi',
+  'Dissolvi Magie', 'Crescita Vegetale', 'Chiamare il Fulmine', 'Libertà di Movimento',
+  'Cura Ferite di Massa', 'Parola di Guarigione', 'Ristorare Inferiore', 'Passare Senza Tracce',
+  'Metallo Rovente', 'Crescita di Spine', 'Intralciare',
+];
+
+/**
+ * Preset base «Sempre pronti» caricato su Vaelion AL POSTO dei preparati
+ * attuali (richiesta di Samuele, 2026-12-17). Una tantum: il flag
+ * `presetSempreProntiApplicato` sta nei dati del personaggio, quindi viaggia
+ * con sync e backup e la sostituzione non si ripete mai; le modifiche ai
+ * preparati fatte dopo restano intatte. Crea (o aggiorna) il preset salvato
+ * «Sempre pronti» nella scheda e lo applica con la stessa funzione che usa
+ * il pulsante «Applica» dei preset.
+ */
+export function applicaPresetSempreProntiVaelion(roster) {
+  for (const k of Object.keys(roster.personaggi)) {
+    const s = roster.personaggi[k];
+    if (!s || !/vaelion/i.test(s.nome || '')) continue;
+    if (s.presetSempreProntiApplicato) continue;
+    const preset = { id: 'preset-sempre-pronti', nome: 'Sempre pronti', incantesimi: [...PRESET_SEMPRE_PRONTI_VAELION] };
+    const esistenti = normalizzaPresetIncantesimi(s.presetIncantesimi);
+    s.presetIncantesimi = [...esistenti.filter((p) => p.nome.toLowerCase() !== 'sempre pronti'), preset];
+    if (Array.isArray(s.incantesimiLista)) {
+      s.incantesimiLista = applicaPresetIncantesimiLista(s.incantesimiLista, preset);
+    }
+    s.presetSempreProntiApplicato = 'v4.139.0';
   }
 }

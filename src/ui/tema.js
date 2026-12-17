@@ -134,18 +134,18 @@ export const PRESET_COLORI = [
     chiaro: { bg: '#150d08', panel: '#f3e7c6', panelLight: '#e9d5a9', border: '#7d5a33', ink: '#2d1b0d', inkDim: '#71563a', gold: '#b3541e', goldDark: '#8c3a10', red: '#a31621', green: '#33691e', title: '#a31621' },
     scuro: { bg: '#150d08', panel: '#f3e7c6', panelLight: '#e9d5a9', border: '#7d5a33', ink: '#2d1b0d', inkDim: '#71563a', gold: '#b3541e', goldDark: '#8c3a10', red: '#a31621', green: '#33691e', title: '#a31621' },
   },
-  {
-    // Variante notturna di Hellfire Club: stessa identità (caratteri,
-    // stemmi, accenti di classe) ma pannelli scuri e testo pergamena.
-    // La palette dedicata è TEMA_HELLFIRE_NOTTE, applicata da App.jsx
-    // con lo stesso meccanismo di TEMA_HELLFIRE; lo sfondo fotografico
-    // è public/ambientazioni/hellfire-notte.jpg (id preset + .jpg).
-    id: 'hellfire-notte', nome: '😈 Hellfire Club Notte', audio: 'accampamento',
-    sfondo: 'radial-gradient(60% 55% at 50% 115%, rgba(255,84,20,0.16), transparent 60%), radial-gradient(45% 50% at 0% 0%, rgba(198,44,12,0.10), transparent 60%), radial-gradient(45% 50% at 100% 8%, rgba(122,24,60,0.10), transparent 60%)',
-    chiaro: { bg: '#0d0705', panel: '#1d130c', panelLight: '#2a1a10', border: '#7d5a33', ink: '#f3e7c6', inkDim: '#c8ab7e', gold: '#d97b2f', goldDark: '#f09440', red: '#ff5a4d', green: '#8bd450', title: '#ff5a4d' },
-    scuro: { bg: '#0d0705', panel: '#1d130c', panelLight: '#2a1a10', border: '#7d5a33', ink: '#f3e7c6', inkDim: '#c8ab7e', gold: '#d97b2f', goldDark: '#f09440', red: '#ff5a4d', green: '#8bd450', title: '#ff5a4d' },
-  },
 ];
+
+/**
+ * Id ambientazione legacy: 'hellfire-notte' è confluito in 'hellfire'
+ * (v4.139.0): un'unica ambientazione «Hellfire Club», la cui variante
+ * chiara/scura segue il tema globale (chiaro/scuro/automatico), come le
+ * altre ambientazioni. I valori 'hellfire-notte' salvati o sincronizzati
+ * da versioni precedenti vengono ricondotti a 'hellfire'.
+ */
+export function normalizzaIdAmbientazione(id) {
+  return id === 'hellfire-notte' ? 'hellfire' : id;
+}
 
 /**
  * Restituisce un'ambientazione casuale tra quelle scenografiche (esclude 'default').

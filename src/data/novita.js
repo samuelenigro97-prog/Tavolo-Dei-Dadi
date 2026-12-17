@@ -5,6 +5,23 @@
 
 export const NOVITA = [
   {
+    versione: '4.139.0',
+    voci: {
+      it: [
+        'Catalogo oggetti magici completo (SRD 2014): quasi 200 nuovi oggetti riconosciuti per nome, con effetto, sintonia e utilizzi.',
+        'Su Vaelion è caricato il preset base «Sempre pronti»: i 15 incantesimi scelti sono ora i suoi preparati.',
+        'La barra in alto è il selettore del personaggio: stemma e classe nel medaglione, nome del PG ed edizione nella barra (niente più riga nome separata).',
+        '«Hellfire Club» è un’unica ambientazione: giorno o notte segue il tema globale; i pannelli sugli sfondi sono più trasparenti e il tema si sincronizza tra dispositivi.',
+      ],
+      en: [
+        'Complete magic item catalog (SRD 2014): nearly 200 new items recognized by name, with effect, attunement and uses.',
+        'Vaelion now has the base "Always Ready" preset loaded: the 15 chosen spells are his prepared spells.',
+        'The top bar is now the character selector: crest and class in the medallion, character name and edition in the bar (no more separate name row).',
+        '"Hellfire Club" is a single ambience: day or night follows the global theme; panels over backdrops are more transparent and the theme syncs across devices.',
+      ],
+    },
+  },
+  {
     versione: '4.138.0',
     voci: {
       it: [

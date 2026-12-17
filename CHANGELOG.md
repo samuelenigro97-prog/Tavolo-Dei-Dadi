@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.139.0] – 2026-12-17
+
+### Aggiunto
+- **Catalogo oggetti magici SRD 2014 completo**: ~190 nuovi oggetti magici riconosciuti per nome (italiano e inglese) con effetto, sintonia e peso — armi specifiche, armature e scudi magici, anelli, bacchette, bastoni, verghe, collane, libri, pozioni, oli e oggetti meravigliosi; per gli oggetti a cariche anche gli utilizzi (bacchette, bastoni, Anello dell'Ariete, Cubo di Forza…).
+- **Preset «Sempre pronti» su Vaelion**: i 15 incantesimi base scelti (Evocare Animali, Evocare Creature Boschive, Evocare Elementale, Metamorfosi, Dissolvi Magie, Crescita Vegetale, Chiamare il Fulmine, Libertà di Movimento, Cura Ferite di Massa, Parola di Guarigione, Ristorare Inferiore, Passare Senza Tracce, Metallo Rovente, Crescita di Spine, Intralciare) sono salvati come preset nella scheda e applicati ai preparati, una sola volta, tramite la sincronizzazione.
+
+### Cambiato
+- **Barra selettore personaggio**: la barra in testa alla scheda ora contiene medaglione con stemma e nome della classe, il nome del PG (che resta il selettore del personaggio, doppio clic per rinominare) e l'edizione (5.0/5.5). Eliminata la riga nome separata sotto la barra.
+- **Hellfire Club è un'unica ambientazione**: la variante chiara o scura segue l'impostazione globale giorno/notte/automatico, come le altre ambientazioni; il vecchio preset «Hellfire Club Notte» confluisce in «Hellfire Club» (i valori salvati vengono ricondotti automaticamente).
+- **Pannelli più trasparenti** sugli sfondi a immagine: 72% per i pannelli chiari, 69% per i pannelli scuri (prima 78% ovunque); contrasto del testo ricalcolato sul caso peggiore (≥ ~7:1 per il testo principale).
+- **Tema sincronizzato tra dispositivi**: ambientazione e tema viaggiano con la sincronizzazione della scheda (ultima modifica vince); i valori «Hellfire Club Notte» ricevuti da versioni precedenti vengono ricondotti a «Hellfire Club».
+
+
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
 ## [4.138.0] – 2026-12-17

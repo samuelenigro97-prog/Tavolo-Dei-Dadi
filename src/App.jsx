@@ -4,7 +4,7 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { ICONE_CLASSE, ICONE_SPECIE, generaAvatarBestia } from "./ritratti";
 import { t, tr, setLinguaAttuale, traduciDato } from "./i18n";
 import { avviaAmbiente, fermaAmbiente, setVolumeAmbiente, eseguiEffettoSonoro, precaricaSfx } from './utils/audioAmbiente';
-import { C, BASE_TEMA, PRESET_COLORI, TEMA_HELLFIRE, TEMA_HELLFIRE_NOTTE, accentoClasseHellfire, ambientazioneCasuale } from "./ui/tema.js";
+import { C, BASE_TEMA, PRESET_COLORI, TEMA_HELLFIRE, TEMA_HELLFIRE_NOTTE, accentoClasseHellfire, ambientazioneCasuale, normalizzaIdAmbientazione } from "./ui/tema.js";
 import { styles, GLOBAL_CSS } from './ui/stili.js';
 import { Editable, Rollable, iconaTipoDanno, BadgeTiroColpire, BadgeTiroDanno, BadgeTiroSalvezza, caratteristicaDaTesto, CampoModulo, CampoConTendina, CampoTendina, AreaTesto, ListaQuadratini, estraiVociLista, Sezione, CampoBloccato, formattaVoceConIcona, RosaDeiVentiSvg } from './ui/componenti.jsx';
 import { SezionePoteri, BadgePotere } from './ui/PoteriSezione.jsx';
@@ -12,7 +12,7 @@ import { IconaAzione, IconaRunica, IconaOggetto, IconaUI, rimuoviEmoji, IconaMod
 import { caTotale, competenteInArmatura, bonusAbilita, bonusTiroSalvezza, bonusClasseArmaturaOggetti, bonusTiriSalvezzaOggetti, oggettiConEffettoAttivo, punteggioCaratteristica, formattaNomePg, formattaTitoloVoce, tagliaEffettiva, parseAzioneBestia, estraiTipoDannoBestia, MOLTIPLICATORI_TAGLIA, SPAZIO_TAGLIA_5E, LOTTA_MAX_TAGLIA_5E, bonusCopertura, TIPI_COPERTURA_5E, analizzaArmaVersatileEPortata, alternaImpugnaturaVersatile, analizzaMunizioniArma, estraiCategorieNota, coloreCategoria, separaNotaIncantesimo, esitoDannoPf0, attaccoIncantesimoAttivo, patchTransizionePf, cdConcentrazione, difesaControDanno, dannoConDifesa, iniziativaTotale, pfMassimiEffettivi, effettiSfinimento, trasformazioneAttiva, dadiVitaRecuperatiRiposoLungo, trovaVantaggioAbilita, trovaVantaggioTiroSalvezza, trovaSvantaggioAbilita, trovaSvantaggioTiroSalvezza, trovaVantaggioAttacco, trovaSvantaggioAttacco, calcolaPunteggioPassivo, haVantaggioIniziativa, trattiVantaggioAttaccoBestia, calcolaStatoCombat } from './rules/scheda.js';
 import { normalizzaTrascrizione } from './rules/importSchede.js';
 import { FLYORA_JSON, VAELION_JSON, ELEVORN_JSON, WENDELL_JSON, LYRIAN_JSON } from "./data/esempi.js";
-import { fixEquipaggiamentoVaelion, migrazioneRegoleVaelion, autoIdratazionePersonaggioPredefinito } from './data/migrazioniPersonaggi.js';
+import { fixEquipaggiamentoVaelion, migrazioneRegoleVaelion, autoIdratazionePersonaggioPredefinito, applicaPresetSempreProntiVaelion } from './data/migrazioniPersonaggi.js';
 import { CARATTERISTICHE, ABILITA } from './data/caratteristiche.js';
 import { effettiCondizione } from './data/condizioni.js';
 import { BESTIE, FAMIGLI, EVOCAZIONI, EVOCAZIONI_ARALDI, MOSTRI_5E, TUTTE_LE_CREATURE, bestieDisponibili, limitiFormaSelvatica, creatureDisponibiliMetamorfosi, limitiMetamorfosi, raggruppaPerGS, ottieniCreatureRapide } from './data/bestiario.js';
@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.138.0';
+const APP_VERSION = '4.139.0';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -2133,6 +2133,7 @@ function loadState() {
         } catch {}
       }
       migrazioneRegoleVaelion(roster);
+      applicaPresetSempreProntiVaelion(roster);
       // Allinea P.E. al livello per tutti i PG: se pe < soglia del livello, porta a soglia (evita barra livello 10 con 0 P.E.)
       for (const k of Object.keys(roster.personaggi)) {
         const s = roster.personaggi[k];
@@ -3757,7 +3758,7 @@ export default function App() {
   // carica un'ambientazione a caso tra quelle scenografiche invece della scheda bianca
   const [presetColori, setPresetColori] = useState(() => {
     try {
-      const salvato = localStorage.getItem('scheda-interattiva:preset-colori');
+      const salvato = normalizzaIdAmbientazione(localStorage.getItem('scheda-interattiva:preset-colori'));
       if (salvato && salvato !== 'default' && PRESET_COLORI.some((p) => p.id === salvato)) {
         return salvato;
       }
@@ -4004,7 +4005,7 @@ export default function App() {
     const v = p.valori;
     const finali = { ...valoriPreferenze };
     if ('tema' in v) { finali.tema = v.tema; setTema(v.tema); }
-    if ('presetColori' in v && PRESET_COLORI.some((x) => x.id === v.presetColori)) { finali.presetColori = v.presetColori; setPresetColori(v.presetColori); }
+    if ('presetColori' in v) { const pid = normalizzaIdAmbientazione(v.presetColori); if (PRESET_COLORI.some((x) => x.id === pid)) { finali.presetColori = pid; setPresetColori(pid); } }
 
     if ('ambienteAudio' in v) { finali.ambienteAudio = v.ambienteAudio; setAmbienteAudio(v.ambienteAudio); }
     if ('volumeAudio' in v) { finali.volumeAudio = v.volumeAudio; setVolumeAudio(v.volumeAudio); }
@@ -4372,8 +4373,7 @@ export default function App() {
     const t = { ...BASE_TEMA[modo] };
     // Tema Hellfire Club: la palette dedicata (pergamena, seppia, rosso fuoco)
     // sostituisce la base chiaro/scuro; modo resta solo per la tinta di classe.
-    if (presetColori === 'hellfire') Object.assign(t, TEMA_HELLFIRE);
-    if (presetColori === 'hellfire-notte') Object.assign(t, TEMA_HELLFIRE_NOTTE);
+    if (presetColori === 'hellfire') Object.assign(t, scuroEff ? TEMA_HELLFIRE_NOTTE : TEMA_HELLFIRE);
     const accTema = (temaCornici && temaCornici !== 'auto' && temaCornici !== 'disattivato') ? coloreClasse(temaCornici) : null;
     const accClasse = temaCornici === 'disattivato' ? null : (accTema || coloreClasse(classeAttiva));
     const tintaClasse = accClasse ? accClasse[modo] : BASE_TEMA[modo].gold;
@@ -4406,7 +4406,7 @@ export default function App() {
     set('--c-on-gold', testoSu(t.goldDark));
     // Caratteri del tema Hellfire (auto-ospitati, OFL): titoli da locandina
     // vintage e testo da vecchio manuale; fuori dal tema tornano quelli base.
-    if (presetColori === 'hellfire' || presetColori === 'hellfire-notte') {
+    if (presetColori === 'hellfire') {
       set('--font-title', "'Pirata One', 'Cinzel', Georgia, serif");
       set('--font-body', "'IM Fell English', Georgia, 'Times New Roman', serif");
     } else {
@@ -6788,6 +6788,7 @@ export default function App() {
     }
     fixEquipaggiamentoVaelion(caricato);
     migrazioneRegoleVaelion(caricato);
+    applicaPresetSempreProntiVaelion(caricato);
     for (const id of Object.keys(caricato.personaggi)) {
       const s = caricato.personaggi[id];
       if (!s) continue;
@@ -7880,7 +7881,7 @@ export default function App() {
   return (
     <div className="app-shell" style={styles.app}>
       <div id="ambient-bg-layer" aria-hidden="true" style={{ ...styles.ambientBg, background: ambientBackgroundStyle }} />
-      {(presetColori === 'hellfire' || presetColori === 'hellfire-notte') && <div className="hellfire-braci" aria-hidden="true" />}
+      {presetColori === 'hellfire' && <div className="hellfire-braci" aria-hidden="true" />}
       <style>{GLOBAL_CSS}</style>
 
 
@@ -10930,85 +10931,13 @@ export default function App() {
               <div className="pm-tier-1">
                 {/* Riga 1 — Anagrafica (con Nome PG in cima) */}
               <div className="pm-anagrafica">
-                {/* Nome PG & Selettore Personaggio con versione D&D nello sfondo */}
-                <div className="profilo-nome-box" style={{ position: 'relative', width: '100%', marginBottom: 6 }}>
-                  {isSolaLettura ? (
-                    <div style={{ position: 'relative', width: '100%', display: 'flex', alignItems: 'center', borderRadius: 8, border: 'none', height: 38, background: 'transparent', padding: '4px 60px 4px 0', boxSizing: 'border-box' }}>
-                      <span style={{ fontSize: 16, fontWeight: 'bold', color: 'var(--c-title)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        🔒 {formattaNomePg(scheda.nome) || t('menu.senza_nome')}
-                      </span>
-                    </div>
-                  ) : rinominando ? (
-                    <input
-                      autoFocus
-                      style={{ ...styles.inlineInput, width: '100%', fontSize: 16, fontWeight: 'bold', fontFamily: "var(--font-title, Georgia, 'Times New Roman', serif)", color: 'var(--c-title)', height: 38, padding: '4px 60px 4px 0', border: `1.5px solid ${C.goldDark || C.gold}`, borderRadius: 8, boxSizing: 'border-box', background: 'transparent' }}
-                      value={scheda.nome}
-                      onChange={(e) => aggiorna({ nome: e.target.value })}
-                      onBlur={() => {
-                        setRinominando(false);
-                        const nomeFmt = formattaNomePg(scheda.nome);
-                        const rPatch = ritrattoAuto(scheda.classe, scheda.specie, nomeFmt);
-                        aggiorna({ nome: nomeFmt, ...rPatch });
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === 'Escape') {
-                          setRinominando(false);
-                          const nomeFmt = formattaNomePg(scheda.nome);
-                          const rPatch = ritrattoAuto(scheda.classe, scheda.specie, nomeFmt);
-                          aggiorna({ nome: nomeFmt, ...rPatch });
-                        }
-                      }}
-                    />
-                  ) : (
-                    <div
-                      style={{ position: 'relative', width: '100%', display: 'flex', overflow: 'hidden', borderRadius: 8, border: 'none', height: 38, background: 'transparent', boxSizing: 'border-box', cursor: isSolaLettura ? 'default' : 'pointer' }}
-                      onDoubleClick={() => { if (!isSolaLettura) setRinominando(true); }}
-                      title={t('nome.tooltip_selettore') + (!isSolaLettura ? (lingua === 'en' ? ' · Double click to rename' : ' · Doppio clic per rinominare') : '')}
-                    >
-                      <select
-                        aria-label={tr('Personaggio attivo', 'Active character')}
-                        style={{ ...styles.inlineInput, flex: 1, minWidth: 0, fontSize: 16, fontWeight: 'bold', fontFamily: "var(--font-title, Georgia, 'Times New Roman', serif)", color: 'var(--c-title)', padding: '4px 74px 4px 0', textOverflow: 'ellipsis', background: 'transparent', position: 'relative', zIndex: 2, border: 'none', height: '100%' }}
-                        value={roster.attivo}
-                        onChange={(e) => {
-                          // Ultima voce: apre il menu iniziale con l'elenco dei personaggi (e i cestini).
-                          if (e.target.value === VOCE_I_MIEI_PERSONAGGI) { setMostraListaCarica(true); setMostraMenu(true); return; }
-                          setSchedaSolaLettura(null); setRoster((r) => ({ ...r, attivo: e.target.value }));
-                        }}
-                      >
-                        {Object.entries(roster.personaggi).map(([id, p]) => (
-                          <option key={id} value={id}>
-                            {formattaNomePg(p.nome) || t('menu.senza_nome')}
-                          </option>
-                        ))}
-                        <option value={VOCE_I_MIEI_PERSONAGGI}>{t('menu.carica_personaggio')}…</option>
-                      </select>
-                    </div>
-                  )}
-                  {/* Badge Versione D&D posizionato nel campo nome */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      right: 28,
-                      top: '50%',
-                      transform: 'translateY(-50%)',
-                      zIndex: 3,
-                      pointerEvents: 'none',
-                      userSelect: 'none',
-                      fontFamily: "var(--font-title, Georgia, 'Times New Roman', serif)",
-                      fontWeight: 800,
-                      fontSize: 16,
-                      color: 'var(--c-title)',
-                      opacity: 0.9,
-                      letterSpacing: 0.6,
-                    }}
-                    title={`${tr('Versione regole D&D', 'D&D rules version')}: ${(scheda.versione || '2024') === '2024' ? '5.5 (2024)' : '5.0 (2014)'}`}
-                  >
-                    {(scheda.versione || '2024') === '2024' ? '5.5' : '5.0'}
-                  </div>
-                </div>
-
-                {(
-                  <div className="hellfire-stemma" style={{ '--hf-acc': accentoClasseHellfire(scheda.classe) }}>
+                {/* Barra selettore personaggio (v4.139.0): un'unica barra in
+                    testa alla scheda — medaglione con stemma e nome della
+                    classe, nome del PG che fa da selettore del personaggio
+                    (doppio clic per rinominare) ed edizione. Assorbe la
+                    vecchia riga nome separata. */}
+                <div className="hellfire-stemma hellfire-stemma-selettore" style={{ '--hf-acc': accentoClasseHellfire(scheda.classe) }}>
+                  <span className="hellfire-stemma-medaglione-box">
                     <span className="hellfire-stemma-medaglione" aria-hidden="true">
                       {ICONE_CLASSE[chiaveClasse(scheda.classe) || ''] ? (
                         <svg viewBox="0 0 512 512" width="24" height="24" focusable="false"><path d={ICONE_CLASSE[chiaveClasse(scheda.classe)]} fill="currentColor" /></svg>
@@ -11016,13 +10945,68 @@ export default function App() {
                         <span style={{ fontSize: 19, lineHeight: 1 }}>{EMOJI_CLASSE[chiaveClasse(scheda.classe)] || '🔥'}</span>
                       )}
                     </span>
-                    <span className="hellfire-stemma-linea" aria-hidden="true" />
-                    <span className="hellfire-stemma-testo">
-                      <span className="hellfire-stemma-classe">{traduciDato(scheda.classe) || scheda.classe}</span>
-                    </span>
-                    <span className="hellfire-stemma-linea" aria-hidden="true" />
+                    <span className="hellfire-stemma-classe">{traduciDato(scheda.classe) || scheda.classe}</span>
+                  </span>
+                  <span className="hellfire-stemma-linea" aria-hidden="true" />
+                  <div className="hellfire-stemma-nome">
+                    {isSolaLettura ? (
+                      <span className="hellfire-stemma-nome-testo">
+                        🔒 {formattaNomePg(scheda.nome) || t('menu.senza_nome')}
+                      </span>
+                    ) : rinominando ? (
+                      <input
+                        autoFocus
+                        className="hellfire-stemma-nome-input"
+                        value={scheda.nome}
+                        onChange={(e) => aggiorna({ nome: e.target.value })}
+                        onBlur={() => {
+                          setRinominando(false);
+                          const nomeFmt = formattaNomePg(scheda.nome);
+                          const rPatch = ritrattoAuto(scheda.classe, scheda.specie, nomeFmt);
+                          aggiorna({ nome: nomeFmt, ...rPatch });
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === 'Escape') {
+                            setRinominando(false);
+                            const nomeFmt = formattaNomePg(scheda.nome);
+                            const rPatch = ritrattoAuto(scheda.classe, scheda.specie, nomeFmt);
+                            aggiorna({ nome: nomeFmt, ...rPatch });
+                          }
+                        }}
+                      />
+                    ) : (
+                      <div
+                        className="hellfire-stemma-nome-selettore"
+                        onDoubleClick={() => { if (!isSolaLettura) setRinominando(true); }}
+                        title={t('nome.tooltip_selettore') + (!isSolaLettura ? (lingua === 'en' ? ' · Double click to rename' : ' · Doppio clic per rinominare') : '')}
+                      >
+                        <select
+                          aria-label={tr('Personaggio attivo', 'Active character')}
+                          value={roster.attivo}
+                          onChange={(e) => {
+                            // Ultima voce: apre il menu iniziale con l'elenco dei personaggi (e i cestini).
+                            if (e.target.value === VOCE_I_MIEI_PERSONAGGI) { setMostraListaCarica(true); setMostraMenu(true); return; }
+                            setSchedaSolaLettura(null); setRoster((r) => ({ ...r, attivo: e.target.value }));
+                          }}
+                        >
+                          {Object.entries(roster.personaggi).map(([id, p]) => (
+                            <option key={id} value={id}>
+                              {formattaNomePg(p.nome) || t('menu.senza_nome')}
+                            </option>
+                          ))}
+                          <option value={VOCE_I_MIEI_PERSONAGGI}>{t('menu.carica_personaggio')}…</option>
+                        </select>
+                      </div>
+                    )}
                   </div>
-                )}
+                  <span
+                    className="hellfire-stemma-edizione"
+                    title={`${tr('Versione regole D&D', 'D&D rules version')}: ${(scheda.versione || '2024') === '2024' ? '5.5 (2024)' : '5.0 (2014)'}`}
+                  >
+                    {(scheda.versione || '2024') === '2024' ? '5.5' : '5.0'}
+                  </span>
+                </div>
+
                 <div className="profilo-anagrafica-campi" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {/* Riga 1: Sesso, Specie/Razza, Taglia, Allineamento. Colonne in stili.js
                       (.anagrafica-riga-1/2): Taglia parte dove parte Sottoclasse e, su schermo
