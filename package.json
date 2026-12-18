@@ -1,7 +1,7 @@
 {
   "name": "tavolo-dei-dadi",
   "private": true,
-  "version": "4.140.8",
+  "version": "4.140.9",
   "type": "module",
   "scripts": {
     "dev": "vite",

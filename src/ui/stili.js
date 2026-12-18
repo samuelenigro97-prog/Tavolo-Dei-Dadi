@@ -23,7 +23,7 @@ export const styles = {
     minHeight: '100vh',
     background: 'transparent', // lo sfondo tematico vive nel layer fisso GPU
     color: C.ink,
-    fontFamily: "var(--font-body, Georgia, 'Times New Roman', serif)",
+    fontFamily: "var(--font-body)",
     paddingTop: 'max(8px, env(safe-area-inset-top))',
     paddingBottom: 'max(48px, env(safe-area-inset-bottom))',
     paddingLeft: 'max(14px, env(safe-area-inset-left))',
@@ -34,7 +34,7 @@ export const styles = {
     margin: '0 auto 6px auto',
     padding: '12px 0 8px',
   },
-  title: { margin: 0, fontSize: 22, letterSpacing: 1, color: 'var(--c-title)', fontFamily: 'var(--font-title, inherit)' },
+  title: { margin: 0, fontSize: 22, letterSpacing: 1, color: 'var(--c-title)', fontFamily: 'var(--font-title)' },
   hint: { margin: '3px 0 0', color: C.inkDim, fontStyle: 'italic', fontSize: 12 },
   main: { maxWidth: 1080, margin: '0 auto' },
   panel: {
@@ -54,7 +54,7 @@ export const styles = {
   },
   panelTitle: {
     margin: '0 0 12px',
-    fontSize: 15,
+    fontSize: 16,
     color: C.title,
     textAlign: 'center',
     fontWeight: 'bold',
@@ -64,7 +64,7 @@ export const styles = {
     paddingBottom: 4,
     letterSpacing: 1.5,
     textTransform: 'uppercase',
-    fontFamily: 'var(--font-title, inherit)',
+    fontFamily: 'var(--font-title)',
   },
   // Titolo di sottosezione (COMBATTIMENTO, AZIONI BONUS, REAZIONI, livelli
   // incantesimo...): UN solo stile condiviso — 20px Pirata One — cosi le
@@ -81,7 +81,7 @@ export const styles = {
     letterSpacing: 0.6,
     borderTop: 'none',
     borderBottom: 'none',
-    fontFamily: 'var(--font-title, inherit)',
+    fontFamily: 'var(--font-title)',
   },
   // campo in stile modulo: valore su riga con etichetta sotto
   moduloLabel: {
@@ -90,7 +90,7 @@ export const styles = {
     letterSpacing: 0.8,
     textTransform: 'uppercase',
     marginTop: 1,
-    fontFamily: 'var(--font-mono, monospace)',
+    fontFamily: 'var(--font-mono)',
     fontWeight: 600,
   },
   moduloCampo: { border: `1px solid ${C.border}`, borderRadius: 3, background: 'transparent', minHeight: 22, padding: '3px 6px', width: '100%', display: 'flex', alignItems: 'center', boxSizing: 'border-box' },
@@ -160,7 +160,7 @@ export const styles = {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      fontSize: facce === 20 ? 18 : 15,
+      fontSize: facce === 20 ? 18 : 16,
       fontWeight: 'bold',
       color: textDado,
       background: bgDado,
@@ -322,12 +322,12 @@ export const styles = {
     flexShrink: 0,
     userSelect: 'none',
     display: 'block',
-    fontFamily: 'var(--font-title, inherit)',
+    fontFamily: 'var(--font-title)',
   },
   vitalValue: {
     fontSize: 22,
     fontWeight: 700,
-    fontFamily: 'var(--font-body, Georgia, serif)',
+    fontFamily: 'var(--font-body)',
     color: C.ink,
     display: 'flex',
     alignItems: 'baseline',
@@ -446,12 +446,17 @@ export const styles = {
 };
 
 export const GLOBAL_CSS = `
-/* Caratteri dell'app (v4.140.2): SOLO due famiglie in tutta l'app —
-   Pirata One per i titoli da locandina vintage, IM Fell English (e la
-   sua variante SC per il maiuscoletto) per testi, numeri, badge,
-   tooltip e pulsanti. Auto-ospitati, licenza SIL OFL 1.1: il testo
-   della licenza è in public/fonts/FONT-HELLFIRE-OFL.txt. Cinzel è
-   stato rimosso: i titoli usano Pirata One in ogni tema. */
+/* SISTEMA TIPOGRAFICO (v4.140.9, definitivo): in tutta l'app esistono
+   SOLO due famiglie — Pirata One per i soli titoli, IM Fell English per
+   tutto il resto (testi, numeri, chip, pulsanti, etichette, tooltip).
+   Il maiuscoletto si ottiene con font-variant: small-caps su IM Fell
+   English, non con un terzo carattere. Le grandezze vengono SOLO dalla
+   scala chiusa (--fs-* in :root): 10, 11, 12, 13, 14, 16, 18, 20, 22,
+   26, 30 e 54 (54 solo per glifi decorativi di sfondo). Un controllo
+   automatico (test/tipografia.test.mjs, dentro npm run verifica)
+   FALLISCE se compare una famiglia diversa o una misura fuori scala:
+   per allargare la scala si modifica la scala, mai il componente.
+   Font auto-ospitati, licenza SIL OFL 1.1: public/fonts/FONT-HELLFIRE-OFL.txt. */
 @font-face {
   font-family: 'Pirata One';
   src: url('./fonts/pirata-one.woff2') format('woff2');
@@ -473,13 +478,6 @@ export const GLOBAL_CSS = `
   font-style: italic;
   font-display: swap;
 }
-@font-face {
-  font-family: 'IM Fell English SC';
-  src: url('./fonts/im-fell-english-sc.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
 :root {
   --c-bg: #f4f1ea; --c-panel: #ffffff; --c-panel-light: #f7f4ee;
   --c-border: #ddd5c6; --c-ink: #2b2620; --c-ink-dim: #8d8272;
@@ -490,9 +488,13 @@ export const GLOBAL_CSS = `
   --c-magico: #2b64b4;
   --c-car-forza: #a8443a; --c-car-destrezza: #4f7d3a; --c-car-costituzione: #a0702a;
   --c-car-intelligenza: #3f6a9e; --c-car-saggezza: #7a5aa0; --c-car-carisma: #b06a74;
-  --font-title: 'Pirata One', Georgia, serif;
-  --font-body: 'IM Fell English', Georgia, 'Times New Roman', serif;
-  --font-mono: 'IM Fell English', Georgia, serif;
+  --font-title: 'Pirata One';
+  --font-body: 'IM Fell English';
+  --font-mono: 'IM Fell English';
+  /* Scala chiusa delle grandezze (v4.140.9): gli unici font-size ammessi in app. */
+  --fs-micro: 10px; --fs-xs: 11px; --fs-sm: 12px; --fs-row: 13px; --fs-body: 14px;
+  --fs-sub: 16px; --fs-value: 18px; --fs-title: 20px; --fs-num: 22px; --fs-display: 26px;
+  --fs-hero: 30px; --fs-glyph: 54px;
 }
 :root[data-tema="scuro"] {
   --c-bg: #070607;
@@ -728,9 +730,9 @@ details.sezione[open] > *:not(summary) {
   color: var(--c-title);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8), 0 0 14px rgba(229, 179, 56, 0.28);
   letter-spacing: 2px;
-  font-family: var(--font-title, inherit);
+  font-family: var(--font-title);
   text-transform: uppercase;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 700;
   transition: text-shadow 0.3s ease, color 0.3s ease, transform 0.25s ease;
 }
@@ -973,7 +975,7 @@ details.sezione[open] > *:not(summary) {
   top: -12px;
   transform: translate(-50%, 0);
   pointer-events: none;
-  font-family: var(--font-title, Georgia, serif);
+  font-family: var(--font-title);
   font-weight: 900;
   font-size: 22px;
   letter-spacing: 0.5px;
@@ -1119,7 +1121,7 @@ tbody tr:hover, .riga-azione:hover {
   border-color: #ff3b56 !important;
   color: #ff6b81 !important;
   box-shadow: 0 1px 4px rgba(0,0,0,0.4), inset 0 0 6px rgba(255, 59, 86, 0.2) !important;
-  font-family: var(--font-title, inherit) !important;
+  font-family: var(--font-title) !important;
   letter-spacing: 0.5px !important;
   text-transform: uppercase !important;
 }
@@ -1135,7 +1137,7 @@ tbody tr:hover, .riga-azione:hover {
   border-color: #00e676 !important;
   color: #4ade80 !important;
   box-shadow: 0 1px 4px rgba(0,0,0,0.4), inset 0 0 6px rgba(0, 230, 118, 0.2) !important;
-  font-family: var(--font-title, inherit) !important;
+  font-family: var(--font-title) !important;
   letter-spacing: 0.5px !important;
   text-transform: uppercase !important;
 }
@@ -1595,7 +1597,7 @@ tbody tr:hover, .riga-azione:hover {
   transform: scale(1.06);
 }
 .car-header-label {
-  font-family: var(--font-title, inherit) !important;
+  font-family: var(--font-title) !important;
   letter-spacing: 0.8px !important;
   text-transform: uppercase !important;
 }
@@ -1638,7 +1640,7 @@ tbody tr:hover, .riga-azione:hover {
    - bordo luminoso singolo (senza il doppio filetto delle sezioni grandi). */
 .vital-box > div:first-child {
   color: var(--c-title) !important;
-  font-family: var(--font-title, inherit) !important;
+  font-family: var(--font-title) !important;
   font-weight: 700 !important;
   text-transform: uppercase !important;
   min-height: 2.4em;
@@ -1864,7 +1866,7 @@ tbody tr:hover, .riga-azione:hover {
 .ritratto-toggle {
   width: 100%; margin: 0 0 6px; padding: 5px 8px; border: 1px solid var(--c-border);
   border-radius: 7px; background: var(--c-panel-light); color: var(--c-title);
-  font: 700 12px Georgia, serif; letter-spacing: 1px; text-align: left; cursor: pointer;
+  font: 700 12px 'IM Fell English'; letter-spacing: 1px; text-align: left; cursor: pointer;
 }
 
 .pm-tier-1 {
@@ -2205,7 +2207,7 @@ tbody tr:hover, .riga-azione:hover {
 /* Etichette e valori si leggono SEMPRE per intero: se lo spazio è poco vanno a capo (e le
    etichette si rimpiccioliscono con la larghezza del blocco), non si tagliano con "…". */
 .profilo-anagrafica-campi { container-type: inline-size; }
-.campi-anagrafica .campo-modulo-label { font-size: clamp(8px, 2.5cqw, 11px) !important; margin-top: 2px; font-weight: 700 !important; letter-spacing: 0.1px !important; white-space: nowrap; overflow: visible; text-overflow: clip; overflow-wrap: normal; word-break: normal; line-height: 1.15; padding: 0 !important; }
+.campi-anagrafica .campo-modulo-label { font-size: 11px !important; margin-top: 2px; font-weight: 700 !important; letter-spacing: 0.1px !important; white-space: nowrap; overflow: visible; text-overflow: clip; overflow-wrap: normal; word-break: normal; line-height: 1.15; padding: 0 !important; }
 .campi-anagrafica .campo-modulo-box > div { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: break-word; word-break: normal; line-height: 1.2; }
 /* Sottoclasse con più classi (multiclasse): una riga per classe, l'altezza fissa
     da campo singolo taglierebbe via le righe in più. */
@@ -2511,7 +2513,7 @@ tbody tr:hover, .riga-azione:hover {
   position: absolute;
   right: -2px;
   bottom: -8px;
-  font-size: 52px;
+  font-size: 54px;
   line-height: 1;
   pointer-events: none;
   user-select: none;
@@ -2532,7 +2534,7 @@ tbody tr:hover, .riga-azione:hover {
   position: absolute;
   right: 2px;
   bottom: -4px;
-  font-size: 66px;
+  font-size: 54px;
   line-height: 1;
   pointer-events: none;
   user-select: none;
@@ -2942,7 +2944,7 @@ tbody tr:hover, .riga-azione:hover {
   display: inline-flex; align-items: center; justify-content: center;
   border-radius: 999px; flex-shrink: 0;
   background: var(--c-gold-dark, #c07718); color: #fff;
-  font: 700 10px/1 Georgia, serif;
+  font: 700 10px/1 'IM Fell English';
   animation: avvisi-lampeggia 1.4s ease-in-out infinite;
 }
 @keyframes avvisi-lampeggia {
@@ -3107,7 +3109,7 @@ tbody tr:hover, .riga-azione:hover {
   html, body {
     background: #fff !important;
     color: #000 !important;
-    font-size: 11pt !important;
+    font-size: 14px !important;
     line-height: 1.35 !important;
   }
   /* Gli sfondi a tema vivono su pseudo-elementi del body: via anche quelli. */
@@ -3303,19 +3305,24 @@ tbody tr:hover, .riga-azione:hover {
 }
 .hellfire-stemma-testo { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
 .hellfire-stemma-specie {
-  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+  font-family: 'IM Fell English';
+  font-variant: small-caps;
   font-size: 13px; color: var(--c-ink-dim); white-space: nowrap;
 }
 
 /* Stemma in tutti i temi (v4.138.0): stemma e nome della classe stanno su
-   una targa pergamena, cosi gli accenti di classe — scelti per la
-   pergamena — restano leggibili (>= 4,5:1) anche sui pannelli scuri degli
-   altri temi e di Hellfire Notte. Il nome usa l'accento scurito con
-   inchiostro seppia: gli accenti piu chiari (Paladino, Monaco, Chierico)
-   sulla pergamena pura stavano a ~3,5-3,9:1; cosi salgono sopra 5:1.
-   Lo stemma nel medaglione mantiene il colore di classe puro. */
+   una targa, cosi gli accenti di classe restano leggibili (>= 4,5:1)
+   anche sui pannelli scuri degli altri temi e di Hellfire Notte. Il nome
+   usa l'accento scurito con inchiostro seppia: gli accenti piu chiari
+   (Paladino, Monaco, Chierico) sulla pergamena pura stavano a ~3,5-3,9:1;
+   cosi salgono sopra 5:1. Lo stemma nel medaglione mantiene il colore
+   di classe puro. Dalla v4.140.9 (scelta di Samuele) lo sfondo della
+   targa non e piu la pergamena #f3e7c6: e var(--c-panel-light), lo
+   stesso colore interno dei pulsanti Breve/Lungo del riquadro Riposo
+   (styles.buttonMini), cosi barra del nome e pulsanti sono in tinta
+   per costruzione, in ogni tema. */
 .hellfire-stemma {
-  background: #f3e7c6;
+  background: var(--c-panel-light);
   border: 1px solid var(--hf-acc);
   border-radius: 999px;
   padding: 4px 16px 4px 5px;
@@ -3332,28 +3339,28 @@ tbody tr:hover, .riga-azione:hover {
 .hellfire-stemma-nome select {
   flex: 1 1 auto; min-width: 0; width: 100%;
   background: transparent; border: none; outline: none; cursor: pointer;
-  font-family: var(--font-title, Georgia, serif);
-  font-size: 17px; font-weight: bold; color: #2d1b0d;
+  font-family: var(--font-title);
+  font-size: 18px; font-weight: bold; color: #2d1b0d;
   text-align: center; text-overflow: ellipsis; padding: 2px 4px;
 }
 .hellfire-stemma-nome-input {
   flex: 1 1 auto; min-width: 0; width: 100%;
   background: transparent; border: none; outline: none;
   border-bottom: 1.5px solid var(--hf-acc, #8c2b1d);
-  font-family: var(--font-title, Georgia, serif);
-  font-size: 17px; font-weight: bold; color: #2d1b0d; text-align: center;
+  font-family: var(--font-title);
+  font-size: 18px; font-weight: bold; color: #2d1b0d; text-align: center;
   padding: 2px 4px;
 }
 .hellfire-stemma-nome-testo {
   width: 100%; text-align: center; overflow: hidden;
   text-overflow: ellipsis; white-space: nowrap;
-  font-family: var(--font-title, Georgia, serif);
-  font-size: 17px; font-weight: bold; color: #2d1b0d;
+  font-family: var(--font-title);
+  font-size: 18px; font-weight: bold; color: #2d1b0d;
 }
 .hellfire-stemma-edizione {
   flex: 0 0 auto; user-select: none;
-  font-family: var(--font-title, Georgia, serif);
-  font-weight: 800; font-size: 15px; color: #2d1b0d; opacity: 0.85;
+  font-family: var(--font-title);
+  font-weight: 800; font-size: 16px; color: #2d1b0d; opacity: 0.85;
   letter-spacing: 0.6px;
 }
 
@@ -3428,9 +3435,21 @@ tbody tr:hover, .riga-azione:hover {
 :root[data-preset="hellfire"][data-tema="scuro"] .hellfire-stemma-edizione {
   color: #f6ead0;
 }
-/* Etichette piccole e funzionali in IM Fell English SC con Hellfire e
-   Hellfire Notte; Pirata One resta solo ai titoli grandi (nome del
-   personaggio, classe nel medaglione, titoli principali). */
+/* Temi scuri, tutti i preset (v4.140.9): con lo sfondo della targa
+   passato a var(--c-panel-light) — scuro nei temi notte — i testi della
+   barra (nome ed edizione) usano l'inchiostro chiaro del tema invece
+   della seppia da pergamena, che sul fondo scuro non si leggerebbe.
+   Hellfire Notte conserva la sua crema dedicata (regola piu' specifica). */
+:root[data-tema="scuro"] .hellfire-stemma-nome select,
+:root[data-tema="scuro"] .hellfire-stemma-nome-testo,
+:root[data-tema="scuro"] .hellfire-stemma-nome-input,
+:root[data-tema="scuro"] .hellfire-stemma-edizione {
+  color: var(--c-ink);
+}
+/* Etichette piccole e funzionali in maiuscoletto (font-variant:
+   small-caps su IM Fell English) con Hellfire e Hellfire Notte;
+   Pirata One resta solo ai titoli grandi (nome del personaggio,
+   classe nel medaglione, titoli principali). */
 :root[data-preset="hellfire"] .car-header-label,
 :root[data-preset="hellfire"][data-tema="scuro"] .car-header-label,
 :root[data-preset="hellfire"] .vital-box > div:first-child,
@@ -3443,7 +3462,8 @@ tbody tr:hover, .riga-azione:hover {
 :root[data-preset="hellfire"][data-tema="scuro"] .campo-modulo-label,
 :root[data-preset="hellfire"] .sottosezione-titolo,
 :root[data-preset="hellfire"][data-tema="scuro"] .sottosezione-titolo {
-  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif !important;
+  font-family: 'IM Fell English' !important;
+  font-variant: small-caps;
   letter-spacing: 0.02em;
 }
 

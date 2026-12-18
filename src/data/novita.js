@@ -5,6 +5,21 @@
 
 export const NOVITA = [
   {
+    versione: '4.140.9',
+    voci: {
+      it: [
+        'La barra col nome del personaggio ha ora lo stesso colore dei pulsanti Breve e Lungo del riquadro Riposo: basta pergamena giallina, barra e pulsanti sono in tinta.',
+        'Caratteri sistemati una volta per tutte: in tutta l\'app restano solo due caratteri — Pirata One per i titoli e IM Fell per testi, numeri, chip e pulsanti — e le grandezze vengono da una scala chiusa di poche misure, uguali ovunque per gli stessi elementi. Via il terzo carattere in maiuscoletto (ora è il maiuscoletto dello stesso IM Fell), via Georgia e i caratteri di sistema nascosti nelle targhette, via tutte le misure una tantum, mezzi pixel compresi.',
+        'Un controllo automatico in verifica sorveglia il sistema: se in futuro compare un carattere diverso o una grandezza fuori scala, la verifica fallisce e la versione non parte.',
+      ],
+      en: [
+        'The character name bar now has the exact same colour as the Short and Long rest buttons in the Rest panel: no more yellowish parchment, bar and buttons match.',
+        'Type sorted once and for all: across the whole app only two typefaces remain — Pirata One for headings and IM Fell for text, numbers, chips and buttons — and every size comes from a small closed scale, the same for the same elements everywhere. Gone is the third small-caps typeface (small caps are now IM Fell\u2019s own), gone are Georgia and the system fonts hiding in the badges, gone are all one-off sizes, half pixels included.',
+        'An automatic check in the verification suite guards the system: if a different typeface or an off-scale size ever shows up again, verification fails and the release does not ship.',
+      ],
+    },
+  },
+  {
     versione: '4.140.8',
     voci: {
       it: [

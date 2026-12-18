@@ -936,7 +936,7 @@ export function RosaDeiVentiSvg({ size = 18, direzioneGradi = null, mostraLetter
         </g>
       )}
       {mostraLettere && (
-        <g fontSize="10" fontWeight="800" fontFamily="Georgia, serif" textAnchor="middle" dominantBaseline="central">
+        <g fontSize="10" fontWeight="800" fontFamily="IM Fell English" textAnchor="middle" dominantBaseline="central">
           <text x="50" y="3.5" fill="var(--c-gold-dark, #b8860b)">N</text>
           <text x="96.5" y="50" fill="currentColor">E</text>
           <text x="50" y="96.5" fill="currentColor">S</text>

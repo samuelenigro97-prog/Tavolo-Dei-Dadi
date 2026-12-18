@@ -212,8 +212,8 @@ export function generaAvatarBestia(forma) {
     `<rect x="18" y="18" width="476" height="476" rx="16" fill="none" stroke="${innerStroke}" stroke-width="1" opacity="0.25"/>` +
     `<!-- Targhetta badge dorata inferiore -->` +
     `<rect x="32" y="394" width="448" height="92" rx="18" fill="${badgeBg}" stroke="${badgeBorder}" stroke-width="3.5"/>` +
-    `<text x="256" y="433" font-size="27" font-weight="900" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" fill="${badgeTitleColor}" text-anchor="middle" letter-spacing="1">${iconaSimbolo} ${nome.toUpperCase()}</text>` +
-    `<text x="256" y="467" font-size="16" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" fill="${badgeSubColor}" text-anchor="middle" letter-spacing="0.5">${sottotitolo}</text>` +
+    `<text x="256" y="433" font-size="27" font-weight="900" font-family="Pirata One" fill="${badgeTitleColor}" text-anchor="middle" letter-spacing="1">${iconaSimbolo} ${nome.toUpperCase()}</text>` +
+    `<text x="256" y="467" font-size="16" font-weight="700" font-family="IM Fell English" fill="${badgeSubColor}" text-anchor="middle" letter-spacing="0.5">${sottotitolo}</text>` +
     `</svg>`;
     
   return 'data:image/svg+xml,' + encodeURIComponent(svg);

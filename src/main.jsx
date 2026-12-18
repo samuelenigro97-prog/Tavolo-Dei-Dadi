@@ -25,13 +25,13 @@ class ErrorBoundary extends React.Component {
         <div style={{
           minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
           padding: 20, background: 'rgba(20,12,8,0.88)', backdropFilter: 'blur(8px)', color: '#fff',
-          fontFamily: "'IM Fell English', Georgia, serif"
+          fontFamily: "'IM Fell English'"
         }}>
           <div style={{
             maxWidth: 480, width: '100%', background: '#2c1e14', border: '1.5px solid #d4af37',
             borderRadius: 12, padding: 24, boxShadow: '0 10px 40px rgba(0,0,0,0.6)', textAlign: 'center'
           }}>
-            <div style={{ fontSize: 44, marginBottom: 12 }}>⚠️</div>
+            <div style={{ fontSize: 54, marginBottom: 12 }}>⚠️</div>
             <h2 style={{ color: '#d4af37', fontSize: 18, margin: '0 0 10px 0' }}>Errore di Visualizzazione Scheda</h2>
             <p style={{ fontSize: 13, color: '#e0d8cc', margin: '0 0 16px 0', lineHeight: 1.5 }}>
               La scheda non è stata caricata correttamente a causa di dati non previsti.

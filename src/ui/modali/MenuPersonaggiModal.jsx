@@ -55,7 +55,7 @@ export function MenuPersonaggiModal({ APP_VERSION, stileTemaBase, coloreClassePg
           boxShadow: '0 14px 44px rgba(0,0,0,0.75), 0 0 0 1px rgba(0,0,0,0.45)',
         }}
       >
-        <h1 style={{ ...styles.title, textAlign: 'center', marginBottom: 8, fontSize: 24, fontWeight: 800, color: 'var(--c-title)' }}>
+        <h1 style={{ ...styles.title, textAlign: 'center', marginBottom: 8, fontSize: 26, fontWeight: 800, color: 'var(--c-title)' }}>
           Tavolo dei Dadi<span className="app-version">v{APP_VERSION}</span>
         </h1>
 

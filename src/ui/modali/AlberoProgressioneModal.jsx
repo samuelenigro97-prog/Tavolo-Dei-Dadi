@@ -90,7 +90,7 @@ export function AlberoProgressioneModal({ lingua, onChiudi, scheda, setInfo, ver
         {/* Header con titolo e selettore classi */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, borderBottom: `1px solid ${C.border}`, paddingBottom: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 24 }}>🌳</span>
+            <span style={{ fontSize: 26 }}>🌳</span>
             <div>
               <div style={{ ...styles.title, fontSize: 18, lineHeight: 1.1, margin: 0, color: C.goldDark, fontFamily: 'var(--font-title)' }}>
                 {lingua === 'en' ? 'Skill & Progression Tree' : 'Albero delle Abilità & Progressione'}
@@ -251,7 +251,7 @@ export function AlberoProgressioneModal({ lingua, onChiudi, scheda, setInfo, ver
                         {listaVoci.map((voce, vIdx) => {
                           const sp = spiegaPrivilegio(voce);
                           return (
-                            <div key={vIdx} style={{ fontSize: 12.5, lineHeight: 1.35, display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                            <div key={vIdx} style={{ fontSize: 12, lineHeight: 1.35, display: 'flex', alignItems: 'baseline', gap: 6 }}>
                               <span style={{ color: sbloccato ? C.goldDark : C.inkDim }}>✦</span>
                               {sp ? (
                                 <span

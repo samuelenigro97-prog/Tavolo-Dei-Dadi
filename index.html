@@ -12,11 +12,19 @@
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/png" href="/icona-192.png" />
     <title>Tavolo dei Dadi</title>
+    <style>
+      /* Stessi due caratteri dell'app, dichiarati anche qui per la
+         schermata di caricamento e il messaggio senza JavaScript
+         (sistema tipografico v4.140.9: solo Pirata One e IM Fell English). */
+      @font-face { font-family: 'Pirata One'; src: url('./fonts/pirata-one.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+      @font-face { font-family: 'IM Fell English'; src: url('./fonts/im-fell-english.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+      @font-face { font-family: 'IM Fell English'; src: url('./fonts/im-fell-english-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+    </style>
   </head>
   <body>
     <div id="root">
       <noscript>
-        <div style="font-family:Georgia,'Times New Roman',serif; text-align:center; padding:40px; color:#2c1e14;">
+        <div style="font-family:'IM Fell English'; text-align:center; padding:40px; color:#2c1e14;">
           <h2>JavaScript è richiesto per utilizzare Tavolo dei Dadi</h2>
         </div>
       </noscript>
@@ -27,14 +35,14 @@
         try {
           var r = document.getElementById('root');
           if (r && (!r.childNodes || r.childNodes.length === 0 || (r.childNodes.length === 1 && r.childNodes[0].nodeName === 'NOSCRIPT'))) {
-            r.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#f4f1ea;font-family:Georgia,\'Times New Roman\',serif;text-align:center;">' +
+            r.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#f4f1ea;font-family:IM Fell English;text-align:center;">' +
               '<div style="max-width:440px;width:100%;padding:24px;background:#fff;border:1.5px solid #d4af37;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.1);">' +
-                '<div style="font-size:38px;margin-bottom:10px;">🎲</div>' +
+                '<div style="font-size: 30px;margin-bottom:10px;">🎲</div>' +
                 '<h3 style="margin:0 0 8px;color:#2c1e14;font-size:18px;">Caricamento in corso...</h3>' +
                 '<p style="font-size:13px;color:#666;margin:0 0 16px;line-height:1.4;">Se la pagina rimane bianca dopo un aggiornamento, tocca il pulsante qui sotto per pulire la cache.</p>' +
                 '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
-                  '<button onclick="window.location.reload(true)" style="background:#d4af37;color:#fff;border:none;padding:9px 18px;border-radius:6px;font-weight:700;font-size:13.5px;cursor:pointer;">🔄 Ricarica Pagina</button>' +
-                  '<button onclick="if(\'serviceWorker\' in navigator){navigator.serviceWorker.getRegistrations().then(function(regs){for(var i=0;i<regs.length;i++){regs[i].unregister();}if(\'caches\' in window){caches.keys().then(function(k){for(var j=0;j<k.length;j++){caches.delete(k[j]);}})}});}setTimeout(function(){window.location.reload(true);},400);" style="background:#f4f1ea;color:#2c1e14;border:1px solid #ccc;padding:9px 18px;border-radius:6px;font-weight:600;font-size:13.5px;cursor:pointer;">🧹 Svuota Cache PWA</button>' +
+                  '<button onclick="window.location.reload(true)" style="background:#d4af37;color:#fff;border:none;padding:9px 18px;border-radius:6px;font-weight:700;font-size: 13px;cursor:pointer;">🔄 Ricarica Pagina</button>' +
+                  '<button onclick="if(\'serviceWorker\' in navigator){navigator.serviceWorker.getRegistrations().then(function(regs){for(var i=0;i<regs.length;i++){regs[i].unregister();}if(\'caches\' in window){caches.keys().then(function(k){for(var j=0;j<k.length;j++){caches.delete(k[j]);}})}});}setTimeout(function(){window.location.reload(true);},400);" style="background:#f4f1ea;color:#2c1e14;border:1px solid #ccc;padding:9px 18px;border-radius:6px;font-weight:600;font-size: 13px;cursor:pointer;">🧹 Svuota Cache PWA</button>' +
                 '</div>' +
               '</div>' +
             '</div>';

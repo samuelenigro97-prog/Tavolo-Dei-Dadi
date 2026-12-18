@@ -76,7 +76,7 @@ function IconaMonetaOro({ size = 20 }) {
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
         width: size, height: size, flex: `0 0 ${size}px`, borderRadius: '50%', boxSizing: 'border-box',
         background: 'radial-gradient(circle at 35% 30%, #ffdf73, #d9a93a 55%, #9a6a08)',
-        border: '1px solid #b8860b', color: '#fff0a6', fontSize: Math.max(9, size * 0.55),
+        border: '1px solid #b8860b', color: '#fff0a6', fontSize: Math.max(10, size * 0.55),
         lineHeight: 1, textShadow: '0 1px 1px rgba(88,52,0,0.55)',
         boxShadow: 'inset 0 0 0 1px rgba(255,235,145,0.35)',
       }}
@@ -1194,7 +1194,7 @@ function generaAvatar(classe, specie, nome) {
          <path d="${dClasse}" fill="rgba(0,0,0,0.28)" transform="translate(6,8)"/>
          <path d="${dClasse}" fill="#fdf6e3"/>
        </g>`
-    : `<text x="256" y="250" font-size="260" font-family="Georgia,serif" fill="#fdf6e3" text-anchor="middle">${iniziale}</text>`;
+    : `<text x="256" y="250" font-size="260" font-family="IM Fell English" fill="#fdf6e3" text-anchor="middle">${iniziale}</text>`;
   // Distintivo di specie: in basso al CENTRO (non a destra) così resta visibile
   // anche quando il ritratto è un rettangolo verticale con object-fit: cover,
   // che ritaglia i lati dell'immagine quadrata.
@@ -1225,7 +1225,7 @@ function avatarSvgFallback(classe, specie, nome) {
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">` +
     `<rect width="200" height="200" fill="${col}"/>` +
-    `<text x="100" y="140" font-size="120" font-family="Georgia,serif" fill="#fff" text-anchor="middle">${iniziale}</text>` +
+    `<text x="100" y="140" font-size="120" font-family="IM Fell English" fill="#fff" text-anchor="middle">${iniziale}</text>` +
     `</svg>`;
   return 'data:image/svg+xml,' + encodeURIComponent(svg);
 }
@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.140.8';
+const APP_VERSION = '4.140.9';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -4449,8 +4449,8 @@ export default function App() {
     // Caratteri del tema Hellfire (auto-ospitati, OFL): titoli da locandina
     // vintage e testo da vecchio manuale; fuori dal tema tornano quelli base.
     if (presetColori === 'hellfire') {
-      set('--font-title', "'Pirata One', Georgia, serif");
-      set('--font-body', "'IM Fell English', Georgia, 'Times New Roman', serif");
+      set('--font-title', "'Pirata One'");
+      set('--font-body', "'IM Fell English'");
     } else {
       root.style.removeProperty('--font-title');
       root.style.removeProperty('--font-body');
@@ -8014,10 +8014,10 @@ export default function App() {
             boxShadow: '0 12px 35px rgba(0,0,0,0.4)',
           }}
         >
-          <strong style={{ display: 'block', color: C.goldDark, fontSize: 13.5, marginBottom: 4 }}>
+          <strong style={{ display: 'block', color: C.goldDark, fontSize: 13, marginBottom: 4 }}>
             {rimuoviEmoji(anteprimaInc.titolo)}
           </strong>
-          <div style={{ fontSize: 12.5, lineHeight: 1.45, color: C.ink, whiteSpace: 'pre-wrap' }}>
+          <div style={{ fontSize: 12, lineHeight: 1.45, color: C.ink, whiteSpace: 'pre-wrap' }}>
             {rimuoviEmoji(String(anteprimaInc.testo || '')).replace(/\*\*([^*]+)\*\*/g, '$1')}
           </div>
         </div>
@@ -9820,7 +9820,7 @@ export default function App() {
             {stanzaUi.creato && (
               <div style={{ marginTop: 12, padding: 12, textAlign: 'center', background: C.panelLight, border: `1px solid ${C.border}`, borderRadius: 8 }}>
                 <div style={styles.detail}>{t('stanze.codice')}</div>
-                <div style={{ color: C.goldDark, fontSize: 28, fontWeight: 800, letterSpacing: 3, fontFamily: 'var(--font-mono)', margin: '4px 0' }}>{formattaCodiceStanza(stanzaUi.creato)}</div>
+                <div style={{ color: C.goldDark, fontSize: 26, fontWeight: 800, letterSpacing: 3, fontFamily: 'var(--font-mono)', margin: '4px 0' }}>{formattaCodiceStanza(stanzaUi.creato)}</div>
                 
                 {/* QR Code generato al volo tramite API standard priva di tracking */}
                 <div style={{ margin: '10px auto 6px', display: 'inline-block', padding: 6, background: '#fff', borderRadius: 8, boxShadow: '0 2px 8px rgba(0,0,0,0.15)' }}>
@@ -10093,7 +10093,7 @@ export default function App() {
                 >
                   {/* Sinistra su Desktop: Home standalone, non dentro la barra laterale */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, userSelect: 'none', flexShrink: 0, alignSelf: 'center' }}>
-                    <span style={{ fontFamily: "var(--font-title, Georgia, 'Times New Roman', serif)", fontSize: 16, fontWeight: 800, color: 'var(--c-title)', letterSpacing: 0.5, whiteSpace: 'nowrap', transition: 'color 0.2s ease', display: 'inline-flex', alignItems: 'baseline', gap: 0 }}>
+                    <span style={{ fontFamily: "var(--font-title)", fontSize: 16, fontWeight: 800, color: 'var(--c-title)', letterSpacing: 0.5, whiteSpace: 'nowrap', transition: 'color 0.2s ease', display: 'inline-flex', alignItems: 'baseline', gap: 0 }}>
                       Tavolo dei Dadi
                     </span>
                   </div>
@@ -10373,7 +10373,7 @@ export default function App() {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 5, userSelect: 'none', flexShrink: 0 }}>
-                    <span style={{ fontFamily: "var(--font-title, Georgia, 'Times New Roman', serif)", fontSize: 14, fontWeight: 800, color: 'var(--c-title)', letterSpacing: 0.4, whiteSpace: 'nowrap', transition: 'color 0.2s ease', display: 'inline-flex', alignItems: 'baseline', gap: 0 }}>
+                    <span style={{ fontFamily: "var(--font-title)", fontSize: 14, fontWeight: 800, color: 'var(--c-title)', letterSpacing: 0.4, whiteSpace: 'nowrap', transition: 'color 0.2s ease', display: 'inline-flex', alignItems: 'baseline', gap: 0 }}>
                       Tavolo dei Dadi
                     </span>
                   </div>
@@ -10488,7 +10488,7 @@ export default function App() {
                 ) : tiro ? (
                   <div>
                     <div style={{ fontSize: 12, color: C.inkDim, textTransform: 'uppercase', letterSpacing: 0.8, lineHeight: 1.2, marginBottom: 2 }}>{tiro.etichetta}</div>
-                    <div style={{ fontSize: 24, fontWeight: 'bold', display: 'flex', alignItems: 'baseline', gap: 6, lineHeight: 1.15, whiteSpace: 'nowrap' }}>
+                    <div style={{ fontSize: 26, fontWeight: 'bold', display: 'flex', alignItems: 'baseline', gap: 6, lineHeight: 1.15, whiteSpace: 'nowrap' }}>
                       {tiro.naturale} {tiro.bonus !== 0 && `${conSegno(tiro.bonus)} `}= <strong>{tiro.totale}</strong>
                     </div>
                     {tiro.dadi.length > 1 && (
@@ -10986,7 +10986,7 @@ export default function App() {
                       {ICONE_CLASSE[chiaveClasse(scheda.classe) || ''] ? (
                         <svg viewBox="0 0 512 512" width="24" height="24" focusable="false"><path d={ICONE_CLASSE[chiaveClasse(scheda.classe)]} fill="currentColor" /></svg>
                       ) : (
-                        <span style={{ fontSize: 19, lineHeight: 1 }}>{EMOJI_CLASSE[chiaveClasse(scheda.classe)] || '🔥'}</span>
+                        <span style={{ fontSize: 20, lineHeight: 1 }}>{EMOJI_CLASSE[chiaveClasse(scheda.classe)] || '🔥'}</span>
                       )}
                     </span>
                   </span>
@@ -12300,7 +12300,7 @@ export default function App() {
                         {sostituitaDaForma && (
                           <span
                             style={{
-                              fontSize: 9,
+                              fontSize: 10,
                               fontWeight: 800,
                               padding: '1px 4px',
                               borderRadius: 4,
@@ -14485,7 +14485,7 @@ export default function App() {
                         <div style={{ fontWeight: 700, color: '#e74c3c', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 5 }}>
                           <span>🚫</span> {en ? 'New Spell Casting' : 'Lancio di Nuovi Incantesimi'}
                         </div>
-                        <div style={{ fontSize: 11.5, opacity: 0.95 }}>
+                        <div style={{ fontSize: 11, opacity: 0.95 }}>
                           {haIncantesimiBestiali ? (
                             <span>
                               <strong>{en ? 'Beast Spells (Level 18+):' : 'Incantesimi Bestiali (18° Livello):'}</strong>{' '}
@@ -14508,7 +14508,7 @@ export default function App() {
                         <div style={{ fontWeight: 700, color: '#2ecc71', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 5 }}>
                           <span>🔮</span> {en ? 'Concentration Maintained' : 'Concentrazione Mantenuta'}
                         </div>
-                        <div style={{ fontSize: 11.5, opacity: 0.95 }}>
+                        <div style={{ fontSize: 11, opacity: 0.95 }}>
                           {en
                             ? `Transforming does not break your concentration on a spell already cast. If you take damage, you roll a CON saving throw (${conSegno(cosMod)}) to maintain it (DC 10 or half damage).`
                             : `La trasformazione non interrompe la concentrazione su un incantesimo già attivo (es. Pelle Coriacea, Invocare il Fulmine). Se subisci danni, tiri il TS Costituzione (${conSegno(cosMod)}) con CD 10 o metà danno per mantenerlo.`}
@@ -14520,7 +14520,7 @@ export default function App() {
                         <div style={{ fontWeight: 700, color: '#f39c12', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 5 }}>
                           <span>⚡</span> {en ? 'Directing Active Magic' : 'Azioni di Magie già Attive'}
                         </div>
-                        <div style={{ fontSize: 11.5, opacity: 0.95 }}>
+                        <div style={{ fontSize: 11, opacity: 0.95 }}>
                           {en
                             ? `You can still take actions that are part of an active spell cast before shifting, such as directing Call Lightning, moving a Flaming Sphere, or Heat Metal (PHB / SAC).`
                             : `Puoi continuare a compiere le azioni previste da incantesimi lanciati prima della trasformazione, come richiamare un fulmine con Invocare il Fulmine, muovere una Sfera Infuocata o attivare Riscaldare il Metallo.`}
@@ -14532,7 +14532,7 @@ export default function App() {
                         <div style={{ fontWeight: 700, color: '#3498db', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 5 }}>
                           <span>🔄</span> {en ? 'Reverting Form' : 'Ritorno alla Forma Base'}
                         </div>
-                        <div style={{ fontSize: 11.5, opacity: 0.95 }}>
+                        <div style={{ fontSize: 11, opacity: 0.95 }}>
                           {en
                             ? `You can revert to your normal form as a Bonus Action on your turn, or you instantly revert if reduced to 0 HP (excess damage carries over to your normal HP).`
                             : `Puoi ritornare alla tua forma normale con un'Azione Bonus nel tuo turno, oppure vieni ritrasformato istantaneamente se scendi a 0 PF (con riporto dei danni in eccesso sui tuoi PF umani).`}
@@ -16427,7 +16427,7 @@ export default function App() {
                             borderRadius: 10,
                             padding: '10px 12px',
                             marginBottom: 12,
-                            fontSize: 11.5,
+                            fontSize: 11,
                             lineHeight: 1.5,
                             color: C.ink,
                           }}
@@ -18709,7 +18709,7 @@ export default function App() {
               onClick={(e) => e.stopPropagation()}
             >
               <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${C.border}`, paddingBottom: 8 }}>
-                <strong style={{ color: 'var(--c-title)', fontSize: 15, fontFamily: "var(--font-title, Georgia, 'Times New Roman', serif)" }}>{t('rosa.titolo')}</strong>
+                <strong style={{ color: 'var(--c-title)', fontSize: 16, fontFamily: "var(--font-title)" }}>{t('rosa.titolo')}</strong>
                 <button
                   type="button"
                   style={styles.buttonMini}

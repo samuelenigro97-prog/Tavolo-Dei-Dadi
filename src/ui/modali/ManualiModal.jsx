@@ -105,7 +105,7 @@ export function ManualiModal({ lingua, manualiAttivi, setManualiAttivi, setMostr
                 }}
               >
                 <div style={{ display: 'flex', gap: 10, flex: 1, minWidth: 0 }}>
-                  <span style={{ fontSize: 24, lineHeight: 1 }}>{m.icona}</span>
+                  <span style={{ fontSize: 26, lineHeight: 1 }}>{m.icona}</span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                       <span style={{ fontWeight: 800, fontSize: 14, color: C.ink }}>
