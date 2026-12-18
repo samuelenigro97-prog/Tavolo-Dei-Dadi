@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.140.6',
+    voci: {
+      it: [
+        'Barra del personaggio su mobile sistemata: sotto i 700px la scritta della classe non invade più il nome (resta l’emblema nel medaglione) e il nome sta esattamente al centro della barra.',
+      ],
+      en: [
+        'Character bar fixed on mobile: under 700px the class label no longer overlaps the name (the class emblem stays in the medallion) and the name sits exactly in the centre of the bar.',
+      ],
+    },
+  },
+  {
     versione: '4.140.5',
     voci: {
       it: [

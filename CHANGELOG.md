@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.140.6] – 2026-12-18
+
+### Corretto
+- **Barra selettore su mobile**: con la griglia centrata della v4.140.5, sotto i 700px la scritta della classe (accanto al medaglione) invadeva il nome del personaggio. Ora sotto i 700px la classe scritta nella barra si nasconde — restano l'emblema di classe nel medaglione e la classe nei campi della scheda subito sotto — e il nome resta esattamente al centro della barra, senza sovrapposizioni. Desktop invariato.
+
 ## [4.140.5] – 2026-12-17
 
 ### Corretto

@@ -3378,6 +3378,16 @@ tbody tr:hover, .riga-azione:hover {
 .hellfire-stemma-selettore .hellfire-stemma-nome { justify-self: center; max-width: min(520px, 54vw); }
 .hellfire-stemma-selettore .hellfire-stemma-edizione { justify-self: end; }
 
+/* Barra selettore su schermi piccoli (v4.140.6): sotto i 700px
+   medaglione+classe+nome+edizione non stanno su una riga senza
+   sovrapporsi (la scritta della classe invadeva il nome centrato).
+   La classe scritta nella barra si nasconde: restano l'emblema di
+   classe nel medaglione e la classe nei campi della scheda subito
+   sotto; il nome resta esattamente al centro della barra. */
+@media (max-width: 700px) {
+  .hellfire-stemma-selettore .hellfire-stemma-classe { display: none; }
+}
+
 
 /* Hellfire Club Notte: riquadri vitali e blocchi caratteristica in vetro
    scuro, come i pannelli (v4.140.0). La regola pergamena chiara di
