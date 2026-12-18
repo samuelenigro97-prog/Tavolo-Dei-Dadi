@@ -476,7 +476,7 @@ export const DIZIONARIO = {
     'train.personalizzate': 'Personalizzate',
     'train.armi_ph': 'Es. Armi semplici, Spada lunga…',
     'train.strumenti_ph': 'Es. Borsa da erborista, Arnesi da scasso…',
-    'vital.salto': 'Salto',
+    'vital.salto': 'Saltare',
     'armatura.leggera': 'Armatura Leggera',
     'armatura.media': 'Armatura Media',
     'armatura.pesante': 'Armatura Pesante',
@@ -1989,7 +1989,7 @@ const DATI_EN = {
   'Pozione di Respirare sott’Acqua': 'Potion of Water Breathing', 'Pozione di Invisibilità': 'Potion of Invisibility', 'Antitossina': 'Antitoxin',
   // Reazioni & Incantesimi di Reazione
   'Controincantesimo': 'Counterspell', 'Caduta Morbida': 'Feather Fall', 'Assorbire Elementi': 'Absorb Elements', 'Stregoneria Esplosiva': 'Sorcerous Burst', 'Dardo di Caos': 'Chaos Bolt',
-  'Parola di Ritorno': 'Word of Recall', 'Rappresaglia Infernale': 'Hellish Rebuke',
+  'Parola di Ritorno': 'Word of Recall', 'Intimorire Infernale': 'Hellish Rebuke',
   'Attacco di Opportunità': 'Opportunity Attack', 'Schivata Prodigiosa': 'Uncanny Dodge', 'Deviare Proiettili': 'Deflect Missiles',
   'Parata': 'Parry', 'Intercettare': 'Interception', 'Protezione': 'Protection', 'Sentinella': 'Sentinel',
   'Parole Taglienti': 'Cutting Words', 'Bagliore Protettivo': 'Warding Flare', 'Ritorsione': 'Retaliation', 'Fuga Nebbiosa': 'Misty Escape',

@@ -48,9 +48,9 @@ test.describe('Combattimento', () => {
   test('gli incantesimi con tempo di lancio "Azione Bonus" stanno in Azioni Bonus, non in Combattimento', async ({ page }) => {
     const tabellaAzione = page.locator('table.attacchi-table').first();
     const sezioneBonus = page.getByRole('heading', { name: 'Azioni Bonus' }).locator('xpath=ancestor::div[.//table][1]');
-    // Randello Incantato (trucchetto, Azione Bonus) e Parola di Guarigione (cura con tiro, Azione Bonus)
+    // Randello Incantato (trucchetto, Azione Bonus) e Parola Guaritrice (cura con tiro, Azione Bonus)
     await expect(sezioneBonus.locator('tr.attacchi-riga').filter({ hasText: 'Randello Incantato' })).toHaveCount(1);
-    await expect(sezioneBonus.locator('tr.attacchi-riga').filter({ hasText: 'Parola di Guarigione' })).toHaveCount(1);
+    await expect(sezioneBonus.locator('tr.attacchi-riga').filter({ hasText: 'Parola Guaritrice' })).toHaveCount(1);
     await expect(tabellaAzione.locator('tr.attacchi-riga').filter({ hasText: 'Randello Incantato' })).toHaveCount(0);
     await expect(tabellaAzione.locator('tr.attacchi-riga').filter({ hasText: 'Frusta di Spine' })).toHaveCount(1);
     // Nessun duplicato in tutta la pagina Combattimento.
@@ -60,7 +60,7 @@ test.describe('Combattimento', () => {
   });
 
   test('chip tempo e gittata visibili nella riga, tocco apre la nuvoletta con i dettagli', async ({ page }) => {
-    for (const [nome, azione, distanza] of [['Crescita di Spine', '1 Azione', '45m'], ['Randello Incantato', 'Azione Bonus', 'Tocco'], ['Morsa del Gelo', '1 Azione', '18m'], ['Parola di Guarigione', 'Azione Bonus', '18m']]) {
+    for (const [nome, azione, distanza] of [['Crescita di Spine', '1 Azione', '45m'], ['Randello Incantato', 'Azione Bonus', 'Tocco'], ['Morsa del Gelo', '1 Azione', '18m'], ['Parola Guaritrice', 'Azione Bonus', '18m']]) {
       const riga = page.locator('tr.attacchi-riga').filter({ hasText: nome });
       await expect(riga.locator('.chip-tempo')).toHaveText(azione);
       await expect(riga.locator('.chip-gittata')).toHaveText(distanza);
@@ -126,7 +126,7 @@ test.describe('Combattimento', () => {
   });
 
   test('un incantesimo a tiro salvezza (Morsa del Gelo) mostra solo la CD, nessun tiro per colpire', async ({ page }) => {
-    for (const nome of ['Morsa del Gelo', 'Metallo Rovente']) {
+    for (const nome of ['Morsa del Gelo', 'Riscaldare il Metallo']) {
       const riga = page.locator('tr.attacchi-riga').filter({ hasText: nome });
       await expect(riga.locator('.badge-tiro-colpire')).toHaveCount(0);
       await expect(riga.locator('.badge-tiro-salvezza')).toHaveText(/Costituzione · CD 17/);
@@ -147,7 +147,7 @@ test.describe('Combattimento', () => {
   test('nessun incantesimo ad azione bonus compare nella tabella Azione', async ({ page }) => {
     const tabellaAzione = page.locator('table.attacchi-table').first();
     const nomiAzione = await tabellaAzione.locator('tr.attacchi-riga .attacchi-nome').allInnerTexts();
-    for (const n of nomiAzione) expect(n).not.toMatch(/Randello Incantato|Parola di Guarigione/);
+    for (const n of nomiAzione) expect(n).not.toMatch(/Randello Incantato|Parola Guaritrice/);
   });
 
   test('i trucchetti hanno lo stesso danno scalato col livello in Trucchetti e in Combattimento (Vaelion, 10°)', async ({ page }) => {
@@ -175,8 +175,8 @@ test.describe('Combattimento', () => {
     const trucchetti = page.getByRole('heading', { name: 'Trucchetti', exact: true }).locator('xpath=ancestor::*[.//*[contains(@class, "badge-tiro-danno")]][1]');
     await expect(trucchetti.locator('.badge-tiro-danno').filter({ hasText: 'Contundente' }).first()).toContainText('1d10+5 Contundente');
   });
-  test('Vaelion (5.0): le cure usano i dadi 2014 + mod SAG (Parola di Guarigione 1d4+5, Cura Ferite 1d8+5)', async ({ page }) => {
-    const rigaBonus = page.locator('tr.attacchi-riga').filter({ hasText: 'Parola di Guarigione' });
+  test('Vaelion (5.0): le cure usano i dadi 2014 + mod SAG (Parola Guaritrice 1d4+5, Cura Ferite 1d8+5)', async ({ page }) => {
+    const rigaBonus = page.locator('tr.attacchi-riga').filter({ hasText: 'Parola Guaritrice' });
     await expect(rigaBonus.locator('.badge-tiro-danno')).toContainText('1d4+5');
     // Lista incantesimi: il "2d8" salvato dal vecchio database non vince sull'edizione del PG.
     await expect(page.locator('.badge-tiro-danno').filter({ hasText: /1d8\+5 Guarigione/ })).toHaveCount(1);
@@ -193,7 +193,7 @@ test.describe('Combattimento', () => {
     await expect(riga.locator('.badge-tiro-colpire')).toHaveCount(0);
   });
 
-  test('con le regole 2024 Parola di Guarigione è 2d4 + mod', async ({ page }) => {
+  test('con le regole 2024 Parola Guaritrice è 2d4 + mod', async ({ page }) => {
     await page.evaluate(() => {
       const k = 'scheda-interattiva:v1';
       const r = JSON.parse(localStorage.getItem(k));
@@ -202,7 +202,7 @@ test.describe('Combattimento', () => {
       localStorage.setItem(k, JSON.stringify(r));
     });
     await apriScheda(page);
-    const rigaBonus = page.locator('tr.attacchi-riga').filter({ hasText: 'Parola di Guarigione' });
+    const rigaBonus = page.locator('tr.attacchi-riga').filter({ hasText: 'Parola Guaritrice' });
     await expect(rigaBonus.locator('.badge-tiro-danno')).toContainText('2d4+5');
   });
 

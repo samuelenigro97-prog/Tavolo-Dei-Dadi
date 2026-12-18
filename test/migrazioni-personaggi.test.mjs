@@ -103,7 +103,8 @@ test('migrazioneRegoleVaelion: rimuove Folata dai trucchetti', () => {
   });
   const roster = { personaggi: { pg1: s } };
   migrazioneRegoleVaelion(roster);
-  assert.deepEqual(s.incantesimiLista.map((i) => i.nome), ['Guida']);
+  // v4.140.10: la migrazione equipaggia anche i 16 preparati Underdark; qui contano i trucchetti
+  assert.deepEqual(s.incantesimiLista.filter((i) => i.livello === 0).map((i) => i.nome), ['Guida']);
 });
 
 test('migrazioneRegoleVaelion: rispetta una sottoclasse già diversa da Circolo della Luna', () => {

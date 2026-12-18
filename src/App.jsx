@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.140.9';
+const APP_VERSION = '4.140.10';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -13376,7 +13376,7 @@ export default function App() {
                       // La sezione (Azione / Azioni Bonus / Reazioni) di un incantesimo
                       // salvato tra gli attacchi viene dal suo TEMPO DI LANCIO, non dal
                       // campo `categoria` (che l'import imposta a 'Azione' di default):
-                      // es. Randello Incantato e Parola di Guarigione sono Azione Bonus.
+                      // es. Randello Incantato e Parola Guaritrice sono Azione Bonus.
                       const catTempo = categoriaAttaccoSalvato(att, scheda.incantesimiLista);
                       if (catTempo !== att.categoria) att = { ...att, categoria: catTempo };
                     }
@@ -13425,7 +13425,7 @@ export default function App() {
                     if (nomiSalvati.has(cleanS)) return false;
                     const classe = classificaIncantesimoCombattimento(s);
                     if (classe.mostraInCombattimento) return true;
-                    // Le cure con un tiro (es. Parola di Guarigione 2d4) compaiono solo
+                    // Le cure con un tiro (es. Parola Guaritrice 2d4) compaiono solo
                     // in Azioni Bonus: in Azione resterebbero "attacchi" finti.
                     return Boolean(classe.isCura && classe.haTiroCura && categoriaDaTempoLancio(tempoLancioIncantesimo(s.nome, s)) === 'Bonus');
                   }).map((s) => {
@@ -13439,7 +13439,7 @@ export default function App() {
                       danno = dannoTrucchettoScalato(s.nome, danno, { livello: scheda.livello || 1, versione, modIncantatore: modIncSp });
                     }
                     const tipoDanno = valoreIncantesimoPerEdizione(s, 'tipoDanno', versione) || d.tipoDanno || '';
-                    // Le cure sommano il modificatore da incantatore (es. Parola di Guarigione 1d4+5).
+                    // Le cure sommano il modificatore da incantatore (es. Parola Guaritrice 1d4+5).
                     if (tipoDanno === 'Guarigione') danno = dannoCuraConModificatore(s.nome, danno, modIncSp);
                     const { isTS, isCura, senzaTiroPerColpire } = classificaIncantesimoCombattimento(s);
                     const tsMatch = desc.match(/ts\s+(destrezza|saggezza|costituzione|forza|intelligenza|carisma)/i);
@@ -15098,7 +15098,7 @@ export default function App() {
                       ? dannoCuraConModificatore(s.nome, dannoBaseInc, modIncantatore || 0)
                       : dannoBaseInc;
                   const note = notaSeparata.nota;
-                  // Incantesimo a tiro salvezza: badge della CD in riga (anche se non ha un dado di danno, es. Intralciare, Ammaliare Persone, Cecità/Sordità).
+                  // Incantesimo a tiro salvezza: badge della CD in riga (anche se non ha un dado di danno, es. Intralciare, Charme su Persone, Cecità/Sordità).
                   const classeInc = classificaIncantesimoCombattimento(s);
                   const isTSInc = tipoDanno !== 'Guarigione' && classeInc.isTS;
                   const haDadoInc = Boolean(parseEspressioneDado(danno));

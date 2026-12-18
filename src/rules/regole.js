@@ -563,7 +563,7 @@ export function classificaIncantesimoCombattimento(s) {
   const d = dettagliIncantesimo(s?.nome) || {};
   // Cura: non è un attacco (niente bonus per colpire finto) e non va nella
   // sezione Azione; `isCura` + `haTiroCura` servono però ad Azioni Bonus,
-  // dove una cura con tiro (es. Parola di Guarigione 2d4) resta utile.
+  // dove una cura con tiro (es. Parola Guaritrice 2d4) resta utile.
   if (tipoDanno === 'Guarigione') {
     const dannoCura = s?.danno || d.danno || db.danno || '';
     return { mostraInCombattimento: false, isTS: false, isCura: true, haTiroCura: Boolean(dannoCura) };
@@ -692,8 +692,8 @@ export function dannoBaseTrucchetto(nome, voceLista = null, dannoSalvato = '') {
 // Incantesimi di cura che (in entrambe le edizioni) sommano il modificatore
 // da incantatore ai dadi: "Cura Ferite: 1d8 + mod." (5.0) / "2d8 + mod." (5.5).
 export const CURE_CON_MODIFICATORE = new Set([
-  'cura ferite', 'parola di guarigione', 'cura ferite di massa',
-  'parola di guarigione di massa', 'preghiera di guarigione',
+  'cura ferite', 'parola guaritrice', 'cura ferite di massa',
+  'parola guaritrice di massa', 'preghiera di guarigione',
 ]);
 
 /**

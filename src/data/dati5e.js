@@ -550,7 +550,7 @@ export const REAZIONI_5E = [
   { nome: 'Scudo', tipo: 'incantesimo', danno: '', tipoDanno: '', innescoIt: 'Quando vieni colpito da un attacco o bersagliato da Dardo Incantato', innescoEn: 'When you are hit by an attack or targeted by Magic Missile', note: '+5 CA fino all\'inizio del tuo prossimo turno e immunità a Dardo Incantato', noteEn: '+5 AC until your next turn and immunity to Magic Missile' },
   { nome: 'Controincantesimo', tipo: 'incantesimo', danno: '', tipoDanno: '', innescoIt: 'Quando una creatura entro 18 m che puoi vedere lancia un incantesimo', innescoEn: 'When a creature within 60 ft that you can see casts a spell', note: 'Interrompi l\'incantesimo (automatico se ≤ 3° livello, altrimenti prova caratteristica)', noteEn: 'Interrupt the spell (auto if ≤ 3rd level, otherwise ability check)' },
   { nome: 'Caduta Morbida', tipo: 'incantesimo', danno: '', tipoDanno: '', innescoIt: 'Quando tu o una creatura entro 18 m iniziate a cadere', innescoEn: 'When you or a creature within 60 ft falls', note: 'Fino a 5 creature: velocità di caduta a 18 m/round e nessun danno da caduta', noteEn: 'Up to 5 creatures: descent slows to 60 ft/round and take no falling damage' },
-  { nome: 'Rappresaglia Infernale', tipo: 'incantesimo', danno: '2d10', tipoDanno: 'Fuoco', innescoIt: 'Quando subisci danno da una creatura entro 18 m che puoi vedere', innescoEn: 'When you take damage from a creature within 60 ft that you can see', note: 'La creatura subisce 2d10 danni da fuoco (TS Destrezza per dimezzare)', noteEn: 'Target takes 2d10 fire damage (Dex save for half)' },
+  { nome: 'Intimorire Infernale', tipo: 'incantesimo', danno: '2d10', tipoDanno: 'Fuoco', innescoIt: 'Quando subisci danno da una creatura entro 18 m che puoi vedere', innescoEn: 'When you take damage from a creature within 60 ft that you can see', note: 'La creatura subisce 2d10 danni da fuoco (TS Destrezza per dimezzare)', noteEn: 'Target takes 2d10 fire damage (Dex save for half)' },
   { nome: 'Assorbire Elementi', tipo: 'incantesimo', danno: '1d6', tipoDanno: 'Elementale', innescoIt: 'Quando subisci danni da acido, freddo, fuoco, fulmine o tuono', innescoEn: 'When you take acid, cold, fire, lightning, or thunder damage', note: 'Resistenza a quel tipo di danno fino al tuo prossimo turno + 1d6 extra al prossimo attacco in mischia', noteEn: 'Resistance to that damage type until next turn + 1d6 extra on next melee attack' },
   { nome: 'Parola di Ritorno', tipo: 'incantesimo', danno: '', tipoDanno: '', innescoIt: 'Quando una creatura entro 18 m supera un tiro per colpire, prova o TS', innescoEn: 'When a creature within 60 ft succeeds on an attack roll, check, or save', note: 'Forza a ritirare il d20 e usare il risultato più basso; dona vantaggio a un alleato', noteEn: 'Force d20 reroll and take lowest; grants advantage to an ally' },
   
@@ -700,7 +700,7 @@ export const SUBCLASS_PRIVILEGI = {
   },
   "Cammino della Magia Selvaggia": {
     "3": "Consapevolezza Magica\nImpulso di Magia Selvaggia",
-    "6": "Infusione Magica",
+    "6": "Pietra Magica",
     "10": "Ripercussione Instabile",
     "14": "Magia Controllata"
   },

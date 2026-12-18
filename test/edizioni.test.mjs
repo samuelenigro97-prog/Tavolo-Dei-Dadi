@@ -16,8 +16,8 @@ test('varianti per edizione: ogni incantesimo esiste nel database', () => {
 test('datiIncantesimo: cure 1d8/1d4/3d8 nella 5.0, 2d8/2d4/5d8 nella 5.5', () => {
   assert.equal(datiIncantesimo('Cura Ferite', '2014').danno, '1d8');
   assert.equal(datiIncantesimo('Cura Ferite', '2024').danno, '2d8');
-  assert.equal(datiIncantesimo('Parola di Guarigione', '2014').danno, '1d4');
-  assert.equal(datiIncantesimo('Parola di Guarigione', '2024').danno, '2d4');
+  assert.equal(datiIncantesimo('Parola Guaritrice', '2014').danno, '1d4');
+  assert.equal(datiIncantesimo('Parola Guaritrice', '2024').danno, '2d4');
   assert.equal(datiIncantesimo('Cura Ferite di Massa', '2014').danno, '3d8');
   assert.equal(datiIncantesimo('Cura Ferite di Massa', '2024').danno, '5d8');
 });
@@ -48,7 +48,7 @@ test('datiIncantesimo senza versione segue l\'edizione impostata', () => {
 
 test('setEdizioneAttuale sincronizza anche i dati degli incantesimi e il testo', () => {
   setEdizioneAttuale('2014');
-  assert.equal(datiIncantesimo('Parola di Guarigione').danno, '1d4');
+  assert.equal(datiIncantesimo('Parola Guaritrice').danno, '1d4');
   assert.match(spiegaIncantesimo('Cura Ferite'), /1d8/);
   assert.match(spiegaIncantesimo('Guida'), /una volta/i);
   setEdizioneAttuale('2024');
@@ -59,7 +59,7 @@ test('setEdizioneAttuale sincronizza anche i dati degli incantesimi e il testo',
 test('valoreIncantesimoPerEdizione: un valore dell\'altra edizione salvato nella voce non vince', () => {
   // PG 5.0 con "Cura Ferite 2d8" salvato dal vecchio database: mostra 1d8.
   assert.equal(valoreIncantesimoPerEdizione({ nome: 'Cura Ferite', danno: '2d8' }, 'danno', '2014'), '1d8');
-  assert.equal(valoreIncantesimoPerEdizione({ nome: 'Parola di Guarigione', danno: '2d4' }, 'danno', '2014'), '1d4');
+  assert.equal(valoreIncantesimoPerEdizione({ nome: 'Parola Guaritrice', danno: '2d4' }, 'danno', '2014'), '1d4');
   // Un valore personalizzato (diverso da entrambe le edizioni) resta.
   assert.equal(valoreIncantesimoPerEdizione({ nome: 'Cura Ferite', danno: '3d8' }, 'danno', '2014'), '3d8');
   // Stesso valore della propria edizione: invariato.
@@ -78,7 +78,7 @@ test('tempoLancioIncantesimo: Produrre Fiamma è azione bonus solo nella 5.5', (
 });
 
 test('dannoCuraConModificatore: le cure sommano il mod. da incantatore', () => {
-  assert.equal(dannoCuraConModificatore('Parola di Guarigione', '1d4', 5), '1d4+5');
+  assert.equal(dannoCuraConModificatore('Parola Guaritrice', '1d4', 5), '1d4+5');
   assert.equal(dannoCuraConModificatore('Cura Ferite', '2d8', -1), '2d8-1');
   assert.equal(dannoCuraConModificatore('Cura Ferite', '1d8+3', 5), '1d8+3');
   assert.equal(dannoCuraConModificatore('Cura Ferite', '1d8', 0), '1d8');

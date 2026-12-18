@@ -22,6 +22,8 @@
 import { VAELION_JSON, WENDELL_JSON, ELEVORN_JSON, FLYORA_JSON, LYRIAN_JSON } from './esempi.js';
 import { RITRATTO_AQUILA_GIGANTE_VAELION } from './ritrattoAquilaVaelion.js';
 import { applicaPresetIncantesimiLista, normalizzaPresetIncantesimi } from '../rules/regole.js';
+import { datiIncantesimo } from './incantesimi.js';
+import { INCANTESIMI_ARALDI } from './incantesimiAraldi.js';
 
 export const FORMA_AQUILA_GIGANTE_VAELION = {
   attiva: true,
@@ -193,6 +195,76 @@ export function migrazioneRegoleVaelion(roster) {
       }
       for (const chiave of competentiVaelion) {
         if (!(chiave in s.abilita)) s.abilita[chiave] = 1;
+      }
+    }
+
+
+    // Incantesimi preparati di Vaelion per l'Underdark (decisione di
+    // Samuele, 2026-12-18): lista fissa di 16 incantesimi coi nomi
+    // ufficiali italiani 2014 (audit nomi v4.140.10) — restano sempre il
+    // nucleo di guarigione e Scopri il Percorso, la sua scelta di 6°.
+    // Forzatura a ogni caricamento, come le competenze qui sopra: vale
+    // per la scheda salvata e resta dopo ricariche e sincronizzazioni.
+    // I trucchetti (livello 0) NON si toccano; i bonus della Lista
+    // ampliata Araldi NON si toccano (si lanciano con Segreti/Debito e
+    // non contano nel tetto di 16). Le voci salvate coi vecchi nomi
+    // vengono rinominate col nome canonico del catalogo; le voci della
+    // lista che mancano nella scheda vengono aggiunte — anche quelle
+    // senza scheda nel catalogo (Guarigione, Scurovisione, Investitura
+    // della Pietra), che entrano per nome come i bonus Araldi.
+    if (Array.isArray(s.incantesimiLista)) {
+      const PREPARATI_UNDERDARK_VAELION = [
+        ['Cura Ferite', 1, {}], ['Parola Guaritrice', 1, {}], ['Bacche Benefiche', 1, {}],
+        ['Passare Senza Tracce', 2, {}], ['Ristorare Inferiore', 2, {}], ['Protezione dai Veleni', 2, {}],
+        ['Scurovisione', 2, { tempo: '1 Azione', gittata: 'Tocco', scuola: 'Trasmutazione' }],
+        ['Luce Diurna', 3, {}], ['Fondersi nella Pietra', 3, {}],
+        ['Cura Ferite di Massa', 5, {}],
+        ['Scopri il Percorso', 6, {}],
+        ['Guarigione', 6, { tempo: '1 Azione', gittata: '18m', scuola: 'Invocazione' }],
+        ['Banchetto degli Eroi', 6, {}],
+        ['Investitura della Pietra', 6, { tempo: '1 Azione Bonus', gittata: 'Incantatore', scuola: 'Trasmutazione' }],
+        ['Muro di Spine', 6, {}], ['Camminare nel Vento', 6, {}],
+      ];
+      const setUnderdark = new Set(PREPARATI_UNDERDARK_VAELION.map(([n]) => n.toLowerCase()));
+      const eBonusAraldi = (inc) => inc.bonus === true
+        || String(inc.id || '').startsWith('araldi-')
+        || /araldi/i.test(inc.note || '')
+        || INCANTESIMI_ARALDI.some(([n]) => n.toLowerCase() === String(inc.nome || '').trim().toLowerCase());
+      // 1) Rinomina le voci salvate coi nomi canonici del catalogo.
+      const rinominaAraldi = { 'Ammaliare Persone': 'Charme su Persone', 'Camuffarsi': 'Camuffare Se Stesso', 'Storia Leggendaria': 'Conoscenza delle Leggende' };
+      for (const inc of s.incantesimiLista) {
+        const nomeSalvato = String(inc.nome || '').trim();
+        if (rinominaAraldi[nomeSalvato]) inc.nome = rinominaAraldi[nomeSalvato];
+        else {
+          const d = datiIncantesimo(nomeSalvato);
+          if (d && d.nome && d.nome !== inc.nome) inc.nome = d.nome;
+        }
+      }
+      // 2) Flag preparato: solo i 16 della lista (livello >= 1, non bonus).
+      for (const inc of s.incantesimiLista) {
+        if (Number(inc.livello || 0) <= 0 || eBonusAraldi(inc)) continue;
+        inc.preparato = setUnderdark.has(String(inc.nome || '').trim().toLowerCase());
+      }
+      // 3) Aggiungi le voci della lista che mancano nella scheda.
+      const presenti = new Set(s.incantesimiLista.map((inc) => String(inc.nome || '').trim().toLowerCase()));
+      for (const [nome, liv, extra] of PREPARATI_UNDERDARK_VAELION) {
+        if (presenti.has(nome.toLowerCase())) continue;
+        const d = datiIncantesimo(nome) || {};
+        s.incantesimiLista.push({
+          id: `vaelion-underdark-${nome.toLowerCase().replace(/[^a-z]+/g, '-')}`,
+          livello: liv,
+          nome,
+          tempo: d.tempo || extra.tempo || '1 Azione',
+          gittata: d.gittata || extra.gittata || '',
+          note: '',
+          scuola: d.scuola || extra.scuola || '',
+          area: d.area || '',
+          danno: d.danno || '',
+          tipoDanno: d.tipoDanno || '',
+          preparato: true,
+          conc: Boolean(d.conc),
+          rituale: Boolean(d.rituale),
+        });
       }
     }
 
@@ -381,10 +453,10 @@ export function autoIdratazionePersonaggioPredefinito(s, id) {
 /** I 15 incantesimi del preset base «Sempre pronti» di Vaelion (scelta di
  *  Samuele, 2026-12-16), coi nomi canonici del catalogo dell'app. */
 export const PRESET_SEMPRE_PRONTI_VAELION = [
-  'Evocare Animali', 'Evocare Creature Boschive', 'Evocare Elementale', 'Metamorfosi',
+  'Evoca Animali', 'Evoca Creature Boschive', 'Evocare Elementale', 'Metamorfosi',
   'Dissolvi Magie', 'Crescita Vegetale', 'Invocare il Fulmine', 'Libertà di Movimento',
-  'Cura Ferite di Massa', 'Parola di Guarigione', 'Ristorare Inferiore', 'Passare Senza Tracce',
-  'Metallo Rovente', 'Crescita di Spine', 'Intralciare',
+  'Cura Ferite di Massa', 'Parola Guaritrice', 'Ristorare Inferiore', 'Passare Senza Tracce',
+  'Riscaldare il Metallo', 'Crescita di Spine', 'Intralciare',
 ];
 
 /**

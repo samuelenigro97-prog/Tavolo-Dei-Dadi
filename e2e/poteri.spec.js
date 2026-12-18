@@ -153,7 +153,7 @@ test.describe('Poteri', () => {
     // La comparsa automatica ha già aggiunto quelli dei cerchi sbloccati; se qualcuno manca, il pulsante lo rimette.
     await expect.poll(async () => (await lista()).length, { timeout: 8000 }).toBeGreaterThan(0);
     const presenti = await lista();
-    expect(presenti).toEqual(expect.arrayContaining(['1 Camuffarsi', '5 Storia Leggendaria']));
+    expect(presenti).toEqual(expect.arrayContaining(['1 Camuffare Se Stesso', '5 Conoscenza delle Leggende']));
     await expect(bottone).toHaveCount(0);
     // Tolto un incantesimo, il pulsante lo ripropone.
     await page.evaluate(() => {

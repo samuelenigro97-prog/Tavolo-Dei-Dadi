@@ -135,13 +135,13 @@ test.describe('Incantesimi', () => {
     // Anche il 2° livello ha i suoi non attivi nel suo gruppo (Raggio di
     // Luna è un candidato di 2° livello, non sta nel gruppo di 1°).
     const blocco2 = page.locator('div').filter({ has: page.locator('span', { hasText: /^2° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
-    await expect(blocco2.getByRole('button', { name: 'Raggio di Luna', exact: true })).toHaveCount(1);
-    await expect(blocco1.getByRole('button', { name: 'Raggio di Luna', exact: true })).toHaveCount(0);
+    await expect(blocco2.getByRole('button', { name: 'Bagliore Lunare', exact: true })).toHaveCount(1);
+    await expect(blocco1.getByRole('button', { name: 'Bagliore Lunare', exact: true })).toHaveCount(0);
   });
 
   test('icona a sinistra prepara/disprepara e il disattivo resta nel gruppo sotto i preparati', async ({ page }) => {
     const blocco1 = page.locator('div').filter({ has: page.locator('span', { hasText: /^1° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
-    const riga = blocco1.locator('.spell-row').filter({ has: page.getByRole('button', { name: 'Parola di Guarigione', exact: true }) });
+    const riga = blocco1.locator('.spell-row').filter({ has: page.getByRole('button', { name: 'Parola Guaritrice', exact: true }) });
     await expect(riga).toHaveCount(1);
     const icona = riga.locator('button.icona-prepara');
     await expect(icona).toHaveAttribute('aria-pressed', 'true');
@@ -158,9 +158,9 @@ test.describe('Incantesimi', () => {
       pressed: r.querySelector('button.icona-prepara')?.getAttribute('aria-pressed') ?? null,
     })));
     // Solo le righe del PG: prima tutti i preparati, poi i non preparati
-    // (Parola di Guarigione appena disattivata sta tra questi ultimi).
+    // (Parola Guaritrice appena disattivata sta tra questi ultimi).
     const righePg = stato.filter((x) => !x.catalogo);
-    const idxDisattivo = righePg.findIndex((x) => x.nome === 'Parola di Guarigione');
+    const idxDisattivo = righePg.findIndex((x) => x.nome === 'Parola Guaritrice');
     expect(idxDisattivo).toBeGreaterThanOrEqual(0);
     expect(righePg[idxDisattivo].pressed).toBe('false');
     const ultimoPreparato = righePg.map((x) => x.pressed).lastIndexOf('true');
@@ -200,9 +200,9 @@ test.describe('Incantesimi', () => {
     expect(stile.filter).toContain('grayscale');
     expect(stile.borderStyle).toBe('dashed');
 
-    // Disprepara Parola di Guarigione dall'icona: il conteggio scende sotto
+    // Disprepara Parola Guaritrice dall'icona: il conteggio scende sotto
     // il cap e le icone dei non attivi tornano attive.
-    const riga = blocco1.locator('.spell-row').filter({ has: page.getByRole('button', { name: 'Parola di Guarigione', exact: true }) });
+    const riga = blocco1.locator('.spell-row').filter({ has: page.getByRole('button', { name: 'Parola Guaritrice', exact: true }) });
     await riga.locator('button.icona-prepara').click();
     await expect(riga.locator('button.icona-prepara')).toHaveAttribute('aria-pressed', 'false');
     await expect(righeCatalogo.first().locator('button.icona-prepara')).toBeEnabled();
@@ -225,11 +225,11 @@ test.describe('Incantesimi', () => {
 
   test('passando il mouse sul nome compare l\'anteprima con l\'effetto completo; spostando il mouse sparisce', async ({ page }) => {
     const blocco1 = page.locator('div').filter({ has: page.locator('span', { hasText: /^1° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
-    const nome = blocco1.getByRole('button', { name: 'Parola di Guarigione', exact: true });
+    const nome = blocco1.getByRole('button', { name: 'Parola Guaritrice', exact: true });
     await nome.hover();
     const anteprima = page.locator('.anteprima-incantesimo');
     await expect(anteprima).toBeVisible();
-    await expect(anteprima).toContainText('Parola di Guarigione');
+    await expect(anteprima).toContainText('Parola Guaritrice');
     // Effetto COMPLETO, non il riassunto: anche la coda della descrizione
     // integrale dell'edizione 2014, quella che la scheda mostra al tocco.
     await expect(anteprima).toContainText('Nessun effetto su non morti e costrutti');
@@ -298,12 +298,12 @@ test.describe('Incantesimi', () => {
     // Le scelte stanno nei gruppi per livello: righe ricche con pulsante
     // «Aggiungi» e icona di preparazione. Il totale da scegliere è globale
     // (regola del druido): i candidati ci sono in ogni livello con slot,
-    // non solo in quello da cui si è tolto un incantesimo — Fuoco Fatato
-    // nel gruppo di 1° livello, Raggio di Luna in quello di 2°.
+    // non solo in quello da cui si è tolto un incantesimo — Luminescenza
+    // nel gruppo di 1° livello, Bagliore Lunare in quello di 2°.
     const blocco1 = page.locator('div').filter({ has: page.locator('span', { hasText: /^1° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
     const blocco2 = page.locator('div').filter({ has: page.locator('span', { hasText: /^2° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
-    await expect(blocco1.getByRole('button', { name: 'Fuoco Fatato', exact: true })).toHaveCount(1);
-    await expect(blocco2.getByRole('button', { name: 'Raggio di Luna', exact: true })).toHaveCount(1);
+    await expect(blocco1.getByRole('button', { name: 'Luminescenza', exact: true })).toHaveCount(1);
+    await expect(blocco2.getByRole('button', { name: 'Bagliore Lunare', exact: true })).toHaveCount(1);
     await expect(blocco1.getByRole('button', { name: 'Aggiungi', exact: true }).first()).toBeVisible();
 
     // Nessun verde sulle righe dei candidati: niente classe «mancante»,
@@ -423,9 +423,9 @@ test.describe('Incantesimi', () => {
     await expect(chipBase).toHaveCount(1);
     await expect(chipBase).toContainText('(15)');
 
-    // 2. Disprepara Parola di Guarigione (ora 14/15) e salva un secondo preset "Esplorazione"
+    // 2. Disprepara Parola Guaritrice (ora 14/15) e salva un secondo preset "Esplorazione"
     const blocco1 = page.locator('div').filter({ has: page.locator('span', { hasText: /^1° livello$/i }) }).filter({ has: page.locator('.spell-row') }).last();
-    const rigaParola = blocco1.locator('.spell-row').filter({ has: page.getByRole('button', { name: 'Parola di Guarigione', exact: true }) });
+    const rigaParola = blocco1.locator('.spell-row').filter({ has: page.getByRole('button', { name: 'Parola Guaritrice', exact: true }) });
     await rigaParola.locator('button.icona-prepara').click();
     await expect(rigaParola.locator('button.icona-prepara')).toHaveAttribute('aria-pressed', 'false');
 
@@ -442,7 +442,7 @@ test.describe('Incantesimi', () => {
     expect(salvati).toHaveLength(3);
     expect(salvati.map((p) => p.nome)).toEqual(['Sempre pronti', 'Base', 'Esplorazione']);
 
-    // 4. Applica "Base" con un tocco: Parola di Guarigione torna preparata (15/15)
+    // 4. Applica "Base" con un tocco: Parola Guaritrice torna preparata (15/15)
     await chipBase.getByRole('button', { name: /^Base/ }).click();
     await expect(rigaParola.locator('button.icona-prepara')).toHaveAttribute('aria-pressed', 'true');
 

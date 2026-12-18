@@ -85,9 +85,9 @@ test('lista ampliata Araldi: incantesimi dei cerchi sbloccati, senza doppioni, f
   const { incantesimiAraldiMancanti, INCANTESIMI_ARALDI } = await import('../src/data/incantesimiAraldi.js');
   const { datiIncantesimo } = await import('../src/data/incantesimi.js');
   for (const [nome] of INCANTESIMI_ARALDI) assert.ok(datiIncantesimo(nome), `${nome} è nel catalogo`);
-  assert.equal(datiIncantesimo('Charme su persone').nome, 'Ammaliare Persone');
+  assert.equal(datiIncantesimo('Charme su persone').nome, 'Charme su Persone');
   const slot = (max) => Object.fromEntries(Array.from({ length: 9 }, (_, i) => [i + 1, { totale: i + 1 <= max ? 2 : 0, spesi: 0 }]));
-  const druido10 = { slotIncantesimo: slot(5), incantesimiLista: [{ nome: 'Ammaliare Persone', livello: 1 }] };
+  const druido10 = { slotIncantesimo: slot(5), incantesimiLista: [{ nome: 'Charme su Persone', livello: 1 }] };
   const nuovi = incantesimiAraldiMancanti(druido10);
   assert.equal(nuovi.length, 9, '10 incantesimi meno quello già presente');
   assert.ok(nuovi.every((s) => s.bonus === true && s.preparato === true), 'non contano nei limiti di classe');

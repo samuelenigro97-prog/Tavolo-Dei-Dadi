@@ -71,7 +71,7 @@ test.describe('Risorse, Poteri e Compagni', () => {
   });
 
   test('la sezione Compagni compare solo a chi può evocare', async ({ page }) => {
-    // Vaelion (Druido del Pastore con Evocare Animali) la vede.
+    // Vaelion (Druido del Pastore con Evoca Animali) la vede.
     await expect(page.getByText('Compagni, famigli ed evocazioni', { exact: true })).toHaveCount(1);
     // Un Guerriero senza incantesimi né compagni no.
     await modificaPg(page, `

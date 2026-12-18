@@ -5,6 +5,19 @@
 
 export const NOVITA = [
   {
+    versione: '4.140.10',
+    voci: {
+      it: [
+        'Nomi degli incantesimi corretti uno per uno con le traduzioni ufficiali italiane D&D 2014: «Banchetto degli Eroi» (non più «Festino»), «Parola Guaritrice», «Bacche Benefiche», «Scopri il Percorso» e altre 75 correzioni, più i doppioni con nome sbagliato rimossi. Descrizioni ed effetti non cambiano: solo i nomi, quelli veri dei manuali.',
+        'Vaelion è equipaggiato per l\'Underdark: i suoi 16 incantesimi preparati sono fissati alla lista scelta (nucleo guarigione completo e Scopri il Percorso sempre presenti) e restano così a ogni caricamento; gli incantesimi bonus degli Araldi non contano nel limite e non si toccano.',
+      ],
+      en: [
+        'Spell names fixed one by one to the official Italian D&D 2014 translations: «Banchetto degli Eroi» (no longer «Festino»), «Parola Guaritrice», «Bacche Benefiche», «Scopri il Percorso» and 75 more corrections, plus wrongly-named duplicates removed. Descriptions and effects are unchanged: names only, the real ones from the books.',
+        'Vaelion is equipped for the Underdark: his 16 prepared spells are locked to the chosen list (full healing core and Scopri il Percorso always in) and stay that way on every load; the Shepherd bonus spells do not count toward the limit and are untouched.',
+      ],
+    },
+  },
+  {
     versione: '4.140.9',
     voci: {
       it: [

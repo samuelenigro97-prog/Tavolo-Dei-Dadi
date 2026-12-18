@@ -913,11 +913,11 @@ test('calcolo movimento, salti e capacità fisiche 5e (calcolaMovimentoESalti)',
   assert.equal(m.nuoto, 4.5);
   assert.equal(m.strisciata, 4.5);
 
-  // Salto in lungo (FOR 16 -> 16 * 0.3 = 4.8 m; da fermo = 2.4 m)
+  // Saltare in lungo (FOR 16 -> 16 * 0.3 = 4.8 m; da fermo = 2.4 m)
   assert.equal(m.saltoLungoRincorsa, 4.8);
   assert.equal(m.saltoLungoFermo, 2.4);
 
-  // Salto in alto (Mod FOR +3 -> 3 + 3 = 6 ft -> 6 * 0.3 = 1.8 m; da fermo = 0.9 m)
+  // Saltare in alto (Mod FOR +3 -> 3 + 3 = 6 ft -> 6 * 0.3 = 1.8 m; da fermo = 0.9 m)
   assert.equal(m.saltoAltoRincorsa, 1.8);
   assert.equal(m.saltoAltoFermo, 0.9);
 
@@ -989,7 +989,7 @@ test('reazioni e inneschi di combattimento 5e (trovaReazioniDisponibili)', () =>
     incantesimiLista: [
       { id: '1', nome: 'Scudo', tempo: '1 reazione' },
       { id: '2', nome: 'Controincantesimo', tempo: '1 reazione' },
-      { id: '3', nome: 'Rappresaglia Infernale', tempo: '1 reazione', danno: '2d10', tipoDanno: 'Fuoco' },
+      { id: '3', nome: 'Intimorire Infernale', tempo: '1 reazione', danno: '2d10', tipoDanno: 'Fuoco' },
       { id: '4', nome: 'Palla di Fuoco', tempo: '1 azione' },
     ],
   };
@@ -999,14 +999,14 @@ test('reazioni e inneschi di combattimento 5e (trovaReazioniDisponibili)', () =>
   assert.ok(nomiMago.includes('Attacco di Opportunità'));
   assert.ok(nomiMago.includes('Scudo'));
   assert.ok(nomiMago.includes('Controincantesimo'));
-  assert.ok(nomiMago.includes('Rappresaglia Infernale'));
+  assert.ok(nomiMago.includes('Intimorire Infernale'));
   assert.ok(!nomiMago.includes('Palla di Fuoco'));
 
   const scudo = reazioniMago.find((r) => r.nome === 'Scudo');
   assert.equal(scudo.tipo, 'incantesimo');
   assert.ok(scudo.innescoIt.includes('colpito'));
 
-  const rappresaglia = reazioniMago.find((r) => r.nome === 'Rappresaglia Infernale');
+  const rappresaglia = reazioniMago.find((r) => r.nome === 'Intimorire Infernale');
   assert.equal(rappresaglia.danno, '2d10');
   assert.equal(rappresaglia.cd, 14); // 8 + 3 (BC) + 3 (INT) = 14
 
@@ -1291,13 +1291,13 @@ test('categoriaDaTempoLancio: riconosce Azione Bonus/Reazione/Azione con variant
 test('tempoLancioIncantesimo: la voce della lista del PG vince, poi il database', async () => {
   const { tempoLancioIncantesimo, categoriaDaTempoLancio } = await import('../src/rules/regole.js');
   assert.equal(categoriaDaTempoLancio(tempoLancioIncantesimo('Randello Incantato')), 'Bonus');
-  assert.equal(categoriaDaTempoLancio(tempoLancioIncantesimo('Parola di Guarigione')), 'Bonus');
+  assert.equal(categoriaDaTempoLancio(tempoLancioIncantesimo('Parola Guaritrice')), 'Bonus');
   assert.equal(categoriaDaTempoLancio(tempoLancioIncantesimo('Frusta di Spine')), 'Azione');
   assert.equal(tempoLancioIncantesimo('Frusta di Spine', { tempo: 'Azione Bonus' }), 'Azione Bonus');
 });
 
 test('classificaIncantesimoCombattimento: una cura con tiro è segnalata (per Azioni Bonus) ma non è un attacco', () => {
-  const r = classificaIncantesimoCombattimento({ nome: 'Parola di Guarigione' });
+  const r = classificaIncantesimoCombattimento({ nome: 'Parola Guaritrice' });
   assert.equal(r.mostraInCombattimento, false);
   assert.equal(r.isCura, true);
   assert.equal(r.haTiroCura, true);
@@ -1346,10 +1346,10 @@ test('caratteristicaTiroSalvezzaIncantesimo: legge la caratteristica del TS', as
 
 test('categoriaAttaccoSalvato: un incantesimo ad azione bonus salvato come "Azione" va comunque in Azioni Bonus', async () => {
   const { categoriaAttaccoSalvato } = await import('../src/rules/regole.js');
-  const lista = [{ nome: 'Randello Incantato', livello: 0, tempo: 'Azione Bonus' }, { nome: 'Parola di Guarigione', livello: 1, tempo: '1 azione bonus' }];
+  const lista = [{ nome: 'Randello Incantato', livello: 0, tempo: 'Azione Bonus' }, { nome: 'Parola Guaritrice', livello: 1, tempo: '1 azione bonus' }];
   assert.equal(categoriaAttaccoSalvato({ nome: 'Randello Incantato', isSpell: true, categoria: 'Azione' }, lista), 'Bonus');
   assert.equal(categoriaAttaccoSalvato({ nome: '✨ Randello Incantato (Shillelagh)', isSpell: true }, []), 'Bonus');
-  assert.equal(categoriaAttaccoSalvato({ nome: 'Parola di Guarigione', isSpell: true, categoria: 'Azione' }, lista), 'Bonus');
+  assert.equal(categoriaAttaccoSalvato({ nome: 'Parola Guaritrice', isSpell: true, categoria: 'Azione' }, lista), 'Bonus');
   assert.equal(categoriaAttaccoSalvato({ nome: 'Frusta di Spine', isSpell: true, categoria: 'Bonus' }, []), 'Azione');
   assert.equal(categoriaAttaccoSalvato({ nome: 'Spada lunga', categoria: 'Azione' }, []), 'Azione');
   assert.equal(categoriaAttaccoSalvato({ nome: 'Spada lunga' }, []), 'Azione');

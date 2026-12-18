@@ -3,18 +3,18 @@
 // slot, spendendo 1 Segreto per livello dell'incantesimo (+1 Debito). Qui sono
 // pronti da aggiungere agli incantesimi conosciuti della scheda.
 // Sblocco per livello del personaggio (manuale): cerchio 1 dal 1°, 2 dal 3°,
-// 3 dal 5°, 4 dal 7°, 5 dal 9°. Nel manuale 1.3 l'incantesimo di 5° si chiama
-// «Conoscenza delle leggende»: qui resta «Storia Leggendaria», il nome con cui
-// lo stesso incantesimo è registrato nel catalogo dell'app.
+// 3 dal 5°, 4 dal 7°, 5 dal 9°. I nomi sono quelli ufficiali italiani
+// 2014 del catalogo dell'app (audit v4.140.10): anche l'incantesimo di 5°
+// usa «Conoscenza delle Leggende», come nel manuale 1.3.
 import { datiIncantesimo } from './incantesimi.js';
 
 /** [nome nel catalogo, cerchio]: due incantesimi per cerchio, dal 1° al 5°. */
 export const INCANTESIMI_ARALDI = [
-  ['Ammaliare Persone', 1], ['Camuffarsi', 1],
+  ['Charme su Persone', 1], ['Camuffare Se Stesso', 1],
   ['Individuazione dei Pensieri', 2], ['Cecità/Sordità', 2],
   ['Parlare con i Morti', 3], ['Chiaroveggenza', 3],
   ['Occhio Arcano', 4], ['Localizza Creatura', 4],
-  ['Dominare Persone', 5], ['Storia Leggendaria', 5],
+  ['Dominare Persone', 5], ['Conoscenza delle Leggende', 5],
 ];
 
 export const NOTA_INCANTESIMO_ARALDI = 'Lista ampliata Araldi: 1 Segreto/liv (+1 Debito)';

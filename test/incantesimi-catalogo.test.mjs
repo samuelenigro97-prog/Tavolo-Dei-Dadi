@@ -58,7 +58,7 @@ test('candidati sceglibili: per ogni classe che prepara, il catalogo copre tutta
 test('druido: i candidati di 1° livello sono la lista completa del database (22 incantesimi)', () => {
   const nomi = catalogoIncantesimiPerClasse([], 'Druido').filter((s) => s.livello === 1).map((s) => s.nome);
   assert.equal(nomi.length, 22);
-  for (const atteso of ['Fuoco Fatato', 'Bacche Nutrienti', 'Parlare con gli Animali', 'Salto']) {
+  for (const atteso of ['Luminescenza', 'Bacche Benefiche', 'Parlare con gli Animali', 'Saltare']) {
     assert.ok(nomi.includes(atteso), `manca «${atteso}» tra i candidati di 1° livello del druido`);
   }
 });
