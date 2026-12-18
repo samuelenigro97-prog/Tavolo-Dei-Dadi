@@ -6,7 +6,7 @@ import { t, tr, setLinguaAttuale, traduciDato } from "./i18n";
 import { avviaAmbiente, fermaAmbiente, setVolumeAmbiente, eseguiEffettoSonoro, precaricaSfx } from './utils/audioAmbiente';
 import { C, BASE_TEMA, PRESET_COLORI, PARTICELLE_AMBIENTAZIONI, TEMA_HELLFIRE, TEMA_HELLFIRE_NOTTE, accentoClasseHellfire, ambientazioneCasuale, normalizzaIdAmbientazione } from "./ui/tema.js";
 import { styles, GLOBAL_CSS } from './ui/stili.js';
-import { Editable, Rollable, iconaTipoDanno, BadgeTiroColpire, BadgeTiroDanno, BadgeTiroSalvezza, caratteristicaDaTesto, CampoModulo, CampoConTendina, CampoTendina, AreaTesto, ListaQuadratini, estraiVociLista, Sezione, CampoBloccato, formattaVoceConIcona, RosaDeiVentiSvg } from './ui/componenti.jsx';
+import { Editable, Rollable, PulsanteTiro, iconaTipoDanno, BadgeTiroColpire, BadgeTiroDanno, BadgeTiroSalvezza, caratteristicaDaTesto, CampoModulo, CampoConTendina, CampoTendina, AreaTesto, ListaQuadratini, estraiVociLista, Sezione, CampoBloccato, formattaVoceConIcona, RosaDeiVentiSvg } from './ui/componenti.jsx';
 import { SezionePoteri, BadgePotere } from './ui/PoteriSezione.jsx';
 import { IconaAzione, IconaRunica, IconaOggetto, IconaUI, rimuoviEmoji, IconaModalInfo } from './ui/IconaFantasy.jsx';
 import { caTotale, competenteInArmatura, bonusAbilita, bonusTiroSalvezza, bonusClasseArmaturaOggetti, bonusTiriSalvezzaOggetti, oggettiConEffettoAttivo, punteggioCaratteristica, formattaNomePg, formattaTitoloVoce, tagliaEffettiva, parseAzioneBestia, estraiTipoDannoBestia, MOLTIPLICATORI_TAGLIA, SPAZIO_TAGLIA_5E, LOTTA_MAX_TAGLIA_5E, bonusCopertura, TIPI_COPERTURA_5E, analizzaArmaVersatileEPortata, alternaImpugnaturaVersatile, analizzaMunizioniArma, estraiCategorieNota, coloreCategoria, separaNotaIncantesimo, esitoDannoPf0, attaccoIncantesimoAttivo, patchTransizionePf, cdConcentrazione, difesaControDanno, dannoConDifesa, iniziativaTotale, pfMassimiEffettivi, effettiSfinimento, trasformazioneAttiva, dadiVitaRecuperatiRiposoLungo, trovaVantaggioAbilita, trovaVantaggioTiroSalvezza, trovaSvantaggioAbilita, trovaSvantaggioTiroSalvezza, trovaVantaggioAttacco, trovaSvantaggioAttacco, calcolaPunteggioPassivo, haVantaggioIniziativa, trattiVantaggioAttaccoBestia, calcolaStatoCombat } from './rules/scheda.js';
@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.140.13';
+const APP_VERSION = '4.140.14';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -5683,9 +5683,12 @@ export default function App() {
     });
   }
 
-  /** Tiro di d20 generico con animazione. `extra` finisce nello stato del tiro. */
+  /** Tiro di d20 generico con animazione. `extra` finisce nello stato del tiro.
+   * `extra.modalitaGesto` (v4.140.14) è il modo scelto col gesto sull'elemento
+   * tirabile ('vantaggio'/'svantaggio'/'normale'): sostituisce la modalità
+   * manuale globale per quel tiro e NON finisce nello stato (viene estratto). */
   function lanciaD20(etichetta, bonus, extra = {}) {
-    const { dopoTiro, magia, suono, tipoTiro, ...restExtra } = extra;
+    const { dopoTiro, magia, suono, tipoTiro, modalitaGesto, ...restExtra } = extra;
     clearInterval(intervalRef.current);
     setDanni(null);
     setTiro(null);
@@ -5723,7 +5726,7 @@ export default function App() {
     )) || (!!sTsCond) || (modCondizione === 'svantaggio');
 
     const bonusEff = bonus - penSfinimento;
-    const modalitaBase = restExtra.modalitaForzata || (modCondizione === 'vantaggio' ? 'vantaggio' : modCondizione === 'normale' ? 'normale' : modalita);
+    const modalitaBase = restExtra.modalitaForzata || (modCondizione === 'vantaggio' ? 'vantaggio' : modCondizione === 'normale' ? 'normale' : (modalitaGesto || modalita));
     const modalitaUsata = modalitaEffettiva(modalitaBase, forzaSvantaggio);
     const { naturale, dadi } = tiraD20(modalitaUsata);
     const sogliaCrit = (() => {
@@ -5982,7 +5985,7 @@ export default function App() {
   }
 
   /** Tiro salvezza contro morte: regole 5e complete. */
-  function tiroSalvezzaMorte() {
+  function tiroSalvezzaMorte(modoGesto) {
     clearInterval(intervalRef.current);
     setDanni(null);
     setTiro(null);
@@ -5995,7 +5998,7 @@ export default function App() {
     // 2024 e lo svantaggio del 2014 (livello 3+) come ogni altra salvezza.
     const sfin = effettiSfinimento(scheda);
     const bonusEff = -sfin.penalitaD20;
-    const modalitaUsata = modalitaEffettiva(modalita, sfin.svantaggioAttacchiSalvezza);
+    const modalitaUsata = modalitaEffettiva(modoGesto || modalita, sfin.svantaggioAttacchiSalvezza);
     const { naturale, dadi } = tiraD20(modalitaUsata);
     const totale = naturale + bonusEff;
     setTimeout(() => {
@@ -11732,75 +11735,73 @@ export default function App() {
                       </div>
                     )}
 
-                    {/* Griglia: etichetta | 3 caselle | azioni. Le due righe condividono le stesse colonne, quindi caselle e pulsanti restano sempre allineati. */}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'auto repeat(3, 32px) auto', alignItems: 'center', justifyContent: 'center', columnGap: 12, rowGap: 10 }}>
+                    {/* Layout v4.140.14 (richiesta di Samuele): FALLIMENTI a sinistra col rosso,
+                        SUCCESSI a destra col verde — etichetta sopra, tre caselle sotto.
+                        Via la ✘ dalla scritta «Fallimenti» (resta solo dentro le caselle
+                        segnate) e via il tasto Reset: le caselle si accendono/spegnono
+                        cliccandole e i conteggi si azzerano da soli quando il PG torna
+                        in piedi. Il pulsante Tira sta in mezzo ai due gruppi (compare a
+                        0 PF) e accetta gli stessi gesti degli altri tiri. */}
+                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'center', gap: 26, flexWrap: 'wrap' }}>
                       {[
+                        { chiave: 'fallimenti', colore: C.red, ombra: 'rgba(198,40,40,0.5)', segno: '✘', etichetta: lingua === 'en' ? 'Failures' : 'Fallimenti', titolo: (n) => (lingua === 'en' ? `Death Save Failure ${n}` : `Fallimento Tiro Morte ${n}`) },
                         { chiave: 'successi', colore: C.green, ombra: 'rgba(46,125,50,0.5)', segno: '✔', etichetta: lingua === 'en' ? 'Successes' : 'Successi', titolo: (n) => (lingua === 'en' ? `Death Save Success ${n}` : `Successo Tiro Morte ${n}`) },
-                        { chiave: 'fallimenti', colore: C.red, ombra: 'rgba(198,40,40,0.5)', segno: '✘', etichetta: `✘ ${lingua === 'en' ? 'Failures' : 'Fallimenti'}`, titolo: (n) => (lingua === 'en' ? `Death Save Failure ${n}` : `Fallimento Tiro Morte ${n}`) },
                       ].map((riga, i) => (
                         <Fragment key={riga.chiave}>
-                          <span style={{ gridRow: i + 1, gridColumn: 1, fontSize: 14, fontWeight: 700, color: riga.colore, textAlign: 'right', whiteSpace: 'nowrap' }}>
-                            {riga.etichetta}
-                          </span>
-                          {[1, 2, 3].map((n) => {
-                            const check = (scheda.tsMorte?.[riga.chiave] || 0) >= n;
-                            return (
-                              <button
-                                key={`${riga.chiave}-${n}`}
-                                type="button"
-                                onClick={() => {
-                                  const att = scheda.tsMorte?.[riga.chiave] || 0;
-                                  aggiorna({ tsMorte: { ...scheda.tsMorte, [riga.chiave]: att === n ? n - 1 : n } });
-                                }}
-                                title={riga.titolo(n)}
-                                style={{
-                                  gridRow: i + 1,
-                                  gridColumn: n + 1,
-                                  width: 32,
-                                  height: 32,
-                                  borderRadius: 7,
-                                  border: `2px solid ${check ? riga.colore : C.border}`,
-                                  background: check ? riga.colore : 'transparent',
-                                  color: '#fff',
-                                  fontSize: 16,
-                                  fontWeight: 900,
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  cursor: 'pointer',
-                                  padding: 0,
-                                  transition: 'all 0.15s ease',
-                                  boxShadow: check ? `0 0 6px ${riga.ombra}` : 'none',
-                                }}
+                          {i === 1 && scheda.pfAttuali <= 0 && (
+                            <div style={{ paddingTop: 25 }}>
+                              <PulsanteTiro
+                                style={{ ...styles.buttonMini, fontSize: 13, color: C.red, borderColor: C.red, fontWeight: 700, padding: '5px 12px', borderRadius: 6, background: 'rgba(231,76,60,0.08)' }}
+                                onRoll={(modo) => tiroSalvezzaMorte(modo)}
+                                disabled={rolling || (scheda.tsMorte?.successi || 0) >= 3 || (scheda.tsMorte?.fallimenti || 0) >= 3}
+                                title={tr('Tira 1d20 TS contro morte (clic: normale · doppio clic: vantaggio · tieni premuto: svantaggio)', 'Roll 1d20 death save (click: normal · double-click: advantage · long-press: disadvantage)')}
                               >
-                                {check ? riga.segno : ''}
-                              </button>
-                            );
-                          })}
+                                {lingua === 'en' ? 'Roll' : 'Tira'}
+                              </PulsanteTiro>
+                            </div>
+                          )}
+                          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+                            <span style={{ fontSize: 14, fontWeight: 700, color: riga.colore, whiteSpace: 'nowrap' }}>
+                              {riga.etichetta}
+                            </span>
+                            <div style={{ display: 'flex', gap: 8 }}>
+                              {[1, 2, 3].map((n) => {
+                                const check = (scheda.tsMorte?.[riga.chiave] || 0) >= n;
+                                return (
+                                  <button
+                                    key={`${riga.chiave}-${n}`}
+                                    type="button"
+                                    onClick={() => {
+                                      const att = scheda.tsMorte?.[riga.chiave] || 0;
+                                      aggiorna({ tsMorte: { ...scheda.tsMorte, [riga.chiave]: att === n ? n - 1 : n } });
+                                    }}
+                                    title={riga.titolo(n)}
+                                    style={{
+                                      width: 32,
+                                      height: 32,
+                                      borderRadius: 7,
+                                      border: `2px solid ${check ? riga.colore : C.border}`,
+                                      background: check ? riga.colore : 'transparent',
+                                      color: '#fff',
+                                      fontSize: 16,
+                                      fontWeight: 900,
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      cursor: 'pointer',
+                                      padding: 0,
+                                      transition: 'all 0.15s ease',
+                                      boxShadow: check ? `0 0 6px ${riga.ombra}` : 'none',
+                                    }}
+                                  >
+                                    {check ? riga.segno : ''}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
                         </Fragment>
                       ))}
-
-                      {/* Reset e Tiro: una sola colonna a destra, centrata sulle due righe */}
-                      <div style={{ gridRow: '1 / span 2', gridColumn: 5, display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch', justifyContent: 'center' }}>
-                        <button
-                          className="ts-morte-reset"
-                          style={{ ...styles.buttonMini, fontSize: 13, padding: '5px 12px', fontWeight: 600, borderRadius: 6 }}
-                          onClick={() => aggiorna({ tsMorte: { successi: 0, fallimenti: 0 } })}
-                          title={t("vital.reset_ts")}
-                        >
-                          ↺ Reset
-                        </button>
-                        {scheda.pfAttuali <= 0 && (
-                          <button
-                            style={{ ...styles.buttonMini, fontSize: 13, color: C.red, borderColor: C.red, fontWeight: 700, padding: '5px 12px', borderRadius: 6, background: 'rgba(231,76,60,0.08)' }}
-                            onClick={tiroSalvezzaMorte}
-                            disabled={rolling || (scheda.tsMorte?.successi || 0) >= 3 || (scheda.tsMorte?.fallimenti || 0) >= 3}
-                            title={tr('Tira 1d20 TS contro morte', 'Roll 1d20 death save')}
-                          >
-                            {lingua === 'en' ? 'Roll' : 'Tira'}
-                          </button>
-                        )}
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -11950,7 +11951,7 @@ export default function App() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', justifyContent: 'center' }}>
                         <Rollable
                           title={vInit ? `${t('vital.iniziativa')}: ${conSegno(iniziativaTotale(scheda))} · Vantaggio da ${vInit.fonte} (${vInit.dettaglio})` : undefined}
-                          onRoll={() => lanciaD20(t('vital.iniziativa'), iniziativaTotale(scheda), { dopoTiro: (tot) => sincronizzaIniziativaPg(tot), tipoTiro: 'prova', modalitaForzata: vInit ? 'vantaggio' : undefined })}
+                          onRoll={(modo) => lanciaD20(t('vital.iniziativa'), iniziativaTotale(scheda), { dopoTiro: (tot) => sincronizzaIniziativaPg(tot), tipoTiro: 'prova', modalitaForzata: vInit ? (modo === 'svantaggio' ? 'normale' : 'vantaggio') : undefined, modalitaGesto: vInit ? undefined : modo })}
                         >
                           {conSegno(iniziativaTotale(scheda))}
                         </Rollable>
@@ -12375,8 +12376,8 @@ export default function App() {
                           background: tsMancante ? 'rgba(231,76,60,0.12)' : 'transparent',
                           padding: tsMancante ? '2px 4px' : styles.skillRow(true).padding,
                         }}
-                        title={tsMancante ? `${tsMancante.testo} (clicca per tirare, clicca sul pallino per impostare)` : `Tieni premuto e rilascia: tiro salvezza di ${t('attr.' + key)} · click sul pallino: competenza`}
-                        onRoll={() => lanciaD20(`Tiro salvezza: ${t('attr.' + key)}`, bonusTS, { tipoTiro: 'salvezza', carattKey: key })}
+                        title={tsMancante ? `${tsMancante.testo} (clicca per tirare, clicca sul pallino per impostare)` : `Tiro salvezza di ${t('attr.' + key)}: clic = normale · doppio clic = vantaggio · tieni premuto = svantaggio · click sul pallino: competenza`}
+                        onRoll={(modo) => lanciaD20(`Tiro salvezza: ${t('attr.' + key)}`, bonusTS, { tipoTiro: 'salvezza', carattKey: key, modalitaGesto: modo })}
                       >
                         <span
                           style={styles.dot(scheda.tiriSalvezza[key] ? 1 : 0)}
@@ -12388,24 +12389,10 @@ export default function App() {
                         >
                           {scheda.tiriSalvezza[key] ? '●' : '○'}
                         </span>
-                        <strong
-                          style={{ width: 26, flexShrink: 0, textAlign: 'center', cursor: 'pointer' }}
-                          onPointerDown={(e) => e.stopPropagation()}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            lanciaD20(`Tiro salvezza: ${t('attr.' + key)}`, bonusTS, { tipoTiro: 'salvezza', carattKey: key });
-                          }}
-                          onDoubleClick={(e) => e.stopPropagation()}
-                        >{conSegno(bonusTS)}</strong>
+                        <strong style={{ width: 26, flexShrink: 0, textAlign: 'center', cursor: 'pointer' }}>{conSegno(bonusTS)}</strong>
                         <em
                           className="skill-nome"
                           style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0, flex: 1, cursor: 'pointer' }}
-                          onPointerDown={(e) => e.stopPropagation()}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            lanciaD20(`Tiro salvezza: ${t('attr.' + key)}`, bonusTS, { tipoTiro: 'salvezza', carattKey: key });
-                          }}
-                          onDoubleClick={(e) => e.stopPropagation()}
                           title={lingua === 'en' ? 'Click to roll the saving throw' : 'Clicca per tirare il tiro salvezza'}
                         >{t('attr.tiro_salvezza')}</em>
                         {(() => {
@@ -12549,8 +12536,17 @@ export default function App() {
                           background: abMancante ? 'rgba(231,76,60,0.12)' : 'transparent',
                           padding: abMancante ? '2px 4px' : styles.skillRow(true).padding,
                         }}
-                        title={abMancante ? `${abMancante.testo} (clicca per tirare, clicca sul pallino per impostare)` : `Tieni premuto e rilascia: prova di ${t('skill.' + a.key)}${infoTooltip ? ` · ${infoTooltip}` : ''} · click sul pallino: niente → competenza (●) → competenza di classe/razza (★) → Maestria/Expertise, doppia competenza (✦)`}
-                        onRoll={() => lanciaD20(`${t('skill.' + a.key)}`, bonus, { tipoTiro: 'prova', modalitaForzata })}
+                        title={abMancante ? `${abMancante.testo} (clicca per tirare, clicca sul pallino per impostare)` : `Prova di ${t('skill.' + a.key)} (clic: normale · doppio clic: vantaggio · tieni premuto: svantaggio)${infoTooltip ? ` · ${infoTooltip}` : ''} · click sul pallino: niente → competenza (●) → competenza di classe/razza (★) → Maestria/Expertise, doppia competenza (✦)`}
+                        onRoll={(modo) => {
+                          // Gesto + fonti automatiche si combinano come da regola 5e:
+                          // vantaggio contro svantaggio (o viceversa) = tiro normale.
+                          const forzata = modo === 'vantaggio'
+                            ? (modalitaForzata === 'svantaggio' ? 'normale' : 'vantaggio')
+                            : modo === 'svantaggio'
+                              ? (modalitaForzata === 'vantaggio' ? 'normale' : 'svantaggio')
+                              : modalitaForzata;
+                          lanciaD20(`${t('skill.' + a.key)}`, bonus, { tipoTiro: 'prova', modalitaForzata: forzata });
+                        }}
                       >
                         <span
                           style={styles.dot(liv)}
@@ -12562,24 +12558,10 @@ export default function App() {
                         >
                           {liv === 3 ? '✦' : liv === 2 ? '★\uFE0E' : liv === 1 ? '●' : '○'}
                         </span>
-                        <strong
-                          style={{ width: 26, flexShrink: 0, textAlign: 'center', cursor: 'pointer' }}
-                          onPointerDown={(e) => e.stopPropagation()}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            lanciaD20(`${t('skill.' + a.key)}`, bonus, { tipoTiro: 'prova', modalitaForzata });
-                          }}
-                          onDoubleClick={(e) => e.stopPropagation()}
-                        >{conSegno(bonus)}</strong>
+                        <strong style={{ width: 26, flexShrink: 0, textAlign: 'center', cursor: 'pointer' }}>{conSegno(bonus)}</strong>
                         <span
                           className="skill-nome"
                           style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0, flex: 1, cursor: 'pointer', textDecoration: 'underline dotted', textUnderlineOffset: 2 }}
-                          onPointerDown={(e) => e.stopPropagation()}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            lanciaD20(`${t('skill.' + a.key)}`, bonus, { tipoTiro: 'prova', modalitaForzata });
-                          }}
-                          onDoubleClick={(e) => e.stopPropagation()}
                           title={lingua === 'en' ? 'Click to roll the check' : 'Clicca per tirare la prova'}
                         >{t('skill.' + a.key)}</span>
                         {siAnnullano ? (
@@ -14098,7 +14080,7 @@ export default function App() {
                                           colore={coloreCategoria('attacco', notteAttiva)}
                                           disabled={castBloccato}
                                           title={castBloccato ? tr('Equipaggia un focus per lanciare questo incantesimo', 'Equip a focus to cast this spell') : tr(`Tira per colpire con ${a.nome}`, `Attack roll with ${a.nome}`)}
-                                          onRoll={() => tiraColpoArma(a)}
+                                          onRoll={(modo) => tiraColpoArma(a, { modalitaGesto: modo })}
                                         />
                                         {a.isBestia && trattiVantaggioAttaccoBestia(formaAttiva).map((trV) => (
                                           <button
@@ -14559,39 +14541,43 @@ export default function App() {
                           {attivo && !conc.includes(scheda.concentrazione) && <option value={scheda.concentrazione}>{scheda.concentrazione}</option>}
                           {[...conc].sort((a, b) => a.localeCompare(b, lingua)).map((n) => <option key={n} value={n}>{n}</option>)}
                         </select>
-                        <button
-                          className="tirabile"
+                        <PulsanteTiro
                           style={{ ...styles.button, fontSize: 12, fontWeight: 700, padding: '3px 8px', width: '100%', lineHeight: 1.2 }}
                           title={tsInfo.haIncantatoreDaGuerra ? `${t('conc.ts_tooltip')} (Vantaggio da Incantatore da Guerra)` : t('conc.ts_tooltip')}
-                          onClick={() => {
-                            if (tsInfo.haIncantatoreDaGuerra) {
-                              // Vantaggio da Incantatore da Guerra: se lo Sfinimento (2014,
-                              // liv. 3+) impone anche svantaggio, si annullano a vicenda (regola
-                              // 5e) e il tiro torna normale come qualunque altra salvezza.
-                              const sfin = effettiSfinimento(scheda);
-                              const modalitaUsata = modalitaEffettiva('vantaggio', sfin.svantaggioAttacchiSalvezza);
-                              const bonusConEff = bonusCon - sfin.penalitaD20;
-                              const { naturale: d, dadi } = tiraD20(modalitaUsata);
-                              const tot = d + bonusConEff;
-                              conAnimazione(() => {
-                                setTiro({
-                                  etichetta: 'TS Concentrazione (War Caster)',
-                                  naturale: d,
-                                  dadi,
-                                  bonus: bonusConEff,
-                                  totale: tot,
-                                  modalita: modalitaUsata,
-                                  sfinimento: sfin.penalitaD20,
-                                });
-                                registra({ etichetta: 'TS Concentrazione (War Caster)', tipo: 'd20', naturale: d, totale: tot, dettaglio: `${dadi.length}d20 [${dadi.join(', ')}] -> [${d}] ${conSegno(bonusConEff)} = ${tot}` });
-                              }, d);
-                            } else {
+                          onRoll={(modo) => {
+                            // Base del tiro: il gesto esplicito (vantaggio/svantaggio)
+                            // oppure il Vantaggio da Incantatore da Guerra. Senza
+                            // nessuno dei due: strada normale di lanciaD20.
+                            const base = modo !== 'normale' ? modo : (tsInfo.haIncantatoreDaGuerra ? 'vantaggio' : null);
+                            if (!base) {
                               lanciaD20(t('conc.ts'), bonusCon, { tipoTiro: 'salvezza' });
+                              return;
                             }
+                            // Se lo Sfinimento (2014, liv. 3+) impone anche svantaggio,
+                            // le due fonti si annullano a vicenda (regola 5e) e il tiro
+                            // torna normale come qualunque altra salvezza.
+                            const sfin = effettiSfinimento(scheda);
+                            const modalitaUsata = modalitaEffettiva(base, sfin.svantaggioAttacchiSalvezza);
+                            const bonusConEff = bonusCon - sfin.penalitaD20;
+                            const { naturale: d, dadi } = tiraD20(modalitaUsata);
+                            const tot = d + bonusConEff;
+                            const etichetta = tsInfo.haIncantatoreDaGuerra ? 'TS Concentrazione (War Caster)' : 'TS Concentrazione';
+                            conAnimazione(() => {
+                              setTiro({
+                                etichetta,
+                                naturale: d,
+                                dadi,
+                                bonus: bonusConEff,
+                                totale: tot,
+                                modalita: modalitaUsata,
+                                sfinimento: sfin.penalitaD20,
+                              });
+                              registra({ etichetta, tipo: 'd20', naturale: d, totale: tot, dettaglio: `${dadi.length}d20 [${dadi.join(', ')}] -> [${d}] ${conSegno(bonusConEff)} = ${tot}` });
+                            }, d);
                           }}
                         >
                           TS {conSegno(bonusCon)}
-                        </button>
+                        </PulsanteTiro>
                         {attivo && (
                           <button style={{ ...styles.buttonMini, position: 'absolute', top: 4, right: 4, fontSize: 11, padding: '0 5px', height: 20, color: C.red, background: C.panel }} title={t('conc.termina')} aria-label={t('conc.termina')} onClick={() => aggiorna({ concentrazione: '' })}>✕</button>
                         )}
@@ -14609,14 +14595,13 @@ export default function App() {
                           <div style={{ ...styles.vitalBox, padding: '30px 6px 10px' }}>
                             <div style={styles.vitalLabel}>{t("vital.attacco_incantesimi")}</div>
                             <div style={styles.vitalValue}>
-                              <span role="button" tabIndex={0}
-                                className="tirabile"
-                                style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                              <Rollable
+                                style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
                                 title={t('spell.tira_attacco')}
-                                onClick={() => lanciaD20(t('spell.attacco_inc'), scheda.bonusCompetenza + modIncantatore, { magia: true, tipoTiro: 'attacco' })}
+                                onRoll={(modo) => lanciaD20(t('spell.attacco_inc'), scheda.bonusCompetenza + modIncantatore, { magia: true, tipoTiro: 'attacco', modalitaGesto: modo })}
                               >
                                 {conSegno(scheda.bonusCompetenza + modIncantatore)}
-                              </span>
+                              </Rollable>
                             </div>
                           </div>
                         </>
@@ -15396,7 +15381,7 @@ export default function App() {
                                 bonus={scheda.bonusCompetenza + modIncantatore}
                                 colore={coloreCategoria('attacco', notteAttiva)}
                                 title={t('spell.tira_attacco')}
-                                onRoll={() => lanciaD20(`${t('spell.attacco_inc')}: ${s.nome}`, scheda.bonusCompetenza + modIncantatore, { magia: true, attacco: { id: s.id, nome: s.nome, danno, tipoDanno, isSpell: true }, tipoTiro: 'attacco' })}
+                                onRoll={(modo) => lanciaD20(`${t('spell.attacco_inc')}: ${s.nome}`, scheda.bonusCompetenza + modIncantatore, { magia: true, attacco: { id: s.id, nome: s.nome, danno, tipoDanno, isSpell: true }, tipoTiro: 'attacco', modalitaGesto: modo })}
                               />
                             )}
                             {haDadoInc && (
@@ -16846,10 +16831,9 @@ export default function App() {
                                     const punteggio = Number(carDati[k]) || 10;
                                     const mod = Math.floor((punteggio - 10) / 2);
                                     return (
-                                      <button
+                                      <PulsanteTiro
                                         key={k}
-                                        type="button"
-                                        onClick={() => lanciaD20(`${all.nome}: Prova di ${label}`, mod, { suono: 'tiro' })}
+                                        onRoll={(modo) => lanciaD20(`${all.nome}: Prova di ${label}`, mod, { suono: 'tiro', modalitaGesto: modo })}
                                         style={{
                                           background: 'transparent',
                                           border: 'none',
@@ -16865,7 +16849,7 @@ export default function App() {
                                         <span style={{ fontSize: 10, fontWeight: 800, color: C.inkDim }}>{label}</span>
                                         <span style={{ fontSize: 12, fontWeight: 800, color: C.ink }}>{conSegno(mod)}</span>
                                         <span style={{ fontSize: 10, color: C.inkDim, opacity: 0.8 }}>({punteggio})</span>
-                                      </button>
+                                      </PulsanteTiro>
                                     );
                                   })}
                                 </div>
@@ -16903,14 +16887,13 @@ export default function App() {
                                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}>
                                           <strong style={{ color: C.ink, fontSize: 12 }}>{az.nome}</strong>
                                           <div style={{ display: 'flex', gap: 4 }}>
-                                            <button
-                                              type="button"
-                                              onClick={() => lanciaD20(`${all.nome}: ${az.nome}`, az.bonusAttacco || 0, { suono: 'tiro' })}
+                                            <PulsanteTiro
+                                              onRoll={(modo) => lanciaD20(`${all.nome}: ${az.nome}`, az.bonusAttacco || 0, { suono: 'tiro', modalitaGesto: modo })}
                                               style={{ ...styles.buttonMini, fontSize: 11, padding: '2px 6px', color: C.goldDark, borderColor: C.goldDark }}
                                               title={lingua === 'en' ? 'Roll attack' : 'Tiro per colpire'}
                                             >
                                               {conSegno(az.bonusAttacco || 0)}
-                                            </button>
+                                            </PulsanteTiro>
                                             {az.danno && (
                                               <button
                                                 type="button"

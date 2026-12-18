@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.140.14] – 2026-12-18
+
+### Aggiunto
+- **Tiri con i gesti su tutta la scheda** (idea di Samuele): su ogni elemento tirabile — tiri salvezza, prove di caratteristica e abilità, iniziativa, dadi vita, tiri per colpire con armi e incantesimi, TS concentrazione, prove e attacchi degli alleati, TS contro morte — valgono tre mosse: **click singolo = tiro normale**, **doppio click = tiro con vantaggio** (un solo tiro: entrambi i dadi compaiono nel banner, come già succedeva coi dettagli vantaggio/svantaggio), **pressione lunga (almeno ~450 ms) = tiro con svantaggio** al rilascio (se il dito si muove per scrollare il gesto si annulla, e al rilascio non parte anche un tiro normale). Il gesto sostituisce per quel tiro la modalità manuale del selettore; le fonti automatiche (Sfinimento, condizioni, Vantaggio da Incantatore da Guerra, tratti) si combinano come sempre secondo la regola 5e: vantaggio + svantaggio si annullano. Il cerchietto di competenza continua a ciclare ○/●/★/✦ **senza** tirare, e i badge-fonte di vantaggio/svantaggio restano scorciatoie esplicite a sé.
+
+### Corretto
+- **TS contro morte ridisegnati** (richiesta di Samuele): **Fallimenti a sinistra** nella zona rossa, **Successi a destra** nella zona verde, etichette sopra le tre caselle. Tolti la **✘ dalla scritta «Fallimenti»** (resta solo dentro le caselle segnate) e il **tasto Reset**: le caselle si accendono e spengono cliccandole, e i conteggi si azzerano da soli quando il PG torna in piedi o si riposa, come già avveniva. Il pulsante **Tira** ora sta in mezzo ai due gruppi (compare a 0 PF) e accetta gli stessi gesti: doppio click = vantaggio, pressione lunga = svantaggio.
+
 ## [4.140.13] – 2026-12-18
 
 ### Corretto

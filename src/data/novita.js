@@ -5,6 +5,19 @@
 
 export const NOVITA = [
   {
+    versione: '4.140.14',
+    voci: {
+      it: [
+        'Tiri con i gesti ovunque: tocco singolo = tiro normale, doppio tocco = vantaggio, pressione lunga = svantaggio (su salvezze, prove, attacchi e TS contro morte).',
+        'TS contro morte ridisegnati: Fallimenti a sinistra in rosso, Successi a destra in verde — via la ✘ dalla scritta e via il tasto Reset.',
+      ],
+      en: [
+        'Gesture rolls everywhere: single tap = normal roll, double tap = advantage, long press = disadvantage (on saves, checks, attacks and death saves).',
+        'Death saves redesigned: Failures on the left in red, Successes on the right in green — the ✘ on the label and the Reset button are gone.',
+      ],
+    },
+  },
+  {
     versione: '4.140.13',
     voci: {
       it: [

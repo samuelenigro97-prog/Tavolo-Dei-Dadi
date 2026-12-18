@@ -116,6 +116,101 @@ function ordinaAlfabeticamente(opzioni, etichetta = traduciDato) {
 }
 
 /**
+ * Gesti di tiro unificati (v4.140.14, idea di Samuele): su ogni elemento
+ * tirabile valgono le stesse tre mosse —
+ *   · tocco/click singolo → tiro NORMALE (parte dopo ~300 ms: è la finestra
+ *     che serve a distinguere il doppio tocco);
+ *   · doppio tocco/doppio click entro ~300 ms → tiro con VANTAGGIO (parte
+ *     subito al secondo tocco: UN solo tiro, il normale in attesa si annulla);
+ *   · pressione lunga (≥ ~450 ms) → tiro con SVANTAGGIO al rilascio; se il
+ *     dito si sposta per scrollare (o il browser annulla la pressione) il
+ *     gesto si annulla e non parte niente, e al rilascio non scatta anche
+ *     un tiro normale (il click successivo viene inghiottito).
+ * `onRoll` riceve il modo: 'normale' | 'vantaggio' | 'svantaggio'.
+ * Mentre la pressione lunga è "caricata" l'elemento trema (classe `carica`).
+ */
+export const FINESTRA_DOPPIO_MS = 300;
+export const SOGLIA_LUNGA_MS = 450;
+const SPOSTAMENTO_ANNULLA_PX = 10;
+
+export function useGestiTiro(onRoll, { disabilitato = false } = {}) {
+  const [carica, setCarica] = useState(false);
+  const timerClick = useRef(null);
+  const timerLunga = useRef(null);
+  const inizio = useRef(null);
+  const lungaScattata = useRef(false);
+  const ignoraClick = useRef(false);
+
+  useEffect(() => () => {
+    clearTimeout(timerClick.current);
+    clearTimeout(timerLunga.current);
+  }, []);
+
+  function annullaPressione() {
+    clearTimeout(timerLunga.current);
+    lungaScattata.current = false;
+    setCarica(false);
+  }
+
+  const gesti = {
+    onPointerDown(e) {
+      if (disabilitato || e.button > 0) return;
+      ignoraClick.current = false;
+      lungaScattata.current = false;
+      inizio.current = { x: e.clientX, y: e.clientY };
+      clearTimeout(timerLunga.current);
+      timerLunga.current = setTimeout(() => {
+        lungaScattata.current = true;
+        setCarica(true);
+        navigator.vibrate?.(12); // feedback aptico: il dado è "in mano"
+      }, SOGLIA_LUNGA_MS);
+    },
+    onPointerMove(e) {
+      // Dito/cursore che si sposta = scroll o trascinamento: prima della
+      // soglia la pressione lunga si annulla.
+      if (!inizio.current || lungaScattata.current) return;
+      const dx = e.clientX - inizio.current.x;
+      const dy = e.clientY - inizio.current.y;
+      if (dx * dx + dy * dy > SPOSTAMENTO_ANNULLA_PX * SPOSTAMENTO_ANNULLA_PX) {
+        clearTimeout(timerLunga.current);
+        inizio.current = null;
+      }
+    },
+    onPointerUp() {
+      clearTimeout(timerLunga.current);
+      inizio.current = null;
+      if (lungaScattata.current) {
+        lungaScattata.current = false;
+        setCarica(false);
+        ignoraClick.current = true; // il click che segue non deve tirare "normale"
+        if (!disabilitato) onRoll?.('svantaggio');
+      }
+    },
+    onPointerLeave() { annullaPressione(); inizio.current = null; },
+    onPointerCancel() { annullaPressione(); inizio.current = null; },
+    onClick(e) {
+      e.stopPropagation();
+      if (ignoraClick.current) { ignoraClick.current = false; return; }
+      if (disabilitato) return;
+      if (timerClick.current) {
+        // Secondo tocco dentro la finestra: VANTAGGIO, un solo tiro.
+        clearTimeout(timerClick.current);
+        timerClick.current = null;
+        onRoll?.('vantaggio');
+      } else {
+        timerClick.current = setTimeout(() => {
+          timerClick.current = null;
+          onRoll?.('normale');
+        }, FINESTRA_DOPPIO_MS);
+      }
+    },
+    onDoubleClick(e) { e.stopPropagation(); },
+  };
+
+  return { gesti, carica };
+}
+
+/**
  * Valore modificabile in linea. Un click apre l'editor; se `onRoll` è
  * definito, il click viene ritardato per distinguere il doppio click,
  * che invece lancia il tiro.
@@ -151,7 +246,7 @@ export function Editable({ value, valoreModifica, onChange, onRoll, tipo = 'test
       caricato.current = true;
       setCarica(true);
       navigator.vibrate?.(12); // feedback aptico su mobile: il dado è "in mano"
-    }, SOGLIA_CARICA_MS);
+    }, SOGLIA_LUNGA_MS);
   }
 
   function pointerUp() {
@@ -162,7 +257,7 @@ export function Editable({ value, valoreModifica, onChange, onRoll, tipo = 'test
       setCarica(false);
       ignoraClick.current = true; // il click che segue non deve aprire l'editor
       clearTimeout(timerRef.current);
-      onRoll();
+      onRoll('svantaggio');
     }
   }
 
@@ -187,7 +282,7 @@ export function Editable({ value, valoreModifica, onChange, onRoll, tipo = 'test
     e.stopPropagation();
     if (!onRoll) return;
     clearTimeout(timerRef.current);
-    onRoll();
+    onRoll('vantaggio');
   }
 
   function commit() {
@@ -235,7 +330,7 @@ export function Editable({ value, valoreModifica, onChange, onRoll, tipo = 'test
         textAlign: tipo === 'numero' ? 'center' : 'left',
         ...style,
       }}
-      title={title || (onRoll ? tr('Clic: modifica · tieni premuto o doppio clic: tira', 'Click: edit · long-press or double-click: roll') : tr('Clicca per modificare', 'Click to edit'))}
+      title={title || (onRoll ? tr('Clic: modifica · doppio clic: vantaggio · tieni premuto: svantaggio', 'Click: edit · double-click: advantage · long-press: disadvantage') : tr('Clicca per modificare', 'Click to edit'))}
       onPointerDown={onRoll ? pointerDown : undefined}
       onPointerUp={onRoll ? pointerUp : undefined}
       onPointerLeave={onRoll ? pointerAnnulla : undefined}
@@ -249,66 +344,44 @@ export function Editable({ value, valoreModifica, onChange, onRoll, tipo = 'test
 }
 
 /**
- * Elemento tirabile stile Fantasy Grounds: tieni premuto (il valore "si
- * carica" e trema), rilascia e il dado parte. Il doppio click resta come
- * scorciatoia. `as` permette di renderizzare un div (es. righe abilità).
+ * Elemento tirabile: applica i gesti unificati di `useGestiTiro`
+ * (click = normale, doppio click = vantaggio, pressione lunga = svantaggio).
+ * `as` permette di renderizzare un div (es. righe abilità).
  */
-const SOGLIA_CARICA_MS = 280;
-
-export function Rollable({ onRoll, children, style, title, as: Tag = 'span' }) {
-  const [carica, setCarica] = useState(false);
-  const timerRef = useRef(null);
-  const caricato = useRef(false);
-
-  useEffect(() => () => clearTimeout(timerRef.current), []);
-
-  function inizia(e) {
-    if (e.button > 0) return;
-    caricato.current = false;
-    clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      caricato.current = true;
-      setCarica(true);
-      navigator.vibrate?.(12); // feedback aptico su mobile: il dado è "in mano"
-    }, SOGLIA_CARICA_MS);
-  }
-
-  function rilascia() {
-    clearTimeout(timerRef.current);
-    if (caricato.current) {
-      caricato.current = false;
-      setCarica(false);
-      onRoll();
-    }
-  }
-
-  function annulla() {
-    clearTimeout(timerRef.current);
-    caricato.current = false;
-    setCarica(false);
-  }
-
+export function Rollable({ onRoll, children, style, title, as: Tag = 'span', disabled = false }) {
+  const { gesti, carica } = useGestiTiro(onRoll, { disabilitato: disabled });
   return (
     <Tag
       className={carica ? 'tirabile carica' : 'tirabile'}
       style={{
-        cursor: 'pointer',
+        cursor: disabled ? 'not-allowed' : 'pointer',
+        opacity: disabled ? 0.5 : undefined,
         display: Tag === 'span' ? 'inline-block' : undefined,
         ...style,
       }}
-      title={title || tr('Tieni premuto e rilascia (o doppio clic): tira', 'Long-press and release (or double-click): roll')}
+      title={title || tr('Clic: tira · doppio clic: vantaggio · tieni premuto: svantaggio', 'Click: roll · double-click: advantage · long-press: disadvantage')}
       onSelectStart={(e) => e.preventDefault()}
-      onPointerDown={inizia}
-      onPointerUp={rilascia}
-      onPointerLeave={annulla}
-      onPointerCancel={annulla}
-      onDoubleClick={(e) => {
-        e.stopPropagation();
-        onRoll();
-      }}
+      {...gesti}
     >
       {children}
     </Tag>
+  );
+}
+
+/** Pulsante tirabile: come `Rollable`, ma rende un vero <button>. */
+export function PulsanteTiro({ onRoll, children, style, title, disabled = false, className }) {
+  const { gesti, carica } = useGestiTiro(onRoll, { disabilitato: disabled });
+  return (
+    <button
+      type="button"
+      className={[className, 'tirabile', carica ? 'carica' : ''].filter(Boolean).join(' ')}
+      style={style}
+      title={title || tr('Clic: tira · doppio clic: vantaggio · tieni premuto: svantaggio', 'Click: roll · double-click: advantage · long-press: disadvantage')}
+      disabled={disabled}
+      {...gesti}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -772,10 +845,11 @@ export function iconaTipoDanno(tipoDanno, critico = false) {
 }
 
 export function BadgeTiroColpire({ bonus, colore, onRoll, disabled = false, title }) {
+  const { gesti, carica } = useGestiTiro(onRoll, { disabilitato: disabled });
   return (
     <button
       type="button"
-      className="tirabile badge-tiro badge-tiro-colpire"
+      className={`tirabile badge-tiro badge-tiro-colpire${carica ? ' carica' : ''}`}
       style={{
         ...styles.buttonRiga,
         color: colore,
@@ -789,7 +863,7 @@ export function BadgeTiroColpire({ bonus, colore, onRoll, disabled = false, titl
       }}
       title={title}
       disabled={disabled}
-      onClick={() => { if (!disabled) onRoll?.(); }}
+      {...gesti}
     >
       {t('badge.attacco')} {conSegno(Number(bonus) || 0)}
     </button>
