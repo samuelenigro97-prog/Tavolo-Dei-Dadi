@@ -65,7 +65,7 @@ test('banner del tiro tutt’uno con la barra (riga interna, v4.140.5), senza pu
   await expect(page.locator('.barra-tiro')).toHaveCount(0);
 });
 
-test('con la barra a scomparsa, un tiro apre il banner stretto sotto la striscia mantenendo visibile la linetta del menu', async ({ page }) => {
+test('con la barra a scomparsa, un tiro fa scendere la barra e l’esito si legge dentro la barra (v4.140.12)', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
   await page.setViewportSize({ width: 1280, height: 800 });
   await apriScheda(page);
@@ -74,19 +74,25 @@ test('con la barra a scomparsa, un tiro apre il banner stretto sotto la striscia
   const fondo = async () => (await barra.boundingBox()).y + (await barra.boundingBox()).height;
   // Barra nascosta: solo la striscia con la linetta dorata.
   await expect.poll(fondo, { timeout: 4000 }).toBeLessThan(22);
-  // Si tira un tiro salvezza dalla scheda: il banner scende compatto sotto la striscia.
+  // Si tira un tiro salvezza dalla scheda: la barra scende da sola e il
+  // banner dell'esito si legge DENTRO la barra, sotto il logo.
   const rigaTs = page.locator('.tirabile', { hasText: 'Tiro Salvezza' }).first();
   await rigaTs.scrollIntoViewIfNeeded();
   await rigaTs.dblclick();
   const banner = page.locator('.barra-tiro');
   await expect(banner).toContainText(/Tiro salvezza/i);
-  // La barra resta chiusa come striscia e la sua linetta (::before) rimane visibile.
-  await expect.poll(fondo, { timeout: 4000 }).toBeLessThan(22);
-  const opacitaLinetta = await barra.evaluate((el) => parseFloat(getComputedStyle(el, '::before').opacity));
-  expect(opacitaLinetta).toBeGreaterThan(0.5);
-  // Cliccando sul banner stesso, il risultato si chiude.
+  await expect.poll(fondo, { timeout: 4000 }).toBeGreaterThan(40);
+  const opacitaBanner = await banner.evaluate((el) => parseFloat(getComputedStyle(el).opacity));
+  expect(opacitaBanner).toBe(1);
+  const boxBarra = await barra.boundingBox();
+  const boxBanner = await banner.boundingBox();
+  expect(boxBanner.y).toBeGreaterThanOrEqual(boxBarra.y);
+  expect(boxBanner.y + boxBanner.height).toBeLessThanOrEqual(boxBarra.y + boxBarra.height + 1);
+  // Cliccando sul banner il risultato si chiude e la barra risale.
   await banner.click();
   await expect(page.locator('.barra-tiro')).toHaveCount(0);
+  await page.mouse.move(640, 500);
+  await expect.poll(fondo, { timeout: 4000 }).toBeLessThan(22);
 });
 
 test('su telefono la barra resta sempre visibile', async ({ page }) => {

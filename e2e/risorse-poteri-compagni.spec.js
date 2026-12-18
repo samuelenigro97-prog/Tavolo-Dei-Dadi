@@ -73,8 +73,12 @@ test.describe('Risorse, Poteri e Compagni', () => {
   test('la sezione Compagni compare solo a chi può evocare', async ({ page }) => {
     // Vaelion (Druido del Pastore con Evoca Animali) la vede.
     await expect(page.getByText('Compagni, famigli ed evocazioni', { exact: true })).toHaveCount(1);
-    // Un Guerriero senza incantesimi né compagni no.
+    // Un Guerriero senza incantesimi né compagni no. Anche il nome cambia:
+    // la migrazione di Vaelion e' agganciata al nome e gli rimetterebbe in
+    // lista i suoi incantesimi preparati (Evoca Animali compreso, v4.140.12),
+    // facendo ricomparire la sezione.
     await modificaPg(page, `
+      pg.nome = 'Guerriero di prova';
       pg.classe = 'Guerriero'; pg.sottoclasse = 'Campione'; pg.versione = '2014';
       pg.incantesimiLista = []; pg.alleati = []; pg.privilegi = ''; pg.privilegiSottoclasse = '';
     `);

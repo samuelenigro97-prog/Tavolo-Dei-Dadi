@@ -744,6 +744,28 @@ details.sezione[open] > *:not(summary) {
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9), 0 0 18px rgba(243, 199, 89, 0.55);
 }
 
+/* Titolo della sezione Magia (v4.140.12): la testata sopra i riquadri di
+   lancio si chiama «MAGIA» ed e' bianca e grande come i titoli di
+   sottosezione («TRUCCHETTI», «AZIONI BONUS»: 20px Pirata One, colore
+   inchiostro, spaziatura 0.6), senza alone dorato — «INCANTESIMI» resta
+   il titolo del gruppo degli incantesimi con livello, sotto. Le altre
+   sezioni tengono la testata piccola e dorata. */
+.sezione-magia .sezione-titolo-testo {
+  font-size: 20px;
+  color: var(--c-ink);
+  letter-spacing: 0.6px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+.sezione.sezione-magia:hover .sezione-titolo-testo {
+  color: var(--c-ink);
+}
+:root[data-tema="scuro"] .sezione.sezione-magia:hover .sezione-titolo-testo {
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+:root[data-tema="chiaro"] .sezione.sezione-magia .sezione-titolo-testo {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
 .angolo-ornamento {
   position: absolute;
   width: 26px;
@@ -2316,6 +2338,25 @@ tbody tr:hover, .riga-azione:hover {
   }
   /* Il banner del tiro vive DENTRO la barra (v4.140.5): quando la barra
      si nasconde/mostra lo segue da solo, nessuna regola propria. */
+  /* ...ma con un esito presente la barra scende da sola (v4.140.12):
+     da chiusa il banner restava invisibile (barra traslata in alto e
+     figli a opacita' 0) e il risultato del tiro non si leggeva. Ora la
+     presenza del banner tiene la barra aperta come al passaggio del
+     mouse, finche' l'esito non viene chiuso (click sul banner o fuori):
+     il risultato si legge dentro la barra unica, sotto il logo. */
+  :root[data-barra-a-scomparsa="si"] .barra-superiore-fissa:has(.barra-tiro) {
+    transform: translateY(0);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0s, box-shadow 0.3s ease 0s !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.12) !important;
+  }
+  :root[data-barra-a-scomparsa="si"] .barra-superiore-fissa:has(.barra-tiro) > * {
+    opacity: 1;
+    transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1) 0.04s !important;
+  }
+  :root[data-barra-a-scomparsa="si"] .barra-superiore-fissa:has(.barra-tiro)::before {
+    opacity: 0;
+    transition-delay: 0s;
+  }
 }
 @keyframes tiro-da-barra {
   0% { opacity: 0; transform: translateY(-100%); }

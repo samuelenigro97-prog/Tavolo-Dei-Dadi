@@ -107,6 +107,35 @@ test('migrazioneRegoleVaelion: rimuove Folata dai trucchetti', () => {
   assert.deepEqual(s.incantesimiLista.filter((i) => i.livello === 0).map((i) => i.nome), ['Guida']);
 });
 
+test('migrazioneRegoleVaelion: preparati Underdark rivisti (v4.140.12) — 16 nomi, distribuzione 3/3/3/3/2/2, niente Scurovisione', () => {
+  const s = personaggioBase({
+    incantesimiLista: [
+      { nome: 'Scurovisione', livello: 2, preparato: true },
+      { nome: 'Banchetto degli Eroi', livello: 6, preparato: true },
+      { nome: 'Guida', livello: 0, preparato: true },
+      { nome: 'Charme su Persone', livello: 1, preparato: true, bonus: true, id: 'araldi-charme' },
+    ],
+  });
+  const roster = { personaggi: { pg1: s } };
+  migrazioneRegoleVaelion(roster);
+  const preparati = s.incantesimiLista.filter((i) => i.preparato && Number(i.livello || 0) >= 1 && i.bonus !== true && !String(i.id || '').startsWith('araldi-'));
+  const attesi = [
+    'Cura Ferite', 'Parola Guaritrice', 'Bacche Benefiche',
+    'Passare Senza Tracce', 'Ristorare Inferiore', 'Protezione dai Veleni',
+    'Luce Diurna', 'Fondersi nella Pietra', 'Evoca Animali',
+    'Libertà di Movimento', 'Evoca Creature Boschive', 'Metamorfosi',
+    'Cura Ferite di Massa', 'Reincarnazione',
+    'Guarigione', 'Scopri il Percorso',
+  ];
+  assert.deepEqual(preparati.map((i) => i.nome).sort(), [...attesi].sort());
+  const perLivello = {};
+  for (const i of preparati) perLivello[i.livello] = (perLivello[i.livello] || 0) + 1;
+  assert.deepEqual(perLivello, { 1: 3, 2: 3, 3: 3, 4: 3, 5: 2, 6: 2 });
+  assert.equal(s.incantesimiLista.find((i) => i.nome === 'Scurovisione').preparato, false);
+  // Il bonus Araldi resta preparato e fuori dal conteggio dei 16.
+  assert.equal(s.incantesimiLista.find((i) => i.nome === 'Charme su Persone').preparato, true);
+});
+
 test('migrazioneRegoleVaelion: rispetta una sottoclasse già diversa da Circolo della Luna', () => {
   const s = personaggioBase({ sottoclasse: 'Circolo del Pastore' });
   const roster = { personaggi: { pg1: s } };

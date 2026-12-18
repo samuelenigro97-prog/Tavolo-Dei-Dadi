@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.140.11';
+const APP_VERSION = '4.140.12';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -14418,7 +14418,7 @@ export default function App() {
 
             {/* Incantesimi — sezione collassabile */}
             <Sezione
-              titolo={t("sez.incantesimi")}
+              titolo={t("sez.magia")}
               className="sezione-magia"
               {...propsSez('incantesimi')}
               {...apertoProps('incantesimi', !!(caratteristicaIncantatore || (scheda.incantesimiLista || []).length > 0))}

@@ -210,30 +210,30 @@ export function migrazioneRegoleVaelion(roster) {
 
 
     // Incantesimi preparati di Vaelion per l'Underdark (decisione di
-    // Samuele, 2026-12-18): lista fissa di 16 incantesimi coi nomi
-    // ufficiali italiani 2014 (audit nomi v4.140.10) — restano sempre il
-    // nucleo di guarigione e Scopri il Percorso, la sua scelta di 6°.
-    // Forzatura a ogni caricamento, come le competenze qui sopra: vale
-    // per la scheda salvata e resta dopo ricariche e sincronizzazioni.
-    // I trucchetti (livello 0) NON si toccano; i bonus della Lista
-    // ampliata Araldi NON si toccano (si lanciano con Segreti/Debito e
-    // non contano nel tetto di 16). Le voci salvate coi vecchi nomi
-    // vengono rinominate col nome canonico del catalogo; le voci della
-    // lista che mancano nella scheda vengono aggiunte — anche quelle
-    // senza scheda nel catalogo (Guarigione, Scurovisione, Investitura
-    // della Pietra), che entrano per nome come i bonus Araldi.
+    // Samuele, 2026-12-18; lista RIVISTA la sera stessa, v4.140.12):
+    // 16 incantesimi coi nomi ufficiali italiani 2014 del catalogo,
+    // distribuiti 3/3/3/3/2/2 sui livelli 1-6. La prima lista aveva sei
+    // incantesimi di 6° per un solo slot, nessun 4° livello e
+    // Scurovisione — inutile per un elfo dei boschi, che vede al buio
+    // di suo: fuori dai preparati (resta in catalogo). Entrano Evoca
+    // Animali, Liberta' di Movimento, Evoca Creature Boschive,
+    // Metamorfosi e Reincarnazione. Forzatura a ogni caricamento, come
+    // le competenze qui sopra: vale per la scheda salvata e resta dopo
+    // ricariche e sincronizzazioni. I trucchetti (livello 0) NON si
+    // toccano; i bonus della Lista ampliata Araldi NON si toccano (si
+    // lanciano con Segreti/Debito e non contano nel tetto di 16). Le
+    // voci salvate coi vecchi nomi vengono rinominate col nome canonico
+    // del catalogo; le voci della lista che mancano nella scheda
+    // vengono aggiunte dai dati del catalogo (tutti e 16 sono in
+    // catalogo, verificato nome per nome).
     if (Array.isArray(s.incantesimiLista)) {
       const PREPARATI_UNDERDARK_VAELION = [
         ['Cura Ferite', 1, {}], ['Parola Guaritrice', 1, {}], ['Bacche Benefiche', 1, {}],
         ['Passare Senza Tracce', 2, {}], ['Ristorare Inferiore', 2, {}], ['Protezione dai Veleni', 2, {}],
-        ['Scurovisione', 2, { tempo: '1 Azione', gittata: 'Tocco', scuola: 'Trasmutazione' }],
-        ['Luce Diurna', 3, {}], ['Fondersi nella Pietra', 3, {}],
-        ['Cura Ferite di Massa', 5, {}],
-        ['Scopri il Percorso', 6, {}],
-        ['Guarigione', 6, { tempo: '1 Azione', gittata: '18m', scuola: 'Invocazione' }],
-        ['Banchetto degli Eroi', 6, {}],
-        ['Investitura della Pietra', 6, { tempo: '1 Azione Bonus', gittata: 'Incantatore', scuola: 'Trasmutazione' }],
-        ['Muro di Spine', 6, {}], ['Camminare nel Vento', 6, {}],
+        ['Luce Diurna', 3, {}], ['Fondersi nella Pietra', 3, {}], ['Evoca Animali', 3, {}],
+        ['Libertà di Movimento', 4, {}], ['Evoca Creature Boschive', 4, {}], ['Metamorfosi', 4, {}],
+        ['Cura Ferite di Massa', 5, {}], ['Reincarnazione', 5, {}],
+        ['Guarigione', 6, {}], ['Scopri il Percorso', 6, {}],
       ];
       const setUnderdark = new Set(PREPARATI_UNDERDARK_VAELION.map(([n]) => n.toLowerCase()));
       const eBonusAraldi = (inc) => inc.bonus === true

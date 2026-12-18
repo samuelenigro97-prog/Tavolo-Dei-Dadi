@@ -5,6 +5,21 @@
 
 export const NOVITA = [
   {
+    versione: '4.140.12',
+    voci: {
+      it: [
+        'La sezione degli incantesimi si chiama di nuovo «MAGIA»: testata bianca e grande come le altre («TRUCCHETTI», «AZIONI BONUS») — «INCANTESIMI» resta il titolo della lista degli incantesimi con livello, sotto.',
+        'Esito dei tiri di nuovo leggibile: quando tiri, la barra in alto scende da sola e il risultato si legge dentro la barra, sotto il logo, in orizzontale; si chiude cliccandoci sopra o fuori, come prima.',
+        'Incantesimi preparati di Vaelion ridistribuiti: 3 per livello dal 1° al 4°, 2 al 5° e 2 al 6°. Entrano Evoca Animali, Libertà di Movimento, Evoca Creature Boschive, Metamorfosi e Reincarnazione; escono Scurovisione (Vaelion è un elfo dei boschi: vede già al buio) e i cinque incantesimi di 6° in più.',
+      ],
+      en: [
+        'The spell section is called «MAGIC» again: its header is now white and as large as the other section titles («CANTRIPS», «BONUS ACTIONS») — «SPELLS» remains the title of the leveled spell list below.',
+        'Roll results are readable again: when you roll, the top bar comes down on its own and the result shows inside the bar, under the logo, laid out horizontally; click it (or outside) to dismiss, as before.',
+        'Vaelion’s prepared spells redistributed: 3 per level from 1st to 4th, 2 at 5th and 2 at 6th. In: Conjure Animals, Freedom of Movement, Conjure Woodland Beings, Polymorph and Reincarnate; out: Darkvision (Vaelion is a wood elf: he already sees in the dark) and the five extra 6th-level spells.',
+      ],
+    },
+  },
+  {
     versione: '4.140.11',
     voci: {
       it: [
