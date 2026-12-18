@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.140.7] – 2026-12-18
+
+### Corretto
+- **Competenze abilità di Vaelion riallineate (decisione di Samuele, 2026-12-18)**: competenti SOLO Arcano, Medicina, Natura, Percezione e Religione (valore 1). Tutte le altre abilità tornano a 0: Intuizione da +9 a +5 (solo modificatore di Saggezza) e Addestrare Animali perde competenza e stella di classe/razza (da 2 a 0: +9 → +5, niente ★). Natura sale da +0 a +4 e Percezione da +5 a +9. La correzione è una forzatura in `migrazioneRegoleVaelion` — lo stesso meccanismo delle altre correzioni permanenti di Vaelion — quindi si applica alla scheda salvata a ogni caricamento e resta dopo ricariche e sincronizzazioni; il modello `VAELION_JSON` nasce già allineato. Rimossa anche la vecchia promozione automatica a stella (1 → 2) di Addestrare Animali, Natura e Percezione in `autoIdratazionePersonaggioPredefinito`, che contraddiceva la decisione. I tiri salvezza non sono abilità e non vengono toccati; i badge di vantaggio (Voce nell'Ombra su Intuizione, Affabilità su Inganno/Intimidire/Persuasione) sono vantaggi, non competenze, e restano.
+- **Scritta della classe rimossa dalla barra superiore**: l'etichetta con il nome della classe (es. «DRUIDO») accanto al medaglione non viene più renderizzata a nessuna larghezza — la regola introdotta in v4.140.6 per i soli schermi sotto i 700px diventa il comportamento unico, desktop incluso. Nella barra restano medaglione con l'emblema di classe, nome del personaggio esattamente al centro, freccia del selettore e badge edizione «5.0»; la classe resta visibile nei campi della scheda subito sotto («CLASSE: Druido 10»). Rimossi gli stili `.hellfire-stemma-classe` ormai senza effetto e la media query mobile che nascondeva l'etichetta.
+
 ## [4.140.6] – 2026-12-18
 
 ### Corretto

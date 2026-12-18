@@ -175,6 +175,27 @@ export function migrazioneRegoleVaelion(roster) {
     // Elfo dei Boschi: velocità base 10,5 m (35 ft) in entrambe le edizioni; la 9 m era un errore.
     if (s.velocita === 9) s.velocita = 10.5;
 
+    // Competenze abilità di Vaelion (decisione di Samuele, 2026-12-18):
+    // competenti SOLO Arcano, Medicina, Natura, Percezione e Religione
+    // (valore 1 = competenza semplice). Tutte le altre abilità a 0: in
+    // particolare Intuizione torna al solo modificatore di Saggezza (+5) e
+    // Addestrare Animali perde competenza E stella di classe/razza (da 2
+    // a 0: +5, niente stella). Forzatura a ogni caricamento, come le altre
+    // correzioni permanenti di questa migrazione: vale per la scheda
+    // salvata e resta dopo ricariche e sincronizzazioni. I tiri salvezza
+    // (s.tiriSalvezza) NON sono abilità e non si toccano; i badge di
+    // vantaggio (Voce nell'Ombra su Intuizione, Affabilità su Inganno /
+    // Intimidire / Persuasione) sono vantaggi, non competenze, e restano.
+    if (s.abilita && typeof s.abilita === 'object') {
+      const competentiVaelion = new Set(['arcano', 'medicina', 'natura', 'percezione', 'religione']);
+      for (const chiave of Object.keys(s.abilita)) {
+        s.abilita[chiave] = competentiVaelion.has(chiave) ? 1 : 0;
+      }
+      for (const chiave of competentiVaelion) {
+        if (!(chiave in s.abilita)) s.abilita[chiave] = 1;
+      }
+    }
+
     // Garantisci specie Elfo dei Boschi (evita razze errate come Tiefling)
     if (s.specie !== 'Elfo dei Boschi') {
       s.specie = 'Elfo dei Boschi';
@@ -270,11 +291,12 @@ export function autoIdratazionePersonaggioPredefinito(s, id) {
     if (!s.difetti && VAELION_JSON.difetti) s.difetti = VAELION_JSON.difetti;
     if (!s.nemici && VAELION_JSON.nemici) s.nemici = VAELION_JSON.nemici;
     if (!s.sensi && VAELION_JSON.sensi) s.sensi = VAELION_JSON.sensi;
-    if (s.abilita) {
-      if (s.abilita.addestrareAnimali === 1) s.abilita.addestrareAnimali = 2;
-      if (s.abilita.natura === 1) s.abilita.natura = 2;
-      if (s.abilita.percezione === 1) s.abilita.percezione = 2;
-    }
+    // Niente più promozioni automatiche a stella (1 → 2) delle abilità di
+    // Vaelion: le sue competenze sono fissate da migrazioneRegoleVaelion
+    // (decisione di Samuele, 2026-12-18: solo Arcano, Medicina, Natura,
+    // Percezione e Religione a 1; Addestrare Animali senza competenza né
+    // stella). Le vecchie righe che promuovevano Addestrare Animali,
+    // Natura e Percezione a 2 contraddicevano quella decisione.
     if (s.trattiSpecie && (!s.trattiSpecie.includes('Sensi Acuti') || s.trattiSpecie.includes('Vedi nella penombra') || /scurovisione/i.test(s.trattiSpecie)) && VAELION_JSON.trattiSpecie) {
       s.trattiSpecie = VAELION_JSON.trattiSpecie;
     }

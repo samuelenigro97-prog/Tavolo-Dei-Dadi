@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.140.6';
+const APP_VERSION = '4.140.7';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -10975,10 +10975,11 @@ export default function App() {
                 {/* Riga 1 — Anagrafica (con Nome PG in cima) */}
               <div className="pm-anagrafica">
                 {/* Barra selettore personaggio (v4.139.0): un'unica barra in
-                    testa alla scheda — medaglione con stemma e nome della
-                    classe, nome del PG che fa da selettore del personaggio
-                    (doppio clic per rinominare) ed edizione. Assorbe la
-                    vecchia riga nome separata. */}
+                    testa alla scheda — medaglione con l'emblema di classe
+                    (dal v4.140.7 senza la scritta della classe: si legge nei
+                    campi della scheda sotto), nome del PG che fa da selettore
+                    del personaggio (doppio clic per rinominare) ed edizione.
+                    Assorbe la vecchia riga nome separata. */}
                 <div className="hellfire-stemma hellfire-stemma-selettore" style={{ '--hf-acc': accentoClasseHellfire(scheda.classe) }}>
                   <span className="hellfire-stemma-medaglione-box">
                     <span className="hellfire-stemma-medaglione" aria-hidden="true">
@@ -10988,7 +10989,6 @@ export default function App() {
                         <span style={{ fontSize: 19, lineHeight: 1 }}>{EMOJI_CLASSE[chiaveClasse(scheda.classe)] || '🔥'}</span>
                       )}
                     </span>
-                    <span className="hellfire-stemma-classe">{traduciDato(scheda.classe) || scheda.classe}</span>
                   </span>
                   <span className="hellfire-stemma-linea" aria-hidden="true" />
                   <div className="hellfire-stemma-nome">

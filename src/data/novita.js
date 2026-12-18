@@ -5,6 +5,19 @@
 
 export const NOVITA = [
   {
+    versione: '4.140.7',
+    voci: {
+      it: [
+        'Competenze di Vaelion sistemate: sono competenti solo Arcano, Medicina, Natura, Percezione e Religione. Natura sale a +4 e Percezione a +9; Intuizione torna a +5 e Addestrare Animali perde competenza e stella (ora +5). Tiri salvezza e vantaggi (Voce nell\'Ombra, Affabilità) non cambiano.',
+        'Via la scritta della classe dalla barra superiore: nella barra restano medaglione con l\'emblema, nome del personaggio al centro, freccia del selettore ed edizione — su computer e telefono. La classe si legge nei campi della scheda, sotto la barra.',
+      ],
+      en: [
+        'Vaelion\'s skill proficiencies fixed: only Arcana, Medicine, Nature, Perception and Religion are proficient. Nature rises to +4 and Perception to +9; Insight drops back to +5 and Animal Handling loses both proficiency and its star (now +5). Saving throws and advantage badges (Voice in the Shadow, Affability) are unchanged.',
+        'The class label is gone from the top bar: the bar keeps the medallion with the class emblem, the character name in the centre, the selector arrow and the edition badge — on desktop and mobile alike. The class still shows in the sheet fields below the bar.',
+      ],
+    },
+  },
+  {
     versione: '4.140.6',
     voci: {
       it: [

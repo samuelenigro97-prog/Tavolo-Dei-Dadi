@@ -210,12 +210,14 @@ export const VAELION_JSON = {
     carisma: false
   },
   // 0 = niente · 1 = competenza generica/background (●) · 2 = competenza di classe/razza (★) · 3 = maestria (✦)
-  // Druido → Addestrare Animali, Natura (stelle ★); Elfo dei Boschi (Sensi Acuti) → Percezione (stella ★);
-  // Eremita → Medicina, Religione (cerchietti ●).
+  // Competenze di Vaelion (decisione di Samuele, 2026-12-18): SOLO Arcano,
+  // Medicina, Natura, Percezione e Religione, tutte a 1 — niente stelle:
+  // Addestrare Animali non è più competente (via la ★ di classe) e
+  // Intuizione resta al solo modificatore di Saggezza.
   abilita: {
     acrobazia: 0,
-    addestrareAnimali: 2,
-    arcano: 0,
+    addestrareAnimali: 0,
+    arcano: 1,
     atletica: 0,
     furtivita: 0,
     indagare: 0,
@@ -224,8 +226,8 @@ export const VAELION_JSON = {
     intrattenere: 0,
     intuizione: 0,
     medicina: 1,
-    natura: 2,
-    percezione: 2,
+    natura: 1,
+    percezione: 1,
     persuasione: 0,
     rapiditaDiMano: 0,
     religione: 1,

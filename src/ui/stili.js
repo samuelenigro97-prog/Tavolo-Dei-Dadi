@@ -3300,11 +3300,6 @@ tbody tr:hover, .riga-azione:hover {
   opacity: 0.75;
 }
 .hellfire-stemma-testo { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
-.hellfire-stemma-classe {
-  font-family: 'Pirata One', Georgia, serif;
-  font-size: 19px; letter-spacing: 1.5px; color: var(--hf-acc, #8c2b1d);
-  text-transform: uppercase; white-space: nowrap;
-}
 .hellfire-stemma-specie {
   font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
   font-size: 13px; color: var(--c-ink-dim); white-space: nowrap;
@@ -3324,14 +3319,12 @@ tbody tr:hover, .riga-azione:hover {
   padding: 4px 16px 4px 5px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
 }
-.hellfire-stemma-classe { color: color-mix(in srgb, var(--hf-acc) 76%, #2d1b0d); }
-
 /* Barra selettore personaggio (v4.139.0): la barra stemma ospita anche il
-   nome del PG (selettore) e l'edizione; la classe resta solo accanto al
-   medaglione, in corpo piccolo. La targa e pergamena in tutti i temi,
+   nome del PG (selettore) e l'edizione; dal v4.140.7 la scritta della
+   classe non compare più nella barra (resta l'emblema nel medaglione).
+   La targa e pergamena in tutti i temi,
    quindi i testi usano l'inchiostro seppia. */
 .hellfire-stemma-medaglione-box { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; }
-.hellfire-stemma-selettore .hellfire-stemma-classe { font-size: 13px; letter-spacing: 1px; }
 .hellfire-stemma-nome { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
 .hellfire-stemma-nome-selettore { position: relative; width: 100%; display: flex; }
 .hellfire-stemma-nome select {
@@ -3378,15 +3371,12 @@ tbody tr:hover, .riga-azione:hover {
 .hellfire-stemma-selettore .hellfire-stemma-nome { justify-self: center; max-width: min(520px, 54vw); }
 .hellfire-stemma-selettore .hellfire-stemma-edizione { justify-self: end; }
 
-/* Barra selettore su schermi piccoli (v4.140.6): sotto i 700px
-   medaglione+classe+nome+edizione non stanno su una riga senza
-   sovrapporsi (la scritta della classe invadeva il nome centrato).
-   La classe scritta nella barra si nasconde: restano l'emblema di
-   classe nel medaglione e la classe nei campi della scheda subito
-   sotto; il nome resta esattamente al centro della barra. */
-@media (max-width: 700px) {
-  .hellfire-stemma-selettore .hellfire-stemma-classe { display: none; }
-}
+/* Barra selettore (v4.140.7): la scritta della classe non sta più
+   nella barra a nessuna larghezza — in v4.140.6 era nascosta solo sotto
+   i 700px, ora l'elemento non viene proprio renderizzato. Nella barra
+   restano medaglione con l'emblema di classe, nome del personaggio
+   esattamente al centro, freccia del selettore ed edizione; la classe
+   si legge nei campi della scheda subito sotto la barra. */
 
 
 /* Hellfire Club Notte: riquadri vitali e blocchi caratteristica in vetro
@@ -3436,10 +3426,6 @@ tbody tr:hover, .riga-azione:hover {
 :root[data-preset="hellfire"][data-tema="scuro"] .hellfire-stemma-edizione {
   color: #f6ead0;
 }
-:root[data-preset="hellfire"][data-tema="scuro"] .hellfire-stemma-classe {
-  color: color-mix(in srgb, var(--hf-acc, #8c2b1d) 45%, #f9f0da);
-}
-
 /* Etichette piccole e funzionali in IM Fell English SC con Hellfire e
    Hellfire Notte; Pirata One resta solo ai titoli grandi (nome del
    personaggio, classe nel medaglione, titoli principali). */

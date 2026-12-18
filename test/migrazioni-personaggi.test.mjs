@@ -135,7 +135,7 @@ test('autoIdratazionePersonaggioPredefinito: riempie i campi mancanti di Vaelion
   autoIdratazionePersonaggioPredefinito(s, 'pg-vaelion');
   assert.ok(s.note, 'la nota dovrebbe essere popolata dal seed');
   assert.ok(s.trattiCaratteriali, 'i tratti caratteriali dovrebbero essere popolati dal seed');
-  assert.equal(s.abilita.natura, 2, 'un punteggio a 1 (addestrato senza stella) diventa 2 (con la stella)');
+  assert.equal(s.abilita.natura, 1, 'nessuna promozione automatica a stella: resta competenza semplice (decisione di Samuele, 2026-12-18)');
 });
 
 test('autoIdratazionePersonaggioPredefinito: riconosce anche Wendell, non solo Vaelion', () => {
@@ -225,4 +225,40 @@ test('migrazioneRegoleVaelion: ripristina Forma Selvatica Aquila gigante per Vae
   s.formaBestiale = { ...s.formaBestiale, attiva: false };
   migrazioneRegoleVaelion(roster);
   assert.equal(s.formaBestiale.attiva, false);
+});
+
+test('migrazioneRegoleVaelion: competenze abilità forzate alle cinque decise da Samuele (2026-12-18)', () => {
+  const s = personaggioBase({
+    abilita: {
+      acrobazia: 0, addestrareAnimali: 2, arcano: 0, atletica: 1, furtivita: 0,
+      indagare: 0, inganno: 0, intimidire: 0, intrattenere: 0, intuizione: 2,
+      medicina: 0, natura: 0, percezione: 0, persuasione: 3, rapiditaDiMano: 0,
+      religione: 0, sopravvivenza: 1, storia: 0,
+    },
+    tiriSalvezza: { forza: false, destrezza: false, costituzione: false, intelligenza: true, saggezza: true, carisma: false },
+  });
+  const roster = { personaggi: { pg1: s } };
+  migrazioneRegoleVaelion(roster);
+
+  assert.deepEqual(s.abilita, {
+    acrobazia: 0, addestrareAnimali: 0, arcano: 1, atletica: 0, furtivita: 0,
+    indagare: 0, inganno: 0, intimidire: 0, intrattenere: 0, intuizione: 0,
+    medicina: 1, natura: 1, percezione: 1, persuasione: 0, rapiditaDiMano: 0,
+    religione: 1, sopravvivenza: 0, storia: 0,
+  });
+  // I tiri salvezza NON sono abilità: restano esattamente com'erano.
+  assert.deepEqual(s.tiriSalvezza, { forza: false, destrezza: false, costituzione: false, intelligenza: true, saggezza: true, carisma: false });
+
+  // Idempotente: una seconda passata non cambia nulla.
+  migrazioneRegoleVaelion(roster);
+  assert.equal(s.abilita.addestrareAnimali, 0);
+  assert.equal(s.abilita.intuizione, 0);
+  assert.equal(s.abilita.arcano, 1);
+});
+
+test('VAELION_JSON: il modello nasce già con le cinque competenze decise da Samuele (2026-12-18)', async () => {
+  const { VAELION_JSON } = await import('../src/data/esempi.js');
+  const competenti = Object.entries(VAELION_JSON.abilita).filter(([, v]) => v > 0).map(([k]) => k).sort();
+  assert.deepEqual(competenti, ['arcano', 'medicina', 'natura', 'percezione', 'religione']);
+  assert.ok(Object.values(VAELION_JSON.abilita).every((v) => v === 0 || v === 1), 'nessuna stella (2) né maestria (3) nel modello');
 });
