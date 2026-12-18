@@ -27,10 +27,9 @@ test('Vaelion (5.0): attacchi di Forza con i Guanti (FOR 19), Morsa del Gelo 2d6
   assert.equal(att.Randello.bonus, forza);
   assert.equal(att.Randello.danno, '1d4+4');
   assert.equal(att['Bastone Ferrato'].bonus, forza);
-  assert.equal(att['Randello Incantato'].bonus, 4 + mod(20));
   assert.equal(att['Morsa del Gelo'].danno, '2d6');
   assert.equal(livelliSpell(VAELION_JSON).length, mod(20) + 10);
-  assert.equal(trucchetti(VAELION_JSON).length, 4);
+  assert.equal(trucchetti(VAELION_JSON).length, 3);
   assert.deepEqual(slotTot(VAELION_JSON), slotAttesi(slotDaClasseLivello('Druido', 10)));
   // CA 18: corazza media 14 + DES (+2, tetto media) + scudo +2. Il Mantello
   // della Protezione non è più indossato (al suo posto il Mantello Elfico,

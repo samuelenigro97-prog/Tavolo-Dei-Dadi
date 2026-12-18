@@ -342,18 +342,18 @@ test.describe('Incantesimi', () => {
     const bloccoTrucchetti = intestazione.locator('xpath=following-sibling::div[1]');
 
     // Contatore in testa coerente con la sezione Incantesimi e stato iniziale compresso (▸).
-    await expect(intestazione).toContainText(/Conosciuti:\s*4\s*\/\s*4/);
+    await expect(intestazione).toContainText(/Conosciuti:\s*3\s*\/\s*4/);
     await expect(freccia).toHaveAttribute('aria-expanded', 'false');
     await expect(freccia).toContainText('▸');
 
-    // Di base sono visibili SOLO i 4 trucchetti conosciuti di Vaelion, senza voci di catalogo né «Aggiungi».
-    await expect(bloccoTrucchetti.locator('.spell-row')).toHaveCount(4);
+    // Di base sono visibili SOLO i 3 trucchetti conosciuti di Vaelion (Randello Incantato disattivato, v4.140.11), senza voci di catalogo né «Aggiungi».
+    await expect(bloccoTrucchetti.locator('.spell-row')).toHaveCount(3);
     await expect(bloccoTrucchetti.getByText('Catalogo', { exact: true })).toHaveCount(0);
     await expect(bloccoTrucchetti.getByRole('button', { name: 'Aggiungi', exact: true })).toHaveCount(0);
-    for (const nome of ['Frusta di Spine', 'Guida', 'Morsa del Gelo', 'Randello Incantato']) {
+    for (const nome of ['Frusta di Spine', 'Guida', 'Morsa del Gelo']) {
       await expect(bloccoTrucchetti.getByRole('button', { name: nome, exact: true })).toHaveCount(1);
     }
-    await expect(bloccoTrucchetti.getByRole('button', { name: /^Elimina incantesimo:/ })).toHaveCount(4);
+    await expect(bloccoTrucchetti.getByRole('button', { name: /^Elimina incantesimo:/ })).toHaveCount(3);
 
     // Cliccando l'intestazione/freccia si espande il catalogo sotto i trucchetti conosciuti.
     await freccia.click();
@@ -373,7 +373,7 @@ test.describe('Incantesimi', () => {
       };
     }));
     const idxCat = righeDopoEspansione.findIndex((x) => x.catalogo);
-    expect(idxCat).toBe(4);
+    expect(idxCat).toBe(3);
     expect(righeDopoEspansione.slice(0, idxCat).every((x) => !x.catalogo)).toBe(true);
     expect(righeDopoEspansione.slice(idxCat).every((x) => x.catalogo && x.filter.includes('grayscale') && x.borderStyle === 'dashed')).toBe(true);
 
@@ -383,13 +383,13 @@ test.describe('Incantesimi', () => {
     );
     expect(nomeNuovo).toBeTruthy();
     await righeCatalogo.first().getByRole('button', { name: 'Aggiungi', exact: true }).click();
-    await expect(intestazione).toContainText(/Conosciuti:\s*5\s*\/\s*4/);
+    await expect(intestazione).toContainText(/Conosciuti:\s*4\s*\/\s*4/);
 
-    // Richiudendo la freccia il catalogo sparisce ma tutti i 5 trucchetti conosciuti restano visibili.
+    // Richiudendo la freccia il catalogo sparisce ma tutti i 4 trucchetti conosciuti restano visibili.
     await freccia.click();
     await expect(freccia).toHaveAttribute('aria-expanded', 'false');
     await expect(freccia).toContainText('▸');
-    await expect(bloccoTrucchetti.locator('.spell-row')).toHaveCount(5);
+    await expect(bloccoTrucchetti.locator('.spell-row')).toHaveCount(4);
     await expect(bloccoTrucchetti.getByText('Catalogo', { exact: true })).toHaveCount(0);
     await expect(bloccoTrucchetti.getByRole('button', { name: nomeNuovo, exact: true })).toHaveCount(1);
 
@@ -398,7 +398,7 @@ test.describe('Incantesimi', () => {
     await btnToggleTutti.click();
     await expect(btnToggleTutti).toContainText(/Espandi livelli/i);
     await expect(freccia).toHaveAttribute('aria-expanded', 'false');
-    await expect(bloccoTrucchetti.locator('.spell-row')).toHaveCount(5);
+    await expect(bloccoTrucchetti.locator('.spell-row')).toHaveCount(4);
 
     await btnToggleTutti.click();
     await expect(btnToggleTutti).toContainText(/Riduci livelli/i);

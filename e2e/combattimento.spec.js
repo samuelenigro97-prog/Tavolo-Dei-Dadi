@@ -1,5 +1,7 @@
-// Tabella Combattimento: Randello Incantato nasconde l'arma non incantata,
-// colonna Note non ripete due volte la stessa informazione.
+// Tabella Combattimento: per Vaelion niente Randello Incantato (disattivato,
+// v4.140.11) e le armi normali restano visibili; colonna Note non ripete
+// due volte la stessa informazione. Le meccaniche di Randello Incantato si
+// provano su un druido generico seminato nel salvataggio.
 import { test, expect } from '@playwright/test';
 import { apriScheda } from './helpers.js';
 import { coloreCategoria } from '../src/rules/scheda.js';
@@ -9,23 +11,21 @@ test.describe('Combattimento', () => {
     await apriScheda(page);
   });
 
-  test('Randello Incantato nasconde Randello e Bastone Ferrato dalla tabella', async ({ page }) => {
-    const righe = page.locator('tr.attacchi-riga');
-    await expect(righe.filter({ hasText: 'Randello Incantato' })).toHaveCount(1);
-    // Controlla solo il nome dell'arma (colonna .attacchi-nome), non l'intera riga:
-    // "Bastone Ferrato" compare comunque nella nota di "Attacco di Opportunità".
-    const nomiArma = page.locator('tr.attacchi-riga .attacchi-nome');
-    await expect(nomiArma.filter({ hasText: /^\s*Randello\s*$/ })).toHaveCount(0);
-    await expect(nomiArma.filter({ hasText: /^\s*Bastone Ferrato\s*$/ })).toHaveCount(0);
+  test('Vaelion: niente Randello Incantato in tabella, le armi normali restano visibili', async ({ page }) => {
+    // Decisione di Samuele (v4.140.11): niente trucchetto ne' attacco
+    // incantato per Vaelion, e le due armi normali non sono piu' nascoste.
+    const nomi = page.locator('tr.attacchi-riga .attacco-nome');
+    await expect(nomi.filter({ hasText: /^Randello Incantato$/ })).toHaveCount(0);
+    await expect(nomi.filter({ hasText: /^Randello$/ })).toHaveCount(1);
+    await expect(nomi.filter({ hasText: /^Bastone Ferrato$/ })).toHaveCount(1);
   });
 
   test('la riga non ripete la nota: proprietà e note stanno nella nuvoletta del nome', async ({ page }) => {
-    const riga = page.locator('tr.attacchi-riga').filter({ hasText: 'Randello Incantato' });
-    await expect(riga.getByText('Magico con SAG (Randello/Bastone)')).toHaveCount(0);
-    await expect(riga.getByText('1 min: usa SAG su randello/bastone, danno 1d8')).toHaveCount(0);
+    const riga = page.locator('tr.attacchi-riga').filter({ hasText: 'Frusta di Spine' });
+    await expect(riga.getByText('Trucchetto (Attacco Magico): trascina 3m, gittata 9m')).toHaveCount(0);
     await riga.locator('.attacco-nome').click();
-    const nuvola = page.getByText(/Azione: Azione Bonus/).last();
-    await expect(nuvola).toContainText('Magico con SAG (Randello/Bastone)');
+    const nuvola = page.getByText(/Azione: 1 Azione/).last();
+    await expect(nuvola).toContainText('Proprietà: Magico');
   });
 
   test('un\'arma senza categorie riconosciute mostra ancora il testo libero per intero', async ({ page }) => {
@@ -48,19 +48,17 @@ test.describe('Combattimento', () => {
   test('gli incantesimi con tempo di lancio "Azione Bonus" stanno in Azioni Bonus, non in Combattimento', async ({ page }) => {
     const tabellaAzione = page.locator('table.attacchi-table').first();
     const sezioneBonus = page.getByRole('heading', { name: 'Azioni Bonus' }).locator('xpath=ancestor::div[.//table][1]');
-    // Randello Incantato (trucchetto, Azione Bonus) e Parola Guaritrice (cura con tiro, Azione Bonus)
-    await expect(sezioneBonus.locator('tr.attacchi-riga').filter({ hasText: 'Randello Incantato' })).toHaveCount(1);
+    // Parola Guaritrice (cura con tiro, Azione Bonus) sta in Azioni Bonus.
     await expect(sezioneBonus.locator('tr.attacchi-riga').filter({ hasText: 'Parola Guaritrice' })).toHaveCount(1);
-    await expect(tabellaAzione.locator('tr.attacchi-riga').filter({ hasText: 'Randello Incantato' })).toHaveCount(0);
     await expect(tabellaAzione.locator('tr.attacchi-riga').filter({ hasText: 'Frusta di Spine' })).toHaveCount(1);
-    // Nessun duplicato in tutta la pagina Combattimento.
-    await expect(page.locator('tr.attacchi-riga').filter({ hasText: 'Randello Incantato' })).toHaveCount(1);
+    // Randello Incantato: disattivato per Vaelion (v4.140.11), non compare da nessuna parte.
+    await expect(page.locator('tr.attacchi-riga').filter({ hasText: 'Randello Incantato' })).toHaveCount(0);
     // Il messaggio "vuota" non compare più.
     await expect(page.getByText(/Nessun attacco\/incantesimo ad azione bonus/)).toHaveCount(0);
   });
 
   test('chip tempo e gittata visibili nella riga, tocco apre la nuvoletta con i dettagli', async ({ page }) => {
-    for (const [nome, azione, distanza] of [['Crescita di Spine', '1 Azione', '45m'], ['Randello Incantato', 'Azione Bonus', 'Tocco'], ['Morsa del Gelo', '1 Azione', '18m'], ['Parola Guaritrice', 'Azione Bonus', '18m']]) {
+    for (const [nome, azione, distanza] of [['Crescita di Spine', '1 Azione', '45m'], ['Morsa del Gelo', '1 Azione', '18m'], ['Parola Guaritrice', 'Azione Bonus', '18m']]) {
       const riga = page.locator('tr.attacchi-riga').filter({ hasText: nome });
       await expect(riga.locator('.chip-tempo')).toHaveText(azione);
       await expect(riga.locator('.chip-gittata')).toHaveText(distanza);
@@ -118,6 +116,23 @@ test.describe('Combattimento', () => {
   });
 
   test('Randello Incantato ha lo stesso danno (1d8 + mod SAG) in Azioni Bonus e in Trucchetti', async ({ page }) => {
+    // Vaelion non conosce il trucchetto (v4.140.11): si semina trucchetto e
+    // attacco in un druido generico (altro nome e altro id: le forzature di
+    // Vaelion non si applicano) e si ricarica.
+    await page.evaluate(() => {
+      const k = 'scheda-interattiva:v1';
+      const r = JSON.parse(localStorage.getItem(k));
+      const pg = r.personaggi[r.attivo];
+      pg.nome = 'Druido di prova';
+      pg.id = 'pg-prova-randello';
+      pg.incantesimiLista.push({ id: 'vi-00', nome: 'Randello Incantato', livello: 0, preparato: true, tempo: 'Azione Bonus', gittata: 'Tocco', note: '1 min: usa SAG su randello/bastone, danno 1d8' });
+      pg.attacchi.unshift({ id: 'v-a0', nome: 'Randello Incantato', caratteristica: 'saggezza', competenza: true, danno: '1d8+5', tipoDanno: 'Contundente', bonus: 9, note: 'Magico con SAG (Randello/Bastone), gittata Tocco, durata 1 min' });
+      r.personaggi['pg-prova-randello'] = pg;
+      delete r.personaggi['pg-vaelion'];
+      r.attivo = 'pg-prova-randello';
+      localStorage.setItem(k, JSON.stringify(r));
+    });
+    await apriScheda(page);
     const rigaComb = page.locator('tr.attacchi-riga').filter({ hasText: 'Randello Incantato' });
     await expect(rigaComb.locator('.badge-tiro-danno')).toContainText('1d8+5 Contundente');
     await expect(rigaComb.locator('.badge-tiro-colpire')).toHaveText(/\+9/);
@@ -164,9 +179,17 @@ test.describe('Combattimento', () => {
       const k = 'scheda-interattiva:v1';
       const r = JSON.parse(localStorage.getItem(k));
       // Vaelion è forzato a 2014 da migrazioneRegoleVaelion (per nome): per il test
-      // usiamo una copia con un altro nome e le regole 2024.
-      r.personaggi[r.attivo].nome = 'Druido di prova 2024';
-      r.personaggi[r.attivo].versione = '2024';
+      // usiamo una copia con un altro nome e le regole 2024. Dalla v4.140.11
+      // Vaelion non ha piu' il trucchetto: lo seminiamo nella copia di prova.
+      const pg = r.personaggi[r.attivo];
+      pg.nome = 'Druido di prova 2024';
+      pg.versione = '2024';
+      pg.id = 'pg-prova-randello-2024';
+      pg.incantesimiLista.push({ id: 'vi-00', nome: 'Randello Incantato', livello: 0, preparato: true, tempo: 'Azione Bonus', gittata: 'Tocco', note: '1 min: usa SAG su randello/bastone, danno 1d8' });
+      pg.attacchi.unshift({ id: 'v-a0', nome: 'Randello Incantato', caratteristica: 'saggezza', competenza: true, danno: '1d8+5', tipoDanno: 'Contundente', bonus: 9, note: 'Magico con SAG (Randello/Bastone), gittata Tocco, durata 1 min' });
+      r.personaggi['pg-prova-randello-2024'] = pg;
+      delete r.personaggi['pg-vaelion'];
+      r.attivo = 'pg-prova-randello-2024';
       localStorage.setItem(k, JSON.stringify(r));
     });
     await apriScheda(page);

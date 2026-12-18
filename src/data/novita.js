@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.140.11',
+    voci: {
+      it: [
+        'Randello Incantato è disattivato del tutto per Vaelion: non ha né randello né bastone ferrato, quindi il trucchetto esce dalla sua lista (non si prepara, non si lancia, non compare tra trucchi e azioni) e sparisce anche l\'attacco incantato. Resta nel catalogo per gli altri personaggi.',
+      ],
+      en: [
+        'Shillelagh is now fully deactivated for Vaelion: he carries neither club nor quarterstaff, so the cantrip leaves his list (not preparable, not castable, shown nowhere among cantrips and actions) and the enchanted attack is gone too. It stays in the catalogue for other characters.',
+      ],
+    },
+  },
+  {
     versione: '4.140.10',
     voci: {
       it: [

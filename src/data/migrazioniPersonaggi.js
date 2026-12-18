@@ -159,8 +159,18 @@ export function migrazioneRegoleVaelion(roster) {
       }
     }
     if (Array.isArray(s.incantesimiLista)) {
-      // Rimuovi 'Folata' se presente nei trucchetti di Vaelion (i 4 canonici sono Randello Incantato, Frusta di Spine, Guida, Morsa del Gelo)
+      // Rimuovi 'Folata' se presente nei trucchetti di Vaelion (i canonici sono Frusta di Spine, Guida, Morsa del Gelo)
       s.incantesimiLista = s.incantesimiLista.filter((inc) => !(inc.livello === 0 && /^folata$/i.test(String(inc.nome || '').trim())));
+      // Randello Incantato DISATTIVATO per Vaelion (decisione di Samuele,
+      // ribadita 2026-12-18): non ha randello ne' bastone ferrato, quindi
+      // il trucchetto esce del tutto dalla sua lista — non preparabile,
+      // non lanciabile, non visibile tra trucchi e azioni — e con lui
+      // l'attacco incantato salvato. Forzatura a ogni caricamento, come
+      // competenze e preparati qui intorno.
+      s.incantesimiLista = s.incantesimiLista.filter((inc) => !/randello incantato|shillelagh/i.test(String(inc.nome || '')));
+      if (Array.isArray(s.attacchi)) {
+        s.attacchi = s.attacchi.filter((a) => !/randello incantato|shillelagh/i.test(a.nome || ''));
+      }
       for (const inc of s.incantesimiLista) {
         if (typeof inc.note === 'string' && /lista ampliata araldi/i.test(inc.note)) {
           inc.note = 'Lista ampliata Araldi: 1 Segreto/liv (+1 Debito)';
@@ -383,16 +393,13 @@ export function autoIdratazionePersonaggioPredefinito(s, id) {
     // 17/12/2026): non ha randello/bastone nell'inventario, quindi l'attacco
     // salvato «Randello Incantato» (+9 con SAG) va tolto dalla scheda e NON
     // deve piu' essere ripristinato in automatico a ogni caricamento (prima
-    // questa migrazione lo reimponeva). Il trucco resta conosciuto nella
-    // lista incantesimi, semplicemente non attivo: nessun effetto collegato.
+    // questa migrazione lo reimponeva). Dalla v4.140.11 esce del tutto
+    // anche il trucchetto dalla lista: non preparabile ne' lanciabile.
     if (Array.isArray(s.attacchi)) {
       s.attacchi = s.attacchi.filter((a) => !/randello incantato|shillelagh/i.test(a.nome || ''));
     }
     if (Array.isArray(s.incantesimiLista)) {
-      const haRandello = s.incantesimiLista.some((x) => /randello incantato|shillelagh/i.test(x.nome));
-      if (!haRandello) {
-        s.incantesimiLista.unshift({ id: "vi-00", nome: "Randello Incantato", livello: 0, preparato: true, tempo: "Azione Bonus", gittata: "Tocco", note: "1 min: usa SAG su randello/bastone, danno 1d8" });
-      }
+      s.incantesimiLista = s.incantesimiLista.filter((x) => !/randello incantato|shillelagh/i.test(x.nome || ''));
     }
   } else if (/wendell/i.test(s.nome) || id === 'pg-wendell') {
     if (!s.note && WENDELL_JSON.note) s.note = WENDELL_JSON.note;

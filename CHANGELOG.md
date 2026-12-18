@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.140.11] – 2026-12-18
+
+### Corretto
+- **Randello Incantato disattivato del tutto per Vaelion** (decisione di Samuele, ribadita il 2026-12-18): la correzione della v4.140.5 toglieva solo l'attacco incantato dalla scheda, ma il trucchetto restava in lista, preparato e lanciabile (e l'auto-idratazione del modello lo rimetteva in lista da preparato se mancava). Ora: `migrazioneRegoleVaelion` rimuove a ogni caricamento sia il trucchetto sia l'attacco incantato dalla scheda di Vaelion; l'auto-idratazione non lo ripristina più; il modello `VAELION_JSON` nasce già senza trucchetto e senza attacco incantato (trucchetti di Vaelion: Frusta di Spine, Guida, Morsa del Gelo). Vaelion non ha né randello né bastone ferrato (non sono nemmeno in inventario): l'incantesimo resta nel catalogo generale per gli altri personaggi, e gli attacchi con le armi normali non sono toccati.
+- **Contatore trucchietti di nuovo leggibile**: con Vaelion a 3/4 il contatore «Conosciuti» è tornato in stato «mancante», la cui pulsazione scendeva a opacità 0,4 rendendo il testo rosso illeggibile a tratti (sotto il contrasto minimo nei temi scuri): il fondo della pulsazione è ora 0,85. Test e2e aggiornati alla nuova realtà di Vaelion; le meccaniche generiche di Randello Incantato si provano su un druido di prova seminato nel salvataggio.
+
 ## [4.140.10] – 2026-12-18
 
 ### Corretto

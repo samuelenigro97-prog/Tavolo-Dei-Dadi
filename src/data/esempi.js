@@ -248,16 +248,6 @@ export const VAELION_JSON = {
   lingue: "Comune, Sottocomune, Druidico, Silvano, Bestie, Folletti, Elfico",
   attacchi: [
     {
-      id: "v-a0",
-      nome: "Randello Incantato",
-      caratteristica: "saggezza",
-      competenza: true,
-      danno: "1d8+5",
-      tipoDanno: "Contundente",
-      bonus: 9,
-      note: "Magico con SAG (Randello/Bastone), gittata Tocco, durata 1 min"
-    },
-    {
       id: "v-a1",
       nome: "Randello",
       caratteristica: "forza",
@@ -313,7 +303,6 @@ export const VAELION_JSON = {
     "9": { totale: 0, spesi: 0 }
   },
   incantesimiLista: [
-    { id: "vi-00", nome: "Randello Incantato", livello: 0, preparato: true, tempo: "Azione Bonus", gittata: "Tocco", note: "1 min: usa SAG su randello/bastone, danno 1d8" },
     { id: "vi-02", nome: "Frusta di Spine", livello: 0, preparato: true },
     { id: "vi-03", nome: "Guida", livello: 0, preparato: true },
     { id: "vi-04", nome: "Morsa del Gelo", livello: 0, preparato: true },

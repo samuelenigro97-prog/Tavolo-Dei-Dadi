@@ -263,3 +263,32 @@ test('VAELION_JSON: il modello nasce già con le cinque competenze decise da Sam
   assert.deepEqual(competenti, ['arcano', 'medicina', 'natura', 'percezione', 'religione']);
   assert.ok(Object.values(VAELION_JSON.abilita).every((v) => v === 0 || v === 1), 'nessuna stella (2) né maestria (3) nel modello');
 });
+
+test('Vaelion: Randello Incantato sparisce del tutto (trucchetto e attacco) e non torna', () => {
+  // Scheda "vecchia" di Vaelion: trucchetto presente e preparato, attacco incantato salvato.
+  const pg = personaggioBase({
+    incantesimiLista: [
+      { id: 'vi-00', nome: 'Randello Incantato', livello: 0, preparato: true },
+      { id: 'vi-02', nome: 'Frusta di Spine', livello: 0, preparato: true },
+      { id: 'vi-03', nome: 'Guida', livello: 0, preparato: true },
+      { id: 'vi-04', nome: 'Morsa del Gelo', livello: 0, preparato: true },
+    ],
+    attacchi: [
+      { id: 'v-a0', nome: 'Randello Incantato', danno: '1d8+5' },
+      { id: 'v-a1', nome: 'Randello', danno: '1d4+4' },
+    ],
+  });
+  const roster = { personaggi: { 'pg-vaelion': pg } };
+  migrazioneRegoleVaelion(roster);
+  autoIdratazionePersonaggioPredefinito(pg, 'pg-vaelion');
+  const nomi = pg.incantesimiLista.map((i) => i.nome);
+  assert.ok(!nomi.some((n) => /randello incantato|shillelagh/i.test(n)), "il trucchetto non deve restare in lista");
+  const trucchi = pg.incantesimiLista.filter((i) => i.livello === 0).map((i) => i.nome).sort();
+  assert.deepEqual(trucchi, ['Frusta di Spine', 'Guida', 'Morsa del Gelo']);
+  assert.ok(!pg.attacchi.some((a) => /randello incantato|shillelagh/i.test(a.nome)), "l'attacco incantato non deve restare");
+  assert.ok(pg.attacchi.some((a) => a.nome === 'Randello'), "l'attacco con l'arma resta (non e' l'incantesimo)");
+  // Secondo giro: l'idratazione non deve rimetterlo (regressione v4.140.5-10).
+  autoIdratazionePersonaggioPredefinito(pg, 'pg-vaelion');
+  migrazioneRegoleVaelion(roster);
+  assert.ok(!pg.incantesimiLista.some((i) => /randello incantato/i.test(i.nome)), 'non deve tornare ai giri successivi');
+});

@@ -3083,7 +3083,9 @@ tbody tr:hover, .riga-azione:hover {
 }
 @keyframes contatore-incantesimi-pulse {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
+  /* Fondo 0.85 e non 0.4: a 0.4 il testo rosso del contatore scendeva
+     sotto il contrasto minimo leggibile (verifica accessibilita'). */
+  50% { opacity: 0.85; }
 }
 @keyframes pulsazione-rossa {
   0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); border-color: #ef4444; }
