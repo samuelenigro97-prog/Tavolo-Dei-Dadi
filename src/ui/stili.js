@@ -120,13 +120,20 @@ export const styles = {
     clipPath: 'polygon(0% 0%, 100% 0%, 100% 62%, 50% 100%, 0% 62%)',
     border: `1px solid ${C.border}`,
   },
-  // Barra del tiro (v4.140.5): seconda riga DENTRO la barra superiore,
-  // stesso contenitore — niente sfondo/bordo/ombra/backdrop propri (sono
-  // quelli della barra): solo il contenuto centrato.
+  // Barra del tiro (v4.140.5; layout corretto in v4.140.13): seconda riga
+  // DENTRO la barra superiore, stesso contenitore — niente sfondo/bordo/
+  // ombra/backdrop propri (sono quelli della barra). Contenuto in
+  // ORIZZONTALE, allineato a SINISTRA sotto il logo «Tavolo dei Dadi» e
+  // disteso sulla larghezza della barra: dado, etichetta ed esito sulla
+  // stessa riga — mai impilati e centrati in mezzo alla barra (errore
+  // della v4.140.12, segnalato da Samuele con screenshot).
   rollBar: {
     display: 'flex',
-    flexDirection: 'column',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'flex-start',
+    gap: '4px 12px',
     width: '100%',
     boxSizing: 'border-box',
     padding: '3px 8px 5px',

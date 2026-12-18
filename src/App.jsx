@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.140.12';
+const APP_VERSION = '4.140.13';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -10471,7 +10471,9 @@ export default function App() {
               </>
             );
           })()}
-        {/* Banner animato del tiro: seconda riga DENTRO la barra superiore (stesso contenitore, v4.140.5), si chiude al click */}
+        {/* Banner del tiro: seconda riga DENTRO la barra superiore (stesso contenitore, v4.140.5), si chiude al click.
+            Layout (v4.140.13): striscia ORIZZONTALE sotto il logo, allineata a sinistra su tutta la larghezza
+            della barra — dado, etichetta ed esito sulla stessa riga, mai impilati e centrati in mezzo. */}
         {(rolling || tiro || danni) && (
           <div
             ref={barraTiroRef}
@@ -10480,67 +10482,59 @@ export default function App() {
             title={!rolling ? tr('Clicca per chiudere', 'Click to close') : undefined}
             onClick={() => { if (!rolling) { setTiro(null); setDanni(null); } }}
           >
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-              <div style={styles.dado(rolling, !rolling && (tiro?.naturale === 20 || danni?.critico), !rolling && (tiro?.naturale === 1), tipoDadoInUso)}>{faccia}</div>
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                {rolling ? (
-                  <div style={{ fontSize: 20, fontWeight: 'bold', color: C.inkDim, whiteSpace: 'nowrap' }}>Tirando...</div>
-                ) : tiro ? (
-                  <div>
-                    <div style={{ fontSize: 12, color: C.inkDim, textTransform: 'uppercase', letterSpacing: 0.8, lineHeight: 1.2, marginBottom: 2 }}>{tiro.etichetta}</div>
-                    <div style={{ fontSize: 26, fontWeight: 'bold', display: 'flex', alignItems: 'baseline', gap: 6, lineHeight: 1.15, whiteSpace: 'nowrap' }}>
-                      {tiro.naturale} {tiro.bonus !== 0 && `${conSegno(tiro.bonus)} `}= <strong>{tiro.totale}</strong>
-                    </div>
-                    {tiro.dadi.length > 1 && (
-                      <div style={{ ...styles.detail, marginTop: 2 }}>
-                        {`${tiro.modalita} (${tiro.dadi.join(', ')}) → ${tiro.naturale}`}
-                      </div>
-                    )}
-                    {(tiro.naturale === 20 || tiro.naturale === 1 || tiro.esito) && (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
-                        {tiro.naturale === 20 && <span style={styles.badge(C.goldDark)}>CRITICO! 20 naturale</span>}
-                        {tiro.naturale === 1 && <span style={styles.badge(C.red)}>💀 1 naturale</span>}
-                        {tiro.esito && <span style={styles.badge(C.goldDark)}>{tiro.esito}</span>}
-                      </div>
-                    )}
-                    {tiro.attacco && tiro.naturale !== 1 && (
-                      parseEspressioneDado(tiro.attacco.danno || '') ? (
-                        <button
-                          type="button"
-                          style={{
-                            ...styles.buttonPrimary, marginTop: 6,
-                            ...(tiro.naturale === 20 ? { background: C.goldDark } : {}),
-                          }}
-                          onClick={(e) => { e.stopPropagation(); lanciaDanniAttacco(); }}
-                        >
-                          {tiro.naturale === 20
-                            ? `${t('atk.tira_danni_critico')} (${tiro.attacco.danno} ×2)`
-                            : `${t('atk.tira_danni')} (${tiro.attacco.danno})`}
-                        </button>
-                      ) : (
-                        <div style={styles.detail}>{t('atk.danno_invalido')}</div>
-                      )
-                    )}
+            <div style={styles.dado(rolling, !rolling && (tiro?.naturale === 20 || danni?.critico), !rolling && (tiro?.naturale === 1), tipoDadoInUso)}>{faccia}</div>
+            {rolling ? (
+              <div style={{ fontSize: 20, fontWeight: 'bold', color: C.inkDim, whiteSpace: 'nowrap' }}>Tirando...</div>
+            ) : tiro ? (
+              <>
+                <div style={{ fontSize: 12, color: C.inkDim, textTransform: 'uppercase', letterSpacing: 0.8, lineHeight: 1.2, whiteSpace: 'nowrap' }}>{tiro.etichetta}</div>
+                <div style={{ fontSize: 26, fontWeight: 'bold', display: 'flex', alignItems: 'baseline', gap: 6, lineHeight: 1.15, whiteSpace: 'nowrap' }}>
+                  {tiro.naturale} {tiro.bonus !== 0 && `${conSegno(tiro.bonus)} `}= <strong>{tiro.totale}</strong>
+                </div>
+                {tiro.dadi.length > 1 && (
+                  <div style={styles.detail}>
+                    {`${tiro.modalita} (${tiro.dadi.join(', ')}) → ${tiro.naturale}`}
                   </div>
-                ) : danni ? (
-                  <div>
-                    <div style={{ fontSize: 12, color: C.inkDim, textTransform: 'uppercase', letterSpacing: 0.8, lineHeight: 1.2, marginBottom: 2 }}>
-                      {danni.etichetta}
-                    </div>
-                    <div style={{ fontSize: 22, fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 6, lineHeight: 1.15, whiteSpace: 'nowrap' }}>
-                      {danni.libero || danni.tabella || /magia selvaggia/i.test(danni.etichetta) ? '✨' : danni.guarigione ? '✚' : '💥'} <strong>{danni.totale}</strong>
-                      {danni.libero || danni.tabella || /magia selvaggia/i.test(danni.etichetta) ? '' : danni.guarigione ? tr(' PF recuperati', ' HP regained') : tr(' danni', ' damage')}
-                      {danni.critico && <span style={styles.badge(C.goldDark)}>CRITICO!</span>}
-                    </div>
-                    {danni.dettaglio && (
-                      <div style={{ ...styles.detail, marginTop: 2 }}>
-                        {t('roll.dettaglio')}: {danni.dettaglio}
-                      </div>
-                    )}
+                )}
+                {tiro.naturale === 20 && <span style={styles.badge(C.goldDark)}>CRITICO! 20 naturale</span>}
+                {tiro.naturale === 1 && <span style={styles.badge(C.red)}>💀 1 naturale</span>}
+                {tiro.esito && <span style={styles.badge(C.goldDark)}>{tiro.esito}</span>}
+                {tiro.attacco && tiro.naturale !== 1 && (
+                  parseEspressioneDado(tiro.attacco.danno || '') ? (
+                    <button
+                      type="button"
+                      style={{
+                        ...styles.buttonPrimary,
+                        ...(tiro.naturale === 20 ? { background: C.goldDark } : {}),
+                      }}
+                      onClick={(e) => { e.stopPropagation(); lanciaDanniAttacco(); }}
+                    >
+                      {tiro.naturale === 20
+                        ? `${t('atk.tira_danni_critico')} (${tiro.attacco.danno} ×2)`
+                        : `${t('atk.tira_danni')} (${tiro.attacco.danno})`}
+                    </button>
+                  ) : (
+                    <div style={styles.detail}>{t('atk.danno_invalido')}</div>
+                  )
+                )}
+              </>
+            ) : danni ? (
+              <>
+                <div style={{ fontSize: 12, color: C.inkDim, textTransform: 'uppercase', letterSpacing: 0.8, lineHeight: 1.2, whiteSpace: 'nowrap' }}>
+                  {danni.etichetta}
+                </div>
+                <div style={{ fontSize: 22, fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 6, lineHeight: 1.15, whiteSpace: 'nowrap' }}>
+                  {danni.libero || danni.tabella || /magia selvaggia/i.test(danni.etichetta) ? '✨' : danni.guarigione ? '✚' : '💥'} <strong>{danni.totale}</strong>
+                  {danni.libero || danni.tabella || /magia selvaggia/i.test(danni.etichetta) ? '' : danni.guarigione ? tr(' PF recuperati', ' HP regained') : tr(' danni', ' damage')}
+                  {danni.critico && <span style={styles.badge(C.goldDark)}>CRITICO!</span>}
+                </div>
+                {danni.dettaglio && (
+                  <div style={styles.detail}>
+                    {t('roll.dettaglio')}: {danni.dettaglio}
                   </div>
-                ) : null}
-              </div>
-            </div>
+                )}
+              </>
+            ) : null}
           </div>
         )}
         </section>

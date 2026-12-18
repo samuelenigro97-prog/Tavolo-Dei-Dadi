@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.140.13] – 2026-12-18
+
+### Corretto
+- **Esito del tiro sotto il logo, in orizzontale** (segnalazione di Samuele con screenshot cerchiato: nella v4.140.12 l'esito usciva impilato e CENTRATO in mezzo alla barra superiore, stretto sotto la fila di icone — non era il layout chiesto): il banner del tiro dentro la barra unica è ora una striscia orizzontale allineata a sinistra, sotto il logo «Tavolo dei Dadi», che sfrutta la larghezza della barra — dado, etichetta (es. «TIRO SALVEZZA: FORZA») ed esito («4 +4 = 8») stanno sulla stessa riga; dettaglio dei dadi, badge critico/fumble ed eventuale pulsante dei danni seguono in linea. `styles.rollBar` passa da colonna centrata a riga con allineamento a sinistra e il contenuto del banner non è più impilato in una colonna centrale. Invariati: contenuto degli esiti, chiusura al click sul banner o fuori, e il comportamento della v4.140.12 (con un esito presente la barra a scomparsa scende da sola e resta aperta). Test e2e `barra-scomparsa` esteso con le asserzioni geometriche del nuovo layout (stessa riga, partenza dal bordo sinistro).
+
 ## [4.140.12] – 2026-12-18
 
 ### Corretto

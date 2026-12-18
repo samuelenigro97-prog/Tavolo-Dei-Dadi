@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.140.13',
+    voci: {
+      it: [
+        'Esito dei tiri al suo posto: il risultato compare sotto il logo «Tavolo dei Dadi», in orizzontale su tutta la larghezza della barra — dado, nome del tiro ed esito sulla stessa riga, non più impilati e centrati in mezzo alla barra.',
+      ],
+      en: [
+        'Roll results in their place: the outcome now shows under the «Tavolo dei Dadi» logo, laid out horizontally across the full width of the bar — die, roll name and result on the same line, no longer stacked and centred in the middle of the bar.',
+      ],
+    },
+  },
+  {
     versione: '4.140.12',
     voci: {
       it: [

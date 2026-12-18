@@ -65,7 +65,7 @@ test('banner del tiro tutt’uno con la barra (riga interna, v4.140.5), senza pu
   await expect(page.locator('.barra-tiro')).toHaveCount(0);
 });
 
-test('con la barra a scomparsa, un tiro fa scendere la barra e l’esito si legge dentro la barra (v4.140.12)', async ({ page }) => {
+test('con la barra a scomparsa, un tiro fa scendere la barra e l’esito si legge dentro la barra (v4.140.12, layout v4.140.13)', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
   await page.setViewportSize({ width: 1280, height: 800 });
   await apriScheda(page);
@@ -88,6 +88,19 @@ test('con la barra a scomparsa, un tiro fa scendere la barra e l’esito si legg
   const boxBanner = await banner.boundingBox();
   expect(boxBanner.y).toBeGreaterThanOrEqual(boxBarra.y);
   expect(boxBanner.y + boxBanner.height).toBeLessThanOrEqual(boxBarra.y + boxBarra.height + 1);
+  // Layout (v4.140.13): striscia orizzontale sotto il logo — dado,
+  // etichetta ed esito sulla STESSA riga, dal bordo sinistro della barra.
+  const geometria = await banner.evaluate((el) => {
+    const figli = [...el.children].slice(0, 3).map((f) => {
+      const r = f.getBoundingClientRect();
+      return { x: r.x, cy: r.y + r.height / 2 };
+    });
+    return { figli, sinistra: el.getBoundingClientRect().x };
+  });
+  expect(geometria.figli.length).toBeGreaterThanOrEqual(3);
+  const cy = geometria.figli.map((f) => f.cy);
+  expect(Math.max(...cy) - Math.min(...cy)).toBeLessThan(10);
+  expect(geometria.figli[0].x - geometria.sinistra).toBeLessThan(30);
   // Cliccando sul banner il risultato si chiude e la barra risale.
   await banner.click();
   await expect(page.locator('.barra-tiro')).toHaveCount(0);
