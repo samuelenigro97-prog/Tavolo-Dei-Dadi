@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.140.7';
+const APP_VERSION = '4.140.8';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -11361,7 +11361,6 @@ export default function App() {
                       const percGhost = pfGhost != null ? Math.max(0, Math.min(100, (pfGhost / max) * 100)) : 0;
                       const percTemp = Math.max(0, Math.min(100, (temp / max) * 100));
                       const coloreNormale = (att / Math.max(1, maxPfEffettivo)) > 0.5 ? 'linear-gradient(90deg, #1b5e20 0%, #2e7d32 40%, #4caf50 100%)' : (att / Math.max(1, maxPfEffettivo)) > 0.25 ? 'linear-gradient(90deg, #e65100 0%, #f57f17 50%, #ffb300 100%)' : 'linear-gradient(90deg, #b71c1c 0%, #c62828 50%, #e53935 100%)';
-                      const isCritico = att > 0 && (att / Math.max(1, maxPfEffettivo)) <= 0.25;
                       const glowColore = (att / Math.max(1, maxPfEffettivo)) > 0.5 ? 'rgba(76,175,80,0.45)' : (att / Math.max(1, maxPfEffettivo)) > 0.25 ? 'rgba(255,179,0,0.45)' : 'rgba(229,57,53,0.55)';
                       return (
                         <div style={{ position: 'relative', width: '100%' }}>
@@ -11380,7 +11379,7 @@ export default function App() {
                               {combatFloat.val}
                             </div>
                           )}
-                          <div className={`profilo-barra-vita ${isCritico ? 'pf-barra-critica' : ''}`} style={{ position: 'relative', width: '100%', height: 26, borderRadius: 13, background: 'rgba(10,8,6,0.85)', border: `2px solid ${isTrasformato ? '#52b788' : C.border}`, boxShadow: 'inset 0 3px 6px rgba(0,0,0,0.85), 0 2px 8px rgba(0,0,0,0.35), 0 0 1px rgba(255,255,255,0.2)', overflow: 'hidden', margin: '2px 0', display: 'flex' }} title={`${att} / ${maxPfEffettivo} PF${temp ? ` (+ ${temp} temp)` : ''}`}>
+                          <div className="profilo-barra-vita" style={{ position: 'relative', width: '100%', height: 26, borderRadius: 13, background: 'rgba(10,8,6,0.85)', border: `2px solid ${isTrasformato ? '#52b788' : C.border}`, boxShadow: 'inset 0 3px 6px rgba(0,0,0,0.85), 0 2px 8px rgba(0,0,0,0.35), 0 0 1px rgba(255,255,255,0.2)', overflow: 'hidden', margin: '2px 0', display: 'flex' }} title={`${att} / ${maxPfEffettivo} PF${temp ? ` (+ ${temp} temp)` : ''}`}>
                             {/* Ghost bar per danno subito (scia ritardo danno) */}
                             {percGhost > percNormale && (
                               <div
@@ -12382,24 +12381,39 @@ export default function App() {
                           background: tsMancante ? 'rgba(231,76,60,0.12)' : 'transparent',
                           padding: tsMancante ? '2px 4px' : styles.skillRow(true).padding,
                         }}
-                        title={tsMancante ? `${tsMancante.testo} (clicca per tirare, clicca sul bonus per impostare)` : `Tieni premuto e rilascia: tiro salvezza di ${t('attr.' + key)} · click sul bonus: competenza`}
+                        title={tsMancante ? `${tsMancante.testo} (clicca per tirare, clicca sul pallino per impostare)` : `Tieni premuto e rilascia: tiro salvezza di ${t('attr.' + key)} · click sul pallino: competenza`}
                         onRoll={() => lanciaD20(`Tiro salvezza: ${t('attr.' + key)}`, bonusTS, { tipoTiro: 'salvezza', carattKey: key })}
                       >
-                        {/* Niente cerchietto di competenza (v4.140.5): resta lo
-                            spazio (16px) che tiene la colonna dei bonus allineata
-                            al modificatore in testata; la competenza si imposta
-                            cliccando sul bonus. Il dato resta nella scheda. */}
-                        <span aria-hidden="true" style={{ width: 16, flexShrink: 0 }} />
-                        <strong
-                          style={{ width: 26, flexShrink: 0, textAlign: 'center', cursor: 'pointer' }}
-                          title={tr('Clic: imposta/togli la competenza', 'Click: toggle proficiency')}
+                        <span
+                          style={styles.dot(scheda.tiriSalvezza[key] ? 1 : 0)}
                           onPointerDown={(e) => e.stopPropagation()}
                           onClick={(e) => {
                             e.stopPropagation();
                             aggiorna({ tiriSalvezza: { ...scheda.tiriSalvezza, [key]: !scheda.tiriSalvezza[key] } });
                           }}
+                        >
+                          {scheda.tiriSalvezza[key] ? '●' : '○'}
+                        </span>
+                        <strong
+                          style={{ width: 26, flexShrink: 0, textAlign: 'center', cursor: 'pointer' }}
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            lanciaD20(`Tiro salvezza: ${t('attr.' + key)}`, bonusTS, { tipoTiro: 'salvezza', carattKey: key });
+                          }}
+                          onDoubleClick={(e) => e.stopPropagation()}
                         >{conSegno(bonusTS)}</strong>
-                        <em className="skill-nome" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0, flex: 1 }}>{t('attr.tiro_salvezza')}</em>
+                        <em
+                          className="skill-nome"
+                          style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0, flex: 1, cursor: 'pointer' }}
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            lanciaD20(`Tiro salvezza: ${t('attr.' + key)}`, bonusTS, { tipoTiro: 'salvezza', carattKey: key });
+                          }}
+                          onDoubleClick={(e) => e.stopPropagation()}
+                          title={lingua === 'en' ? 'Click to roll the saving throw' : 'Clicca per tirare il tiro salvezza'}
+                        >{t('attr.tiro_salvezza')}</em>
                         {(() => {
                           const vInfoTs = trovaVantaggioTiroSalvezza(scheda, key);
                           if (!vInfoTs) return null;
@@ -12541,41 +12555,38 @@ export default function App() {
                           background: abMancante ? 'rgba(231,76,60,0.12)' : 'transparent',
                           padding: abMancante ? '2px 4px' : styles.skillRow(true).padding,
                         }}
-                        title={abMancante ? `${abMancante.testo} (clicca per tirare, clicca sul bonus per impostare)` : `Tieni premuto e rilascia: prova di ${t('skill.' + a.key)}${infoTooltip ? ` · ${infoTooltip}` : ''} · click sul bonus: niente → competenza → competenza di classe/razza (★) → Maestria/Expertise, doppia competenza (✦)`}
+                        title={abMancante ? `${abMancante.testo} (clicca per tirare, clicca sul pallino per impostare)` : `Tieni premuto e rilascia: prova di ${t('skill.' + a.key)}${infoTooltip ? ` · ${infoTooltip}` : ''} · click sul pallino: niente → competenza (●) → competenza di classe/razza (★) → Maestria/Expertise, doppia competenza (✦)`}
                         onRoll={() => lanciaD20(`${t('skill.' + a.key)}`, bonus, { tipoTiro: 'prova', modalitaForzata })}
                       >
-                        {liv >= 2 ? (
-                          <span
-                            style={styles.dot(liv)}
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              aggiorna({ abilita: { ...scheda.abilita, [a.key]: liv === 2 ? 3 : 0 } });
-                            }}
-                          >
-                            {liv === 3 ? '✦' : '★︎'}
-                          </span>
-                        ) : (
-                          <span aria-hidden="true" style={{ width: 16, flexShrink: 0 }} />
-                        )}
-                        <strong
-                          style={{ width: 26, flexShrink: 0, textAlign: 'center', cursor: 'pointer' }}
-                          title={tr('Clic: cambia competenza (niente → competenza → classe/razza → Maestria)', 'Click: cycle proficiency (none → proficient → class/race → Expertise)')}
+                        <span
+                          style={styles.dot(liv)}
                           onPointerDown={(e) => e.stopPropagation()}
                           onClick={(e) => {
                             e.stopPropagation();
                             aggiorna({ abilita: { ...scheda.abilita, [a.key]: liv === 0 ? 1 : liv === 1 ? 2 : liv === 2 ? 3 : 0 } });
                           }}
-                        >{conSegno(bonus)}</strong>
-                        <span
-                          className="skill-nome"
-                          style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0, flex: 1, cursor: 'help', textDecoration: 'underline dotted', textUnderlineOffset: 2 }}
+                        >
+                          {liv === 3 ? '✦' : liv === 2 ? '★\uFE0E' : liv === 1 ? '●' : '○'}
+                        </span>
+                        <strong
+                          style={{ width: 26, flexShrink: 0, textAlign: 'center', cursor: 'pointer' }}
                           onPointerDown={(e) => e.stopPropagation()}
                           onClick={(e) => {
                             e.stopPropagation();
-                            setModalAbilitaGuida(a.key);
+                            lanciaD20(`${t('skill.' + a.key)}`, bonus, { tipoTiro: 'prova', modalitaForzata });
                           }}
-                          title={lingua === 'en' ? 'Click for 5e rules, reference DCs and tool synergies' : 'Clicca per regole 5e, CD di riferimento e sinergie con gli strumenti'}
+                          onDoubleClick={(e) => e.stopPropagation()}
+                        >{conSegno(bonus)}</strong>
+                        <span
+                          className="skill-nome"
+                          style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0, flex: 1, cursor: 'pointer', textDecoration: 'underline dotted', textUnderlineOffset: 2 }}
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            lanciaD20(`${t('skill.' + a.key)}`, bonus, { tipoTiro: 'prova', modalitaForzata });
+                          }}
+                          onDoubleClick={(e) => e.stopPropagation()}
+                          title={lingua === 'en' ? 'Click to roll the check' : 'Clicca per tirare la prova'}
                         >{t('skill.' + a.key)}</span>
                         {siAnnullano ? (
                           <span
@@ -13282,7 +13293,7 @@ export default function App() {
               {/* Intestazione Combattimento & Filtri Armi / Incantesimi Offensivi */}
               <div className="sottosezione-titolo" style={{ display: 'grid', gridTemplateColumns: 'minmax(28px, 1fr) auto minmax(28px, 1fr)', alignItems: 'center', columnGap: 6, marginTop: 18, marginBottom: 8 }}>
                 <div style={{ justifySelf: 'start' }} />
-                <h3 style={{ ...styles.panelTitle, margin: 0, padding: 0, color: C.ink, textAlign: 'center', justifySelf: 'center', fontSize: 20, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+                <h3 style={{ ...styles.titoloSottosezione }}>
                   {t('combat.titolo')}
                 </h3>
                 <div style={{ justifySelf: 'end', display: 'inline-flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -13648,7 +13659,7 @@ export default function App() {
                         {cat !== 'Azione' && (
                           <div className="sottosezione-titolo" style={{ display: 'grid', gridTemplateColumns: 'minmax(28px, 1fr) auto minmax(28px, 1fr)', alignItems: 'center', columnGap: 6, marginTop: 18, marginBottom: 8 }}>
                             <div />
-                            <h3 style={{ ...styles.panelTitle, margin: 0, padding: 0, color: C.ink, textAlign: 'center', justifySelf: 'center', fontSize: 20, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+                            <h3 style={{ ...styles.titoloSottosezione }}>
                               {cat === 'Bonus' ? t('combat.azioni_bonus') : t('combat.reazioni')}
                             </h3>
                             {/* I chip della reazione vanno su una riga propria sotto il titolo:
@@ -13976,7 +13987,7 @@ export default function App() {
                                         className="attacco-nome"
                                         onClick={apriInfoReazione}
                                         title={castBloccato ? tr('Equipaggia un focus per lanciare questo incantesimo', 'Equip a focus to cast this spell') : undefined}
-                                        style={{ background: 'transparent', border: 0, padding: 0, fontSize: 13, fontWeight: 700, color: C.ink, cursor: 'help', textAlign: 'left', textDecoration: 'underline dotted', textUnderlineOffset: 3, textDecorationColor: C.inkDim, minWidth: 0 }}
+                                        style={{ background: 'transparent', border: 0, padding: 0, fontWeight: 700, color: C.ink, cursor: 'help', textAlign: 'left', textDecoration: 'underline dotted', textUnderlineOffset: 3, textDecorationColor: C.inkDim, minWidth: 0 }}
                                       >{traduciDato(cleanNome) || cleanNome}</button>
                                       {a.isBestia && (
                                         <span
@@ -14051,7 +14062,7 @@ export default function App() {
                                       if (isConc) partiAz.push(lingua === 'en' ? 'Concentration' : 'Concentrazione');
                                       if (isRituale) partiAz.push(lingua === 'en' ? 'Ritual' : 'Rituale');
                                       if (!partiAz.length) return null;
-                                      return <div className="attacchi-riassunto" style={{ fontSize: 12, lineHeight: 1.35, color: C.inkDim, marginTop: 2 }}>{partiAz.join(' \u00b7 ')}</div>;
+                                      return <div className="attacchi-riassunto" style={{ fontSize: 11, lineHeight: 1.35, color: C.inkDim, marginTop: 2 }}>{partiAz.join(' \u00b7 ')}</div>;
                                     })()}
                                     </div>
                                   </td>
@@ -15715,7 +15726,7 @@ export default function App() {
                           </span>
                         )}
                       </div>
-                      <h3 style={{ ...styles.panelTitle, margin: 0, padding: 0, color: C.ink, textAlign: 'center', justifySelf: 'center', fontSize: 20, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+                      <h3 style={{ ...styles.titoloSottosezione }}>
                         {t('spell.trucchetti')}
                       </h3>
                       <div style={{ justifySelf: 'end', display: 'inline-flex', alignItems: 'center', gap: 6 }} onClick={(e) => e.stopPropagation()}>
@@ -15744,7 +15755,7 @@ export default function App() {
                     {maxLiv >= 1 && (
                       <div className="sottosezione-titolo" style={{ display: 'grid', gridTemplateColumns: 'minmax(28px, 1fr) auto minmax(28px, 1fr)', alignItems: 'center', columnGap: 6, marginTop: 18, marginBottom: 8 }}>
                         <div />
-                        <h3 style={{ ...styles.panelTitle, margin: 0, padding: 0, color: C.ink, textAlign: 'center', justifySelf: 'center', fontSize: 20, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+                        <h3 style={{ ...styles.titoloSottosezione }}>
                           {t('spell.incantesimi')}
                         </h3>
                         {/* Il conteggio "Preparati" è sceso nell'intestazione del 1° Livello qui

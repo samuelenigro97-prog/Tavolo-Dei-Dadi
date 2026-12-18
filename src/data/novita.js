@@ -5,6 +5,23 @@
 
 export const NOVITA = [
   {
+    versione: '4.140.8',
+    voci: {
+      it: [
+        'Di nuovo i tiri al click nelle abilità: clicca il nome o il bonus di un\'abilità (o di un tiro salvezza) e il dado parte, con l\'esito in barra; il cerchietto cambia solo la competenza, senza tirare. Il nome non apre più la guida dell\'abilità.',
+        'Via il bordo rosso dalla barra dei punti ferita: a PF bassi niente più alone rosso pulsante intorno alla barra — il bordo è quello neutro degli altri pannelli e il riempimento resta rosso come prima.',
+        'Tornano i cerchietti di competenza nelle carte caratteristica: il pallino è di nuovo a sinistra di abilità e tiri salvezza e si clicca per cambiare la competenza, come prima. Gli stati non cambiano: per Vaelion restano competenti solo Arcana, Medicina, Natura, Percezione e Religione.',
+        'Testi e numeri della scheda uniformati: nomi e dettagli delle righe di combattimento hanno lo stesso carattere e la stessa grandezza delle righe incantesimo; i valori dei pannelli (anche Modificatore, CD e Attacco incantesimi) sono a 22px come i punteggi delle caratteristiche; i titoli come AZIONI BONUS e REAZIONI condividono un unico stile a 20px.',
+      ],
+      en: [
+        'Ability rolls are click-to-roll again: click a skill (or saving throw) name or bonus and the die rolls, with the result in the top bar; the dot only changes proficiency, without rolling. The skill name no longer opens the ability guide.',
+        'The red border around the hit point bar is gone: at low HP there is no more pulsing red halo around the bar — the border is the neutral one used by the other panels, and the fill stays red as before.',
+        'Proficiency dots are back in the ability cards: the dot is again on the left of every skill and saving throw row, clickable to cycle proficiency as before. States are unchanged: Vaelion stays proficient only in Arcana, Medicine, Nature, Perception and Religion.',
+        'Sheet text and numbers unified: combat row names and details now match the spell rows in font and size; panel values (including spell Modifier, DC and Attack) are 22px like ability scores and modifiers; headings such as BONUS ACTIONS and REACTIONS share a single 20px style.',
+      ],
+    },
+  },
+  {
     versione: '4.140.7',
     voci: {
       it: [

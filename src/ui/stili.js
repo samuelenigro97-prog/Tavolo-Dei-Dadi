@@ -66,6 +66,23 @@ export const styles = {
     textTransform: 'uppercase',
     fontFamily: 'var(--font-title, inherit)',
   },
+  // Titolo di sottosezione (COMBATTIMENTO, AZIONI BONUS, REAZIONI, livelli
+  // incantesimo...): UN solo stile condiviso — 20px Pirata One — cosi le
+  // grandezze dei titoli equivalenti non possono piu divergere.
+  titoloSottosezione: {
+    margin: 0,
+    padding: 0,
+    color: C.ink,
+    textAlign: 'center',
+    justifySelf: 'center',
+    fontSize: 20,
+    fontWeight: 'bold',
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+    borderTop: 'none',
+    borderBottom: 'none',
+    fontFamily: 'var(--font-title, inherit)',
+  },
   // campo in stile modulo: valore su riga con etichetta sotto
   moduloLabel: {
     fontSize: 10,
@@ -308,8 +325,9 @@ export const styles = {
     fontFamily: 'var(--font-title, inherit)',
   },
   vitalValue: {
-    fontSize: 27,
-    fontWeight: 800,
+    fontSize: 22,
+    fontWeight: 700,
+    fontFamily: 'var(--font-body, Georgia, serif)',
     color: C.ink,
     display: 'flex',
     alignItems: 'baseline',
@@ -930,22 +948,6 @@ details.sezione[open] > *:not(summary) {
   animation: ispirazione-magica 2.2s ease-in-out infinite alternate !important;
 }
 
-/* Animazione Battito Cardiaco PF Critici */
-@keyframes battito-cardiaco-critico {
-  0%, 100% {
-    box-shadow: inset 0 2px 5px rgba(0,0,0,0.8), 0 0 6px rgba(198, 40, 40, 0.4);
-    border-color: #c62828;
-  }
-  50% {
-    box-shadow: inset 0 2px 5px rgba(0,0,0,0.8), 0 0 18px 4px rgba(229, 57, 53, 0.85), 0 0 28px rgba(255, 23, 68, 0.45);
-    border-color: #ff5252;
-    transform: scale(1.015);
-  }
-}
-.pf-barra-critica {
-  animation: battito-cardiaco-critico 1.4s ease-in-out infinite alternate !important;
-}
-
 /* Effetti visivi RPG Combat: Numeri Danno Fluttuanti & Critico Screen-Shake */
 @keyframes fluttua-numero-combat {
   0% {
@@ -1187,7 +1189,7 @@ tbody tr:hover, .riga-azione:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sezione, .profilo-sezione, .angolo-ornamento, .ispirazione-attiva-glow, .pf-barra-critica, .floating-combat-number, .critico-animato, .in-combattimento-glow, .badge-tiro:hover::after, .btn-danno-pillola:hover, .btn-cura-pillola:hover, .profilo-barra-vita::after, .ritratto-box, .ritratto-box::before, .blocco-car::before, details.sezione[open] > *:not(summary) {
+  .sezione, .profilo-sezione, .angolo-ornamento, .ispirazione-attiva-glow, .floating-combat-number, .critico-animato, .in-combattimento-glow, .badge-tiro:hover::after, .btn-danno-pillola:hover, .btn-cura-pillola:hover, .profilo-barra-vita::after, .ritratto-box, .ritratto-box::before, .blocco-car::before, details.sezione[open] > *:not(summary) {
     animation: none !important;
   }
 }
@@ -3429,8 +3431,6 @@ tbody tr:hover, .riga-azione:hover {
 /* Etichette piccole e funzionali in IM Fell English SC con Hellfire e
    Hellfire Notte; Pirata One resta solo ai titoli grandi (nome del
    personaggio, classe nel medaglione, titoli principali). */
-:root[data-preset="hellfire"] .sezione-titolo-testo,
-:root[data-preset="hellfire"][data-tema="scuro"] .sezione-titolo-testo,
 :root[data-preset="hellfire"] .car-header-label,
 :root[data-preset="hellfire"][data-tema="scuro"] .car-header-label,
 :root[data-preset="hellfire"] .vital-box > div:first-child,
