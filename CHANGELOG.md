@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.141.2] – 2026-12-20
+
+### Cambiato
+- **Luminescenza Underdark sulle parti colorate della scheda** (richiesta di Samuele sullo screenshot della 4.141.1: «Su questo tema puoi usare un effetto luminescenza anche nelle parti colorate della scheda?»): solo con il preset Underdark attivo (tema scuro, la notte perenne che il preset forza), le parti colorate brillano come organismi bioluminescenti, ognuna nel suo colore — alone esterno sui bordi delle card Caratteristiche (rosso Forza, verde Destrezza, arancio Costituzione, blu Intelligenza, viola Saggezza, rosa Carisma, dalla variabile `--car` già per-card) e sul modificatore grande; alone verde intorno alla barra dei Punti Ferita; alone a riposo sui pulsanti colorati Danno/Cura (pillole e bottoni Azioni); alone dorato più forte sui pallini di competenza accesi (nuova classe `pallino-acceso` messa dai due componenti pallino solo a competenza attiva); alone dorato lieve sui titoli di sezione e sulle etichette dei riquadri vitali, con una respirazione lentissima (6s) sui soli titoli di sezione. Parti non colorate invariate, altri temi invariati. Niente pulsazione sulle ombre dei riquadri: le ombre base sono `!important` e una keyframe su `box-shadow` verrebbe ignorata; la pulsazione sui titoli è spenta con animazioni statiche e `prefers-reduced-motion`.
+
 ## [4.141.1] – 2026-12-20
 
 ### Cambiato

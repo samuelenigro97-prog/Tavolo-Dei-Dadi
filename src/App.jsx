@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.141.1';
+const APP_VERSION = '4.141.2';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -12419,6 +12419,7 @@ export default function App() {
                         onRoll={(modo) => lanciaD20(`Tiro salvezza: ${t('attr.' + key)}`, bonusTS, { tipoTiro: 'salvezza', carattKey: key, modalitaGesto: modo })}
                       >
                         <span
+                          className={scheda.tiriSalvezza[key] ? 'pallino-acceso' : undefined}
                           style={styles.dot(scheda.tiriSalvezza[key] ? 1 : 0)}
                           onPointerDown={(e) => e.stopPropagation()}
                           onClick={(e) => {
@@ -12588,6 +12589,7 @@ export default function App() {
                         }}
                       >
                         <span
+                          className={liv > 0 ? 'pallino-acceso' : undefined}
                           style={styles.dot(liv)}
                           onPointerDown={(e) => e.stopPropagation()}
                           onClick={(e) => {

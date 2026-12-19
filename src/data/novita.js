@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.2',
+    voci: {
+      it: [
+        'Underdark ancora più vivo: con questa ambientazione le parti colorate della scheda brillano come funghi luminosi — i bordi delle Caratteristiche nel loro colore, la barra dei Punti Ferita in verde, i pulsanti Danno e Cura, i pallini di competenza accesi e i titoli delle sezioni con un alone dorato che respira piano.',
+      ],
+      en: [
+        'Underdark glows even more: with this setting the coloured parts of the sheet shine like luminous mushrooms — the Ability borders in their own colour, the Hit Points bar in green, the Damage and Heal buttons, lit proficiency dots and section titles with a golden halo that slowly breathes.',
+      ],
+    },
+  },
+  {
     versione: '4.141.1',
     voci: {
       it: [

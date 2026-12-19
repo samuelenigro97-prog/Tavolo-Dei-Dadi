@@ -3623,6 +3623,85 @@ tbody tr:hover, .riga-azione:hover {
   backdrop-filter: blur(14px) saturate(1.3);
 }
 
+/* ===== Underdark: luminescenza sulle parti colorate (v4.141.2) =====
+   Richiesta di Samuele: in questo tema anche le parti colorate della
+   scheda brillano come organismi bioluminescenti, ognuna nel suo
+   colore. Solo preset Underdark in tema scuro (la notte perenne che
+   il preset forza da solo): gli altri temi non cambiano, e le parti
+   non colorate (testi normali, fondi dei pannelli) restano come sono.
+   Niente pulsazione sulle ombre dei riquadri: le ombre base sono
+   !important e una keyframe su box-shadow verrebbe ignorata dal
+   browser; l'unica pulsazione, lentissima (6s) e appena percettibile,
+   e sul text-shadow dei titoli di sezione, spenta con le animazioni
+   statiche e con prefers-reduced-motion. */
+/* Card Caratteristiche: alone esterno nel colore della caratteristica
+   (--car, gia impostata per-card dalle regole .car-colore) e alone
+   anche sul modificatore grande. Al passaggio del cursore l'alone
+   cresce, come da regola base. */
+:root[data-preset="underdark"][data-tema="scuro"] .blocco-car.car-colore {
+  box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.45),
+              inset 0 1px 0 color-mix(in srgb, var(--car) 30%, transparent),
+              0 0 14px -2px color-mix(in srgb, var(--car) 45%, transparent),
+              0 0 34px -4px color-mix(in srgb, var(--car) 26%, transparent) !important;
+}
+:root[data-preset="underdark"][data-tema="scuro"] .blocco-car.car-colore:hover {
+  box-shadow: 0 7px 22px -2px color-mix(in srgb, var(--car) 48%, transparent),
+              inset 0 1px 0 color-mix(in srgb, var(--car) 42%, transparent),
+              inset 0 0 0 1px color-mix(in srgb, var(--car) 28%, transparent),
+              0 0 22px 0 color-mix(in srgb, var(--car) 55%, transparent),
+              0 0 48px -4px color-mix(in srgb, var(--car) 30%, transparent) !important;
+}
+:root[data-preset="underdark"][data-tema="scuro"] .blocco-car.car-colore .car-modificatore {
+  text-shadow: 0 0 12px color-mix(in srgb, var(--car) 60%, transparent);
+}
+/* Barra dei Punti Ferita: alone verde da fungo luminoso intorno alla
+   barra (l'ombra della barra e inline: serve !important). */
+:root[data-preset="underdark"][data-tema="scuro"] .profilo-barra-vita {
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.85), 0 2px 8px rgba(0, 0, 0, 0.35),
+              0 0 16px 1px rgba(46, 213, 115, 0.45),
+              0 0 38px 2px rgba(46, 213, 115, 0.20) !important;
+}
+/* Pulsanti colorati Danno/Cura (pillole nella barra PF e bottoni nelle
+   Azioni): alone a riposo nel loro colore; al passaggio del cursore
+   restano le regole base, gia piu forti. */
+:root[data-preset="underdark"][data-tema="scuro"] .btn-danno-pillola:not(:hover) {
+  box-shadow: 0 0 10px rgba(255, 59, 86, 0.38), inset 0 0 4px rgba(255, 59, 86, 0.15) !important;
+}
+:root[data-preset="underdark"][data-tema="scuro"] .btn-cura-pillola:not(:hover) {
+  box-shadow: 0 0 10px rgba(0, 230, 118, 0.38), inset 0 0 4px rgba(0, 230, 118, 0.15) !important;
+}
+:root[data-preset="underdark"][data-tema="scuro"] .btn-danno-azione:not(:hover) {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 12px rgba(255, 59, 86, 0.35), inset 0 0 6px rgba(255, 59, 86, 0.2) !important;
+}
+:root[data-preset="underdark"][data-tema="scuro"] .btn-cura-azione:not(:hover) {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 12px rgba(0, 230, 118, 0.35), inset 0 0 6px rgba(0, 230, 118, 0.2) !important;
+}
+/* Pallini di competenza accesi (●/★/✦: la classe .pallino-acceso la
+   mette il componente solo quando la competenza e attiva): alone
+   dorato piu forte di quello base. */
+:root[data-preset="underdark"][data-tema="scuro"] .pallino-acceso {
+  text-shadow: 0 0 7px color-mix(in srgb, var(--c-gold) 85%, transparent),
+               0 0 15px color-mix(in srgb, var(--c-gold) 45%, transparent) !important;
+}
+/* Titoli di sezione ed etichette dei riquadri vitali: alone dorato
+   lieve; sui titoli di sezione respira lentissimo (vedi nota sopra). */
+:root[data-preset="underdark"][data-tema="scuro"] .sezione-titolo-testo {
+  text-shadow: 0 0 10px color-mix(in srgb, var(--c-gold) 38%, transparent), 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+:root[data-preset="underdark"][data-tema="scuro"] .vital-box > div:first-child {
+  text-shadow: 0 0 9px color-mix(in srgb, var(--c-gold) 35%, transparent);
+}
+:root[data-preset="underdark"][data-tema="scuro"]:not([data-animazioni="statico"]) .sezione-titolo-testo {
+  animation: underdark-lume-titoli 6s ease-in-out infinite alternate;
+}
+@keyframes underdark-lume-titoli {
+  from { text-shadow: 0 0 8px color-mix(in srgb, var(--c-gold) 28%, transparent), 0 1px 6px rgba(0, 0, 0, 0.8); }
+  to { text-shadow: 0 0 14px color-mix(in srgb, var(--c-gold) 50%, transparent), 0 1px 6px rgba(0, 0, 0, 0.8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-preset="underdark"][data-tema="scuro"] .sezione-titolo-testo { animation: none !important; }
+}
+
 /* Azioni: i chip informativi (tempo, gittata, concentrazione, rituale)
    non si mostrano piu nella vista chiusa: i loro dati stanno nella riga
    riassuntiva sotto il nome. Restano i controlli funzionali (combo

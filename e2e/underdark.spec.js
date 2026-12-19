@@ -33,3 +33,42 @@ test('Underdark forza la notte, disattiva il tasto giorno/notte e ripristina il 
   await expect.poll(() => page.evaluate(() => localStorage.getItem('scheda-interattiva:tema-pre-underdark'))).toBeNull();
   await expect(page.locator('.barra-superiore-fissa button[disabled]').filter({ hasText: '🌙' })).toHaveCount(0);
 });
+
+test('Underdark: luminescenza sulle parti colorate della scheda (v4.141.2)', async ({ page }) => {
+  await apriScheda(page);
+  await page.evaluate(() => {
+    localStorage.setItem('scheda-interattiva:tema', 'scuro');
+    localStorage.setItem('scheda-interattiva:preset-colori', 'underdark');
+  });
+  await page.reload();
+  await chiudiMenuIniziale(page);
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.preset)).toBe('underdark');
+  // Card Caratteristiche: alone esterno nel colore della caratteristica,
+  // all'intensità Underdark (alpha 0.45; la regola base per tutti i temi
+  // si ferma a 0.18). Forza in scuro = #ff4757, Saggezza = #9b59b6.
+  const ombraForza = await page.locator('.blocco-car.car-forza').evaluate((el) => getComputedStyle(el).boxShadow);
+  expect(ombraForza).toContain('color(srgb 1 0.278431 0.341176 / 0.45)');
+  const ombraSaggezza = await page.locator('.blocco-car.car-saggezza').evaluate((el) => getComputedStyle(el).boxShadow);
+  expect(ombraSaggezza).toContain('color(srgb 0.607843 0.34902 0.713726 / 0.45)');
+  // Barra dei Punti Ferita: alone verde (46, 213, 115).
+  const ombraBarra = await page.locator('.profilo-barra-vita').evaluate((el) => getComputedStyle(el).boxShadow);
+  expect(ombraBarra).toContain('46, 213, 115');
+  // Pallini di competenza accesi: presenti e con alone (text-shadow non «none»).
+  const palliniAccesi = page.locator('.pallino-acceso');
+  await expect(palliniAccesi.first()).toBeAttached();
+  const alonePallino = await palliniAccesi.first().evaluate((el) => getComputedStyle(el).textShadow);
+  expect(alonePallino).not.toBe('none');
+  // Pulsanti Danno/Cura: alone a riposo nei loro colori, all'intensità
+  // Underdark (alpha 0.38; la regola base a riposo ha solo l'inset 0.15).
+  const ombraDanno = await page.locator('.btn-danno-pillola').first().evaluate((el) => getComputedStyle(el).boxShadow);
+  expect(ombraDanno).toContain('rgba(255, 59, 86, 0.38)');
+  const ombraCura = await page.locator('.btn-cura-pillola').first().evaluate((el) => getComputedStyle(el).boxShadow);
+  expect(ombraCura).toContain('rgba(0, 230, 118, 0.38)');
+  // Fuori dall'Underdark la luminescenza piena non c'è.
+  await page.evaluate(() => localStorage.setItem('scheda-interattiva:preset-colori', 'foresta'));
+  await page.reload();
+  await chiudiMenuIniziale(page);
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.preset)).toBe('foresta');
+  const ombraForzaFuori = await page.locator('.blocco-car.car-forza').evaluate((el) => getComputedStyle(el).boxShadow);
+  expect(ombraForzaFuori).not.toContain('color(srgb 1 0.278431 0.341176 / 0.45)');
+});
