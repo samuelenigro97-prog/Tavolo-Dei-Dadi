@@ -78,7 +78,7 @@ export const PRESET_COLORI = [
     // è attiva, l'app forza il tema su «scuro» e disattiva il tasto
     // giorno/notte (vedi effetto dedicato in App.jsx).
     id: 'underdark', nome: '🍄 Underdark', audio: 'dungeon',
-    sfondo: 'radial-gradient(55% 45% at 12% 100%, rgba(140,80,230,0.22), transparent 62%), radial-gradient(50% 45% at 55% 105%, rgba(30,190,180,0.16), transparent 62%), radial-gradient(55% 45% at 92% 100%, rgba(90,60,220,0.20), transparent 62%), radial-gradient(70% 40% at 50% -10%, rgba(40,60,140,0.14), transparent 65%)',
+    sfondo: 'radial-gradient(60% 50% at 50% 45%, rgba(110,70,220,0.14), transparent 65%), radial-gradient(70% 40% at 50% -10%, rgba(40,60,140,0.14), transparent 65%)',
     chiaro: { bg: '#04050a', panel: '#0a0d16', panelLight: '#11182a', border: '#26304d', ink: '#e6e2f2', inkDim: '#8f8ab0', gold: '#9a6ae0', goldDark: '#c09aff', title: '#c09aff' },
     scuro:  { bg: '#04050a', panel: '#0a0d16', panelLight: '#11182a', border: '#26304d', ink: '#e6e2f2', inkDim: '#8f8ab0', gold: '#9a6ae0', goldDark: '#c09aff', title: '#c09aff' },
   },

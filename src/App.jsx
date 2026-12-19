@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.141.0';
+const APP_VERSION = '4.141.1';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -4415,10 +4415,13 @@ export default function App() {
     const sfondoAmbiente = presetDati.sfondo || '';
     const baseUrl = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL) || '/';
     const idAmb = presetDati.id;
-    // L'Underdark non ha una foto: la sua scena (stalattiti e funghi
-    // luminosi) è un SVG disegnato nel codice, reso a parte (v4.141.0).
-    const conImmagine = idAmb && idAmb !== 'default' && idAmb !== 'underdark';
-    const veloAlpha = scuroEff ? 0.55 : 0.32;
+    // Underdark (v4.141.1): sfondo fotografico generato con AI
+    // (underdark-notte.jpg: corridoio di grotta su uno strapiombo, funghi luminosi, citta drow sul lago, nessuna figura) come gli
+    // altri preset con immagine; essendo notte perenne usa la -notte.
+    const conImmagine = idAmb && idAmb !== 'default';
+    // Underdark (v4.141.1): velo piu leggero, la sua immagine e gia
+    // scura al centro e deve respirare attraverso i pannelli traslucidi.
+    const veloAlpha = idAmb === 'underdark' ? 0.38 : (scuroEff ? 0.55 : 0.32);
     const veloColore = scuroEff ? `rgba(0,0,0,${veloAlpha})` : `rgba(14,11,8,${veloAlpha})`;
     const velo = conImmagine
       ? `linear-gradient(${veloColore}, ${veloColore})`
@@ -7958,50 +7961,7 @@ export default function App() {
     <div className="app-shell" style={styles.app}>
       <div id="ambient-bg-layer" aria-hidden="true" style={{ ...styles.ambientBg, background: ambientBackgroundStyle }} />
       {presetColori === 'hellfire' && <div className="hellfire-braci" aria-hidden="true" />}
-      {underdarkAttivo && (
-        <svg className="sfondo-underdark" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <radialGradient id="ud-glow-viola" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#8b46ff" stopOpacity="0.55" />
-              <stop offset="100%" stopColor="#8b46ff" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="ud-glow-teal" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#19d3c5" stopOpacity="0.5" />
-              <stop offset="100%" stopColor="#19d3c5" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          {/* Volta della grotta con stalattiti */}
-          <path d="M0,0 L1440,0 L1440,58 L1382,52 L1332,150 L1292,58 L1202,68 L1152,192 L1102,64 L1002,78 L952,142 L902,68 L822,84 L772,212 L722,74 L642,88 L592,152 L542,78 L462,94 L412,182 L362,84 L282,98 L232,142 L182,88 L102,104 L62,162 L32,94 L0,108 Z" fill="#03040a" opacity="0.92" />
-          <path d="M0,0 L1440,0 L1440,30 L1340,26 L1300,84 L1250,28 L1160,36 L1120,110 L1060,32 L960,40 L920,88 L860,34 L780,44 L740,120 L690,36 L610,46 L570,92 L520,38 L440,48 L400,104 L350,42 L270,52 L225,86 L180,44 L95,54 L55,92 L25,48 L0,58 Z" fill="#05070f" opacity="0.9" />
-          {/* Pavimento della caverna */}
-          <path d="M0,900 L0,806 L210,776 L430,798 L700,768 L980,802 L1210,778 L1440,808 L1440,900 Z" fill="#03040a" opacity="0.95" />
-          {/* Funghi luminosi: aloni, gambi e cappelli */}
-          <ellipse cx="215" cy="800" rx="150" ry="70" fill="url(#ud-glow-viola)" />
-          <ellipse cx="735" cy="815" rx="170" ry="75" fill="url(#ud-glow-teal)" />
-          <ellipse cx="1235" cy="800" rx="150" ry="70" fill="url(#ud-glow-viola)" />
-          <g>
-            <path d="M205,806 L212,748 L224,748 L228,806 Z" fill="#2a2140" />
-            <path d="M168,752 Q217,700 266,752 Q217,766 168,752 Z" fill="#8b46ff" />
-            <circle cx="196" cy="736" r="5" fill="#d9c2ff" /><circle cx="228" cy="730" r="4" fill="#d9c2ff" /><circle cx="244" cy="744" r="3" fill="#d9c2ff" />
-            <path d="M258,808 L263,772 L272,772 L275,808 Z" fill="#2a2140" />
-            <path d="M238,774 Q267,742 296,774 Q267,784 238,774 Z" fill="#b07aff" />
-          </g>
-          <g>
-            <path d="M722,818 L730,742 L744,742 L750,818 Z" fill="#173a38" />
-            <path d="M668,748 Q737,676 806,748 Q737,764 668,748 Z" fill="#19d3c5" />
-            <circle cx="706" cy="722" r="6" fill="#d2fffa" /><circle cx="748" cy="712" r="4" fill="#d2fffa" /><circle cx="772" cy="734" r="3" fill="#d2fffa" />
-            <path d="M790,820 L796,780 L806,780 L810,820 Z" fill="#173a38" />
-            <path d="M768,782 Q800,748 832,782 Q800,792 768,782 Z" fill="#4fe0d2" />
-          </g>
-          <g>
-            <path d="M1224,806 L1231,750 L1243,750 L1247,806 Z" fill="#2a2140" />
-            <path d="M1188,754 Q1236,704 1284,754 Q1236,768 1188,754 Z" fill="#7a5cff" />
-            <circle cx="1216" cy="738" r="5" fill="#cfd6ff" /><circle cx="1252" cy="734" r="4" fill="#cfd6ff" />
-            <path d="M1150,810 L1155,778 L1164,778 L1167,810 Z" fill="#173a38" />
-            <path d="M1128,780 Q1158,750 1188,780 Q1158,790 1128,780 Z" fill="#19d3c5" />
-          </g>
-        </svg>
-      )}
+      
       {PARTICELLE_AMBIENTAZIONI[presetColori] && <div className={`sfondo-particelle particelle-${PARTICELLE_AMBIENTAZIONI[presetColori]}`} aria-hidden="true" />}
       <style>{GLOBAL_CSS}</style>
 

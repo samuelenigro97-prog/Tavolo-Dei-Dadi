@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.141.1] – 2026-12-20
+
+### Cambiato
+- **Sfondo Underdark vero, generato con AI** (cambio di rotta di Samuele sulla 4.141.0: «Ma che è sto schifo di sfondo..?» — la scena SVG era nero su nero e non si vedeva): ora l'ambientazione usa un'immagine generata (2048×1152, in `public/ambientazioni/underdark-notte.jpg`, stessa via degli altri preset fotografici), in **prima persona da un corridoio di grotta che si apre su uno strapiombo**: arco di roccia e stalattiti incorniciano i bordi, la soglia rocciosa cade a picco in primo piano e oltre si aprono l'enorme caverna, i funghi bioluminescenti viola/teal/ciano, il lago sotterraneo e in lontananza la città drow stile Menzoberranzan con le finestrelle viola riflesse sull'acqua. **Nessuna persona né silhouette** (precisazione di Samuele: la prima bozza coi drow è stata scartata). Centro volutamente scuro e calmo per la leggibilità. La scena SVG della 4.141.0 è stata rimossa. Job di generazione passato anche ad Antigravity via bridge sul Mac: la sua prima consegna (00:32) conteneva i drow del brief superato, quindi è stata scartata col nuovo brief; il job di correzione `tavolo-underdark-immagine-correzione-20261220` (niente persone, prima persona, stile allineato agli altri sfondi) era ancora in corso alla pubblicazione — se consegnerà di meglio, l'immagine si sostituisce in una patch successiva.
+- **Pannelli Underdark più traslucidi**: solo per questo preset i pannelli scendono al 46% con blur 14px e saturazione 1.3 (regola dedicata in `stili.js`; `!important` perché la sezione Profilo porta il fondo pieno inline), e il velo scuro sull'immagine scende da 0.55 a 0.38: la grotta e la città si intravedono anche dietro la scheda, testi invariati e leggibili. Spore luminose e notte perenne con tasto giorno/notte disattivato restano com'erano.
+
 ## [4.141.0] – 2026-12-19
 
 ### Aggiunto

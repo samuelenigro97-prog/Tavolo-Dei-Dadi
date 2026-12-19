@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.1',
+    voci: {
+      it: [
+        'Underdark con sfondo vero: un\u2019immagine generata con AI — sei in un corridoio di grotta che si apre su uno strapiombo, oltre il quale si vedono l\u2019enorme caverna, i funghi bioluminescenti e una città drow in lontananza sul lago. I pannelli sono più trasparenti e la grotta si intravede anche dietro la scheda.',
+      ],
+      en: [
+        'Underdark gets a real backdrop: an AI-generated image — you stand in a cave corridor opening onto a cliff, with the huge cavern, bioluminescent mushrooms and a drow city in the distance across the lake. Panels are more translucent, so the cavern shows through the sheet too.',
+      ],
+    },
+  },
+  {
     versione: '4.141.0',
     voci: {
       it: [

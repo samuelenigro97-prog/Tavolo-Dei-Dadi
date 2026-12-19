@@ -4,6 +4,7 @@ Dal rilascio 2.56 gli sfondi fotografici aggiornati sono immagini originali
 generate con OpenAI. Restano invariati Montagna e le varianti notturne di
 Mercato e Dungeon.
 Dalla 4.137.0 si aggiunge **hellfire** (tema Hellfire Club): cameretta da gioco anni '80 con poster di draghi rosso e verde, immagine originale generata con AI (dicembre 2026).
+Dalla 4.141.1 si aggiunge **underdark** (underdark.jpg / underdark-notte.jpg, la stessa immagine: notte perenne): corridoio di grotta in prima persona che si apre su uno strapiombo, enorme caverna con funghi bioluminescenti e città drow in lontananza sul lago, nessuna figura, immagine originale generata con AI (dicembre 2026).
 
 L'elenco seguente resta come archivio delle immagini usate nelle versioni precedenti.
 

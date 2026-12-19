@@ -3601,6 +3601,28 @@ tbody tr:hover, .riga-azione:hover {
   outline-offset: -1px;
 }
 
+/* ===== Underdark: pannelli piu traslucidi (v4.141.1) =====
+   Solo per questo preset i pannelli scendono al 46% con blur forte,
+   cosi la grotta e i funghi luminosi si intravedono anche dietro la
+   scheda. L'inchiostro e quasi bianco (#e6e2f2) e la scena dietro,
+   sfocata a 14px, resta scura: il contrasto del testo principale
+   resta alto (caso peggiore sui bagliori dei funghi ~8:1). */
+:root[data-preset="underdark"][data-tema="scuro"] .sezione,
+:root[data-preset="underdark"][data-tema="scuro"] .profilo-sezione {
+  /* !important: la sezione Profilo porta il fondo pieno inline
+     (styles.panel) e senza perderebbe contro lo stile inline. */
+  background: color-mix(in srgb, var(--c-panel) 46%, transparent) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+:root[data-preset="underdark"][data-tema="scuro"] .blocco-car,
+:root[data-preset="underdark"][data-tema="scuro"] .riquadro-pf,
+:root[data-preset="underdark"][data-tema="scuro"] .vital-box {
+  background: color-mix(in srgb, var(--c-panel) 46%, transparent) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+
 /* Azioni: i chip informativi (tempo, gittata, concentrazione, rituale)
    non si mostrano piu nella vista chiusa: i loro dati stanno nella riga
    riassuntiva sotto il nome. Restano i controlli funzionali (combo
@@ -3642,12 +3664,6 @@ tbody tr:hover, .riga-azione:hover {
    Spente con le animazioni statiche e con prefers-reduced-motion. */
 .sfondo-particelle {
   position: fixed; inset: 0; z-index: -1; pointer-events: none; background-repeat: repeat;
-}
-/* Scena Underdark (v4.141.0): SVG nel codice (volta con stalattiti,
-   pavimento di grotta, funghi luminosi viola/teal) a tutto schermo,
-   sopra il livello ambientale e sotto i pannelli. */
-.sfondo-underdark {
-  position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;
 }
 .particelle-braci {
   opacity: 0.45; background-size: 220px 220px;
