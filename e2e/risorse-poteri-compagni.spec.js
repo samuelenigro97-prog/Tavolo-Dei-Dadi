@@ -286,19 +286,20 @@ test('il riquadro Poteri non c\'è senza il manuale Araldi; il manuale si accend
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('scheda-interattiva:manuali') || '{}').araldi)).toBe(false);
 });
 
-test('aprendo un personaggio Competenze e Risorse sono aperte; Poteri parte chiusa e poi ricorda la scelta (v4.106.0)', async ({ page }) => {
+test('aprendo un personaggio le Competenze sono sempre chiuse e le Risorse aperte; Poteri parte chiusa e poi ricorda la scelta (v4.106.0, Competenze chiuse da v4.141.0)', async ({ page }) => {
   await apriScheda(page);
   await page.evaluate(() => {
     const m = JSON.parse(localStorage.getItem('scheda-interattiva:manuali') || '{}');
     localStorage.setItem('scheda-interattiva:manuali', JSON.stringify({ ...m, araldi: true }));
     const r = JSON.parse(localStorage.getItem('scheda-interattiva:v1'));
     const pg = r.personaggi[r.attivo];
-    pg.sezioniAperte = { addestramento: false, risorse: false };
+    pg.sezioniAperte = { addestramento: true, risorse: false };
     localStorage.setItem('scheda-interattiva:v1', JSON.stringify(r));
   });
   await apriScheda(page);
   const aperte = () => page.evaluate(() => { const r = JSON.parse(localStorage.getItem('scheda-interattiva:v1')); return r.personaggi[r.attivo].sezioniAperte || {}; });
-  await expect.poll(async () => { const a = await aperte(); return `${a.addestramento}/${a.risorse}`; }).toBe('true/true');
+  // Competenze: anche se salvate aperte, all'apertura tornano chiuse (v4.141.0).
+  await expect.poll(async () => { const a = await aperte(); return `${a.addestramento}/${a.risorse}`; }).toBe('false/true');
   // Poteri: chiusa di base (nessun valore salvato), poi apri e ricorda.
   expect((await aperte()).poteriRisorse).toBeUndefined();
   await expect(page.getByTestId('poteri-risorse')).toBeHidden();

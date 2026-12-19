@@ -120,23 +120,23 @@ export const styles = {
     clipPath: 'polygon(0% 0%, 100% 0%, 100% 62%, 50% 100%, 0% 62%)',
     border: `1px solid ${C.border}`,
   },
-  // Barra del tiro (v4.140.5; layout corretto in v4.140.13): seconda riga
-  // DENTRO la barra superiore, stesso contenitore — niente sfondo/bordo/
-  // ombra/backdrop propri (sono quelli della barra). Contenuto in
-  // ORIZZONTALE, allineato a SINISTRA sotto il logo «Tavolo dei Dadi» e
-  // disteso sulla larghezza della barra: dado, etichetta ed esito sulla
-  // stessa riga — mai impilati e centrati in mezzo alla barra (errore
-  // della v4.140.12, segnalato da Samuele con screenshot).
+  // Barra del tiro (v4.140.5; layout v4.140.13; OVERLAY in v4.141.0):
+  // resta figlia della barra superiore e in ORIZZONTALE, allineata a
+  // SINISTRA sotto il logo «Tavolo dei Dadi» — dado, etichetta ed esito
+  // sulla stessa riga — ma NON è più una riga nel flusso: è posizionata
+  // in assoluto sotto la barra (vedi .barra-tiro in GLOBAL_CSS), così
+  // quando appare/scompare nessun elemento della scheda si sposta e i
+  // click sulle abilità non vanno a vuoto. Un poco più corta di prima:
+  // rientrata ai lati e più compatta in altezza (padding ridotto).
   rollBar: {
     display: 'flex',
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'flex-start',
-    gap: '4px 12px',
-    width: '100%',
+    gap: '4px 10px',
     boxSizing: 'border-box',
-    padding: '3px 8px 5px',
+    padding: '2px 8px 3px',
   },
   dado: (rolling, crit, fumble, facce = 20) => {
     let clipPath = 'polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%)'; // default d20 hexagon
@@ -2495,11 +2495,31 @@ tbody tr:hover, .riga-azione:hover {
 @media (prefers-reduced-motion: reduce) {
   :root[data-barra-a-scomparsa="si"] .combat-tracker-fisso { transition: none !important; }
 }
-/* Esito del tiro DENTRO la barra superiore (v4.140.5): il banner e' la
-   seconda riga della barra stessa — stesso contenitore, stesso sfondo,
-   stesso bordo esterno, stessa ombra. Qui resta solo la comparsa morbida:
-   niente position sticky, sfondo, bordo, ombra o margini negativi propri. */
+/* Esito del tiro: OVERLAY sotto la barra superiore (v4.141.0, richiesta
+   di Samuele: «quando si abbassa non deve scendere tutto lo schermo, è
+   come se apparisse sopra»). Prima era una seconda riga nel flusso della
+   barra (v4.140.5): apparendo allungava la barra sticky e spingeva giù
+   tutta la scheda, così le abilità si spostavano e il click per tirare
+   andava a vuoto o chiudeva il banner. Ora è assoluta, ancorata alla
+   barra (che resta il suo contenitore e la tiene aperta con :has),
+   appesa appena sotto con gli stessi sfondo/bordo/ombra della barra:
+   la scheda sotto NON si muove mai. Rientrata di 10px ai lati: un poco
+   più corta della barra. */
+.barra-superiore-fissa:has(.barra-tiro) {
+  overflow: visible !important;
+}
 .barra-tiro {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 10px;
+  right: 10px;
+  z-index: 30;
+  background: color-mix(in srgb, var(--c-panel) 96%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1.5px solid var(--c-bordo-barra, var(--c-border));
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.12);
   animation: tiro-in-barra 0.25s ease-out;
 }
 @keyframes tiro-in-barra {
@@ -3604,7 +3624,7 @@ tbody tr:hover, .riga-azione:hover {
     radial-gradient(2.4px 2.4px at 80px 190px, rgba(255, 185, 95, 0.7) 50%, rgba(255, 185, 95, 0) 52%),
     radial-gradient(1.6px 1.6px at 210px 230px, rgba(255, 125, 55, 0.8) 50%, rgba(255, 125, 55, 0) 52%),
     radial-gradient(2px 2px at 255px 70px, rgba(255, 165, 75, 0.7) 50%, rgba(255, 165, 75, 0) 52%);
-  background-size: 300px 300px; background-repeat: repeat;
+  background-size: 220px 220px; background-repeat: repeat;
 }
 :root:not([data-animazioni="statico"]) .hellfire-braci {
   animation: braci-salgono 8s linear infinite, braci-luce 3.4s ease-in-out infinite alternate;
@@ -3623,88 +3643,149 @@ tbody tr:hover, .riga-azione:hover {
 .sfondo-particelle {
   position: fixed; inset: 0; z-index: -1; pointer-events: none; background-repeat: repeat;
 }
+/* Scena Underdark (v4.141.0): SVG nel codice (volta con stalattiti,
+   pavimento di grotta, funghi luminosi viola/teal) a tutto schermo,
+   sopra il livello ambientale e sotto i pannelli. */
+.sfondo-underdark {
+  position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;
+}
 .particelle-braci {
-  opacity: 0.45; background-size: 300px 300px;
+  opacity: 0.45; background-size: 220px 220px;
   background-image:
     radial-gradient(2px 2px at 24px 40px, rgba(255, 150, 60, 0.85) 50%, rgba(255, 150, 60, 0) 52%),
     radial-gradient(1.6px 1.6px at 140px 110px, rgba(255, 110, 45, 0.8) 50%, rgba(255, 110, 45, 0) 52%),
     radial-gradient(2.4px 2.4px at 80px 190px, rgba(255, 185, 95, 0.7) 50%, rgba(255, 185, 95, 0) 52%),
     radial-gradient(1.6px 1.6px at 210px 230px, rgba(255, 125, 55, 0.8) 50%, rgba(255, 125, 55, 0) 52%),
-    radial-gradient(2px 2px at 255px 70px, rgba(255, 165, 75, 0.7) 50%, rgba(255, 165, 75, 0) 52%);
+    radial-gradient(2px 2px at 255px 70px, rgba(255, 165, 75, 0.7) 50%, rgba(255, 165, 75, 0) 52%,
+    radial-gradient(1.7px 1.7px at 60px 30px, rgba(255, 150, 60, 0.8) 50%, rgba(255, 150, 60, 0) 52%),
+    radial-gradient(1.7px 1.7px at 155px 205px, rgba(255, 150, 60, 0.8) 50%, rgba(255, 150, 60, 0) 52%),
+    radial-gradient(1.7px 1.7px at 205px 150px, rgba(255, 150, 60, 0.8) 50%, rgba(255, 150, 60, 0) 52%),
+    radial-gradient(1.7px 1.7px at 275px 95px, rgba(255, 150, 60, 0.8) 50%, rgba(255, 150, 60, 0) 52%);
 }
 .particelle-polvere {
-  opacity: 0.35; background-size: 300px 300px;
+  opacity: 0.35; background-size: 220px 220px;
   background-image:
     radial-gradient(1.6px 1.6px at 30px 60px, rgba(235, 215, 175, 0.8) 50%, rgba(235, 215, 175, 0) 52%),
     radial-gradient(1.2px 1.2px at 120px 150px, rgba(235, 215, 175, 0.7) 50%, rgba(235, 215, 175, 0) 52%),
     radial-gradient(1.8px 1.8px at 200px 90px, rgba(235, 215, 175, 0.75) 50%, rgba(235, 215, 175, 0) 52%),
     radial-gradient(1.2px 1.2px at 260px 210px, rgba(235, 215, 175, 0.7) 50%, rgba(235, 215, 175, 0) 52%),
-    radial-gradient(1.5px 1.5px at 90px 250px, rgba(235, 215, 175, 0.75) 50%, rgba(235, 215, 175, 0) 52%);
+    radial-gradient(1.5px 1.5px at 90px 250px, rgba(235, 215, 175, 0.75) 50%, rgba(235, 215, 175, 0) 52%,
+    radial-gradient(1.7px 1.7px at 60px 30px, rgba(235, 215, 175, 0.8) 50%, rgba(235, 215, 175, 0) 52%),
+    radial-gradient(1.7px 1.7px at 155px 205px, rgba(235, 215, 175, 0.8) 50%, rgba(235, 215, 175, 0) 52%),
+    radial-gradient(1.7px 1.7px at 205px 150px, rgba(235, 215, 175, 0.8) 50%, rgba(235, 215, 175, 0) 52%),
+    radial-gradient(1.7px 1.7px at 275px 95px, rgba(235, 215, 175, 0.8) 50%, rgba(235, 215, 175, 0) 52%);
 }
 .particelle-lucciole {
-  opacity: 0.55; background-size: 300px 300px;
+  opacity: 0.55; background-size: 220px 220px;
   background-image:
     radial-gradient(2px 2px at 40px 80px, rgba(190, 255, 130, 0.9) 50%, rgba(190, 255, 130, 0) 52%),
     radial-gradient(1.6px 1.6px at 150px 200px, rgba(255, 240, 150, 0.85) 50%, rgba(255, 240, 150, 0) 52%),
     radial-gradient(2.2px 2.2px at 230px 120px, rgba(170, 255, 120, 0.8) 50%, rgba(170, 255, 120, 0) 52%),
     radial-gradient(1.6px 1.6px at 90px 260px, rgba(255, 240, 150, 0.8) 50%, rgba(255, 240, 150, 0) 52%),
-    radial-gradient(2px 2px at 275px 40px, rgba(190, 255, 130, 0.85) 50%, rgba(190, 255, 130, 0) 52%);
+    radial-gradient(2px 2px at 275px 40px, rgba(190, 255, 130, 0.85) 50%, rgba(190, 255, 130, 0) 52%,
+    radial-gradient(1.7px 1.7px at 60px 30px, rgba(190, 255, 130, 0.8) 50%, rgba(190, 255, 130, 0) 52%),
+    radial-gradient(1.7px 1.7px at 155px 205px, rgba(190, 255, 130, 0.8) 50%, rgba(190, 255, 130, 0) 52%),
+    radial-gradient(1.7px 1.7px at 205px 150px, rgba(190, 255, 130, 0.8) 50%, rgba(190, 255, 130, 0) 52%),
+    radial-gradient(1.7px 1.7px at 275px 95px, rgba(190, 255, 130, 0.8) 50%, rgba(190, 255, 130, 0) 52%);
 }
 .particelle-spore {
-  opacity: 0.4; background-size: 300px 300px;
+  opacity: 0.4; background-size: 220px 220px;
   background-image:
     radial-gradient(2px 2px at 50px 100px, rgba(160, 220, 130, 0.8) 50%, rgba(160, 220, 130, 0) 52%),
     radial-gradient(1.6px 1.6px at 170px 60px, rgba(190, 230, 150, 0.75) 50%, rgba(190, 230, 150, 0) 52%),
     radial-gradient(2.4px 2.4px at 240px 180px, rgba(150, 210, 120, 0.7) 50%, rgba(150, 210, 120, 0) 52%),
     radial-gradient(1.6px 1.6px at 110px 230px, rgba(190, 230, 150, 0.75) 50%, rgba(190, 230, 150, 0) 52%),
-    radial-gradient(2px 2px at 285px 270px, rgba(160, 220, 130, 0.8) 50%, rgba(160, 220, 130, 0) 52%);
+    radial-gradient(2px 2px at 285px 270px, rgba(160, 220, 130, 0.8) 50%, rgba(160, 220, 130, 0) 52%,
+    radial-gradient(1.7px 1.7px at 60px 30px, rgba(160, 220, 130, 0.8) 50%, rgba(160, 220, 130, 0) 52%),
+    radial-gradient(1.7px 1.7px at 155px 205px, rgba(160, 220, 130, 0.8) 50%, rgba(160, 220, 130, 0) 52%),
+    radial-gradient(1.7px 1.7px at 205px 150px, rgba(160, 220, 130, 0.8) 50%, rgba(160, 220, 130, 0) 52%),
+    radial-gradient(1.7px 1.7px at 275px 95px, rgba(160, 220, 130, 0.8) 50%, rgba(160, 220, 130, 0) 52%);
 }
 .particelle-bolle {
-  opacity: 0.4; background-size: 300px 300px;
+  opacity: 0.4; background-size: 220px 220px;
   background-image:
     radial-gradient(2.2px 2.2px at 35px 120px, rgba(170, 235, 255, 0.85) 50%, rgba(170, 235, 255, 0) 52%),
     radial-gradient(1.6px 1.6px at 130px 40px, rgba(200, 245, 255, 0.8) 50%, rgba(200, 245, 255, 0) 52%),
     radial-gradient(2.6px 2.6px at 215px 200px, rgba(170, 235, 255, 0.75) 50%, rgba(170, 235, 255, 0) 52%),
     radial-gradient(1.6px 1.6px at 265px 90px, rgba(200, 245, 255, 0.8) 50%, rgba(200, 245, 255, 0) 52%),
-    radial-gradient(2px 2px at 95px 275px, rgba(170, 235, 255, 0.8) 50%, rgba(170, 235, 255, 0) 52%);
+    radial-gradient(2px 2px at 95px 275px, rgba(170, 235, 255, 0.8) 50%, rgba(170, 235, 255, 0) 52%,
+    radial-gradient(1.7px 1.7px at 60px 30px, rgba(170, 235, 255, 0.8) 50%, rgba(170, 235, 255, 0) 52%),
+    radial-gradient(1.7px 1.7px at 155px 205px, rgba(170, 235, 255, 0.8) 50%, rgba(170, 235, 255, 0) 52%),
+    radial-gradient(1.7px 1.7px at 205px 150px, rgba(170, 235, 255, 0.8) 50%, rgba(170, 235, 255, 0) 52%),
+    radial-gradient(1.7px 1.7px at 275px 95px, rgba(170, 235, 255, 0.8) 50%, rgba(170, 235, 255, 0) 52%);
 }
 .particelle-neve {
-  opacity: 0.55; background-size: 300px 300px;
+  opacity: 0.55; background-size: 220px 220px;
   background-image:
     radial-gradient(2.2px 2.2px at 25px 30px, rgba(255, 255, 255, 0.9) 50%, rgba(255, 255, 255, 0) 52%),
     radial-gradient(1.6px 1.6px at 110px 130px, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0) 52%),
     radial-gradient(2.6px 2.6px at 190px 70px, rgba(255, 255, 255, 0.9) 50%, rgba(255, 255, 255, 0) 52%),
     radial-gradient(1.6px 1.6px at 250px 190px, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0) 52%),
     radial-gradient(2px 2px at 70px 240px, rgba(255, 255, 255, 0.9) 50%, rgba(255, 255, 255, 0) 52%),
-    radial-gradient(1.8px 1.8px at 285px 285px, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0) 52%);
+    radial-gradient(1.8px 1.8px at 285px 285px, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0) 52%,
+    radial-gradient(1.7px 1.7px at 60px 30px, rgba(255, 255, 255, 0.8) 50%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(1.7px 1.7px at 155px 205px, rgba(255, 255, 255, 0.8) 50%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(1.7px 1.7px at 205px 150px, rgba(255, 255, 255, 0.8) 50%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(1.7px 1.7px at 275px 95px, rgba(255, 255, 255, 0.8) 50%, rgba(255, 255, 255, 0) 52%);
 }
 .particelle-sabbia {
-  opacity: 0.4; background-size: 300px 300px;
+  opacity: 0.4; background-size: 220px 220px;
   background-image:
     radial-gradient(1.8px 1.8px at 20px 90px, rgba(230, 195, 110, 0.85) 50%, rgba(230, 195, 110, 0) 52%),
     radial-gradient(1.3px 1.3px at 100px 170px, rgba(230, 195, 110, 0.8) 50%, rgba(230, 195, 110, 0) 52%),
     radial-gradient(2px 2px at 180px 50px, rgba(240, 210, 130, 0.8) 50%, rgba(240, 210, 130, 0) 52%),
     radial-gradient(1.3px 1.3px at 240px 230px, rgba(230, 195, 110, 0.8) 50%, rgba(230, 195, 110, 0) 52%),
-    radial-gradient(1.6px 1.6px at 285px 140px, rgba(240, 210, 130, 0.85) 50%, rgba(240, 210, 130, 0) 52%);
+    radial-gradient(1.6px 1.6px at 285px 140px, rgba(240, 210, 130, 0.85) 50%, rgba(240, 210, 130, 0) 52%,
+    radial-gradient(1.7px 1.7px at 60px 30px, rgba(230, 195, 110, 0.8) 50%, rgba(230, 195, 110, 0) 52%),
+    radial-gradient(1.7px 1.7px at 155px 205px, rgba(230, 195, 110, 0.8) 50%, rgba(230, 195, 110, 0) 52%),
+    radial-gradient(1.7px 1.7px at 205px 150px, rgba(230, 195, 110, 0.8) 50%, rgba(230, 195, 110, 0) 52%),
+    radial-gradient(1.7px 1.7px at 275px 95px, rgba(230, 195, 110, 0.8) 50%, rgba(230, 195, 110, 0) 52%);
 }
 .particelle-pioggia {
-  opacity: 0.35; background-size: 120px 300px;
+  opacity: 0.35; background-size: 100px 220px;
   background-image:
     radial-gradient(1px 7px at 15px 40px, rgba(190, 215, 245, 0.85) 50%, rgba(190, 215, 245, 0) 52%),
     radial-gradient(1px 6px at 55px 150px, rgba(190, 215, 245, 0.8) 50%, rgba(190, 215, 245, 0) 52%),
     radial-gradient(1px 7px at 95px 90px, rgba(190, 215, 245, 0.85) 50%, rgba(190, 215, 245, 0) 52%),
     radial-gradient(1px 6px at 35px 230px, rgba(190, 215, 245, 0.8) 50%, rgba(190, 215, 245, 0) 52%),
-    radial-gradient(1px 7px at 110px 265px, rgba(190, 215, 245, 0.85) 50%, rgba(190, 215, 245, 0) 52%);
+    radial-gradient(1px 7px at 110px 265px, rgba(190, 215, 245, 0.85) 50%, rgba(190, 215, 245, 0) 52%,
+    radial-gradient(1.7px 1.7px at 60px 30px, rgba(190, 215, 245, 0.8) 50%, rgba(190, 215, 245, 0) 52%),
+    radial-gradient(1.7px 1.7px at 155px 205px, rgba(190, 215, 245, 0.8) 50%, rgba(190, 215, 245, 0) 52%),
+    radial-gradient(1.7px 1.7px at 205px 150px, rgba(190, 215, 245, 0.8) 50%, rgba(190, 215, 245, 0) 52%),
+    radial-gradient(1.7px 1.7px at 275px 95px, rgba(190, 215, 245, 0.8) 50%, rgba(190, 215, 245, 0) 52%);
 }
 .particelle-arcane {
-  opacity: 0.5; background-size: 300px 300px;
+  opacity: 0.5; background-size: 220px 220px;
   background-image:
     radial-gradient(2px 2px at 45px 70px, rgba(200, 150, 255, 0.9) 50%, rgba(200, 150, 255, 0) 52%),
     radial-gradient(1.6px 1.6px at 145px 170px, rgba(170, 110, 255, 0.85) 50%, rgba(170, 110, 255, 0) 52%),
     radial-gradient(2.4px 2.4px at 225px 100px, rgba(215, 170, 255, 0.8) 50%, rgba(215, 170, 255, 0) 52%),
     radial-gradient(1.6px 1.6px at 105px 255px, rgba(170, 110, 255, 0.85) 50%, rgba(170, 110, 255, 0) 52%),
-    radial-gradient(2px 2px at 270px 215px, rgba(200, 150, 255, 0.9) 50%, rgba(200, 150, 255, 0) 52%);
+    radial-gradient(2px 2px at 270px 215px, rgba(200, 150, 255, 0.9) 50%, rgba(200, 150, 255, 0) 52%,
+    radial-gradient(1.7px 1.7px at 60px 30px, rgba(200, 150, 255, 0.8) 50%, rgba(200, 150, 255, 0) 52%),
+    radial-gradient(1.7px 1.7px at 155px 205px, rgba(200, 150, 255, 0.8) 50%, rgba(200, 150, 255, 0) 52%),
+    radial-gradient(1.7px 1.7px at 205px 150px, rgba(200, 150, 255, 0.8) 50%, rgba(200, 150, 255, 0) 52%),
+    radial-gradient(1.7px 1.7px at 275px 95px, rgba(200, 150, 255, 0.8) 50%, rgba(200, 150, 255, 0) 52%);
 }
+.particelle-spore-luminose {
+  /* Spore dell'Underdark (v4.141.0): più dense delle altre, bagliori
+     viola/teal/ciano come i funghi luminosi dello sfondo. */
+  opacity: 0.65; background-size: 220px 220px;
+  background-image:
+    radial-gradient(2.2px 2.2px at 30px 50px, rgba(190, 130, 255, 0.95) 50%, rgba(190, 130, 255, 0) 52%),
+    radial-gradient(1.8px 1.8px at 90px 130px, rgba(90, 240, 220, 0.9) 50%, rgba(90, 240, 220, 0) 52%),
+    radial-gradient(2.6px 2.6px at 150px 70px, rgba(120, 200, 255, 0.85) 50%, rgba(120, 200, 255, 0) 52%),
+    radial-gradient(1.8px 1.8px at 200px 180px, rgba(190, 130, 255, 0.9) 50%, rgba(190, 130, 255, 0) 52%),
+    radial-gradient(2.2px 2.2px at 55px 200px, rgba(90, 240, 220, 0.85) 50%, rgba(90, 240, 220, 0) 52%),
+    radial-gradient(1.8px 1.8px at 120px 260px, rgba(160, 110, 255, 0.9) 50%, rgba(160, 110, 255, 0) 52%),
+    radial-gradient(2.4px 2.4px at 185px 285px, rgba(120, 200, 255, 0.9) 50%, rgba(120, 200, 255, 0) 52%),
+    radial-gradient(1.8px 1.8px at 250px 40px, rgba(90, 240, 220, 0.9) 50%, rgba(90, 240, 220, 0) 52%),
+    radial-gradient(2px 2px at 275px 150px, rgba(190, 130, 255, 0.85) 50%, rgba(190, 130, 255, 0) 52%),
+    radial-gradient(1.8px 1.8px at 20px 290px, rgba(120, 200, 255, 0.85) 50%, rgba(120, 200, 255, 0) 52%),
+    radial-gradient(2px 2px at 230px 240px, rgba(160, 110, 255, 0.9) 50%, rgba(160, 110, 255, 0) 52%),
+    radial-gradient(1.8px 1.8px at 300px 300px, rgba(90, 240, 220, 0.85) 50%, rgba(90, 240, 220, 0) 52%);
+}
+:root:not([data-animazioni="statico"]) .particelle-spore-luminose { animation: particelle-sali 18s linear infinite, particelle-luce 3.6s ease-in-out infinite alternate; }
 :root:not([data-animazioni="statico"]) .particelle-braci { animation: particelle-sali 9s linear infinite, particelle-luce 3.4s ease-in-out infinite alternate; }
 :root:not([data-animazioni="statico"]) .particelle-polvere { animation: particelle-sali 26s linear infinite; }
 :root:not([data-animazioni="statico"]) .particelle-lucciole { animation: particelle-sali 19s linear infinite, particelle-luce 2.8s ease-in-out infinite alternate; }
@@ -3714,10 +3795,10 @@ tbody tr:hover, .riga-azione:hover {
 :root:not([data-animazioni="statico"]) .particelle-sabbia { animation: particelle-vento 7s linear infinite; }
 :root:not([data-animazioni="statico"]) .particelle-pioggia { animation: particelle-pioggia 0.9s linear infinite; }
 :root:not([data-animazioni="statico"]) .particelle-arcane { animation: particelle-sali 16s linear infinite, particelle-luce 3.8s ease-in-out infinite alternate; }
-@keyframes particelle-sali { from { background-position: 0 300px; } to { background-position: 0 0; } }
-@keyframes particelle-scendi { from { background-position: 0 0; } to { background-position: 0 300px; } }
-@keyframes particelle-vento { from { background-position: 0 0; } to { background-position: 300px 0; } }
-@keyframes particelle-pioggia { from { background-position: 0 0; } to { background-position: 120px 300px; } }
+@keyframes particelle-sali { from { background-position: 0 220px; } to { background-position: 0 0; } }
+@keyframes particelle-scendi { from { background-position: 0 0; } to { background-position: 0 220px; } }
+@keyframes particelle-vento { from { background-position: 0 0; } to { background-position: 220px 0; } }
+@keyframes particelle-pioggia { from { background-position: 0 0; } to { background-position: 100px 220px; } }
 @keyframes particelle-luce { from { opacity: 0.3; } to { opacity: 0.6; } }
 @media (prefers-reduced-motion: reduce) {
   .sfondo-particelle { animation: none !important; }

@@ -5,6 +5,23 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.0',
+    voci: {
+      it: [
+        'Nuova ambientazione «Underdark»: grotte enormi, funghi luminosi e spore fluttuanti. Lì sotto non c\u2019è il sole: il tema resta sulla notte e il tasto giorno/notte si disattiva da solo finché resti nell\u2019Underdark.',
+        'Esito dei tiri in overlay: il risultato appare sopra la scheda, appeso sotto la barra — la pagina non si sposta più quando tiri, e la barra è un poco più corta.',
+        'Più particelle in tutte le ambientazioni.',
+        'Le Competenze sotto l\u2019immagine del personaggio partono sempre chiuse quando apri la scheda.',
+      ],
+      en: [
+        'New «Underdark» setting: huge caverns, glowing mushrooms and floating spores. There is no sun down there: the theme stays on night and the day/night button disables itself while you remain in the Underdark.',
+        'Roll results as an overlay: the outcome now appears above the sheet, hanging below the bar — the page no longer shifts when you roll, and the bar is a little shorter.',
+        'More particles in every setting.',
+        'The Proficiencies section under the character portrait now always starts closed when you open the sheet.',
+      ],
+    },
+  },
+  {
     versione: '4.140.14',
     voci: {
       it: [

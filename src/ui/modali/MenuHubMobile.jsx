@@ -6,7 +6,7 @@ import { modificatore } from '../../rules/dadi.js';
 import { punteggioCaratteristica, calcolaStatoCombat } from '../../rules/scheda.js';
 import { RosaDeiVentiSvg } from '../componenti.jsx';
 
-export function MenuHubMobile({ APP_VERSION, aggiungiPgAlCombat, apriNotifiche, combat, controlliAttivi, daNotificare, eliminaPersonaggio, lingua, mappaAperta, mappaCampagna, mappaRef, mostraPannelloAudio, scheda, setBozzaCrea, setCloudStatus, setCombat, setLevelUpBozza, setLingua, setMappaAperta, setMostraCloud, setMostraCompendio, setMostraCrea, setMostraDadiModal, setMostraDiarioModal, setMostraLevelUp, setMostraMenu, setMostraMenuEsporta, setMostraMenuHubMobile, setMostraPannelloAudio, setMostraRosaVenti, setPosEsporta, setPosPannelloAudio, setSyncCodiceStatus, setTema, statoBgCloud, statoColoreCloud, statoGlowCloud, tema }) {
+export function MenuHubMobile({ APP_VERSION, aggiungiPgAlCombat, apriNotifiche, combat, controlliAttivi, daNotificare, eliminaPersonaggio, lingua, mappaAperta, mappaCampagna, mappaRef, mostraPannelloAudio, scheda, setBozzaCrea, setCloudStatus, setCombat, setLevelUpBozza, setLingua, setMappaAperta, setMostraCloud, setMostraCompendio, setMostraCrea, setMostraDadiModal, setMostraDiarioModal, setMostraLevelUp, setMostraMenu, setMostraMenuEsporta, setMostraMenuHubMobile, setMostraPannelloAudio, setMostraRosaVenti, setPosEsporta, setPosPannelloAudio, setSyncCodiceStatus, setTema, statoBgCloud, statoColoreCloud, statoGlowCloud, tema, underdarkAttivo }) {
   const statoCombat = calcolaStatoCombat(combat);
   return (
     <div
@@ -248,13 +248,15 @@ export function MenuHubMobile({ APP_VERSION, aggiungiPgAlCombat, apriNotifiche, 
     
             <button
               type="button"
-              style={{ ...styles.button, display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 8, padding: '10px 12px', fontSize: 13, fontWeight: 700, borderRadius: 8, background: C.panelLight, border: `1px solid ${C.border}`, color: C.ink }}
+              disabled={underdarkAttivo}
+              title={underdarkAttivo ? 'Nell\u2019Underdark non c\u2019è ciclo del sole' : undefined}
+              style={{ ...styles.button, display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 8, padding: '10px 12px', fontSize: 13, fontWeight: 700, borderRadius: 8, background: C.panelLight, border: `1px solid ${C.border}`, color: C.ink, ...(underdarkAttivo ? { opacity: 0.45, cursor: 'not-allowed', filter: 'grayscale(1)' } : {}) }}
               onClick={() => {
                 setTema(tema === 'auto' ? 'chiaro' : tema === 'chiaro' ? 'scuro' : 'auto');
               }}
             >
-              <span style={{ fontSize: 16 }}>{tema === 'auto' ? '🌗' : tema === 'chiaro' ? '☀️' : '🌙'}</span>
-              <span>{tema === 'auto' ? 'Tema: Auto' : tema === 'chiaro' ? 'Tema: Chiaro' : 'Tema: Scuro'}</span>
+              <span style={{ fontSize: 16 }}>{underdarkAttivo ? '🌙' : tema === 'auto' ? '🌗' : tema === 'chiaro' ? '☀️' : '🌙'}</span>
+              <span>{underdarkAttivo ? 'Tema: Notte (Underdark)' : tema === 'auto' ? 'Tema: Auto' : tema === 'chiaro' ? 'Tema: Chiaro' : 'Tema: Scuro'}</span>
             </button>
     
             <button

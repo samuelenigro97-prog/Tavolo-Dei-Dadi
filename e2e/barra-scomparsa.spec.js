@@ -28,12 +28,16 @@ test('la barra si nasconde e scende passando col cursore in cima allo schermo', 
   await expect.poll(fondo, { timeout: 4000 }).toBeLessThan(22);
 });
 
-test('banner del tiro tutt’uno con la barra (riga interna, v4.140.5), senza pulsante X e senza div vuoti: si chiude cliccandolo', async ({ page }) => {
+test('banner del tiro in overlay sotto la barra (v4.141.0), senza pulsante X e senza div vuoti: si chiude cliccandolo e la scheda non si sposta', async ({ page }) => {
   await apriScheda(page);
   const barra = page.locator('.barra-superiore-fissa');
+  // Posizione di un elemento della scheda PRIMA del tiro: con l'overlay
+  // non deve muoversi di un pixel quando il banner appare.
+  const sezione = page.locator('.profilo-sezione');
   // Tiro salvezza: doppio clic sulla riga del tiro salvezza (Rollable).
   const rigaTs = page.locator('.tirabile', { hasText: 'Tiro Salvezza' }).first();
   await rigaTs.scrollIntoViewIfNeeded();
+  const yPrima = (await sezione.boundingBox()).y;
   await rigaTs.dblclick();
   const banner = page.locator('.barra-tiro');
   await expect(banner).toBeVisible();
@@ -41,22 +45,25 @@ test('banner del tiro tutt’uno con la barra (riga interna, v4.140.5), senza pu
   // Niente pulsante X di chiusura.
   await expect(banner.getByTitle('Chiudi risultato tiro')).toHaveCount(0);
   await expect(banner.locator('button', { hasText: '✖' })).toHaveCount(0);
-  // Banner tutt'uno con la barra (v4.140.5): è una riga DENTRO la sezione
-  // della barra (suo figlio diretto), larga quanto l'interno della barra e
-  // contenuta nei suoi bordi — non un cartellino separato appeso sotto.
+  // Overlay (v4.141.0): resta figlio diretto della sezione della barra,
+  // ma è appeso SOTTO di essa, sopra la scheda: quasi largo quanto la
+  // barra (rientrato di poco: «poco poco più corto») e fuori dai suoi
+  // bordi inferiori, con sfondo/ombra propri da pannello sospeso.
   await expect(barra.locator(':scope > .barra-tiro')).toHaveCount(1);
   const boxBarra = await barra.boundingBox();
   const boxBanner = await banner.boundingBox();
   expect(boxBanner.width).toBeGreaterThan(boxBarra.width * 0.8);
-  expect(boxBanner.y).toBeGreaterThanOrEqual(boxBarra.y);
-  expect(boxBanner.y + boxBanner.height).toBeLessThanOrEqual(boxBarra.y + boxBarra.height + 1);
-  // Nessuno sfondo/ombra propri: quelli visibili sono della barra.
+  expect(boxBanner.width).toBeLessThan(boxBarra.width);
+  expect(boxBanner.y).toBeGreaterThanOrEqual(boxBarra.y + boxBarra.height - 1);
   const stileBanner = await banner.evaluate((el) => {
     const cs = getComputedStyle(el);
-    return { bg: cs.backgroundColor, shadow: cs.boxShadow };
+    return { bg: cs.backgroundColor, shadow: cs.boxShadow, position: cs.position };
   });
-  expect(stileBanner.bg).toBe('rgba(0, 0, 0, 0)');
-  expect(stileBanner.shadow).toBe('none');
+  expect(stileBanner.position).toBe('absolute');
+  expect(stileBanner.bg).not.toBe('rgba(0, 0, 0, 0)');
+  expect(stileBanner.shadow).not.toBe('none');
+  // La scheda sotto non si è spostata.
+  expect((await sezione.boundingBox()).y).toBe(yPrima);
   // Nessun div vuoto sotto la riga del risultato.
   const divVuoti = await banner.evaluate((el) => [...el.querySelectorAll('div')].filter((d) => d.children.length === 0 && !d.textContent.trim()).length);
   expect(divVuoti).toBe(0);
@@ -65,7 +72,7 @@ test('banner del tiro tutt’uno con la barra (riga interna, v4.140.5), senza pu
   await expect(page.locator('.barra-tiro')).toHaveCount(0);
 });
 
-test('con la barra a scomparsa, un tiro fa scendere la barra e l’esito si legge dentro la barra (v4.140.12, layout v4.140.13)', async ({ page }) => {
+test('con la barra a scomparsa, un tiro fa scendere la barra e l’esito si legge in overlay sotto la barra (v4.140.12, layout v4.140.13, overlay v4.141.0)', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
   await page.setViewportSize({ width: 1280, height: 800 });
   await apriScheda(page);
@@ -86,8 +93,8 @@ test('con la barra a scomparsa, un tiro fa scendere la barra e l’esito si legg
   expect(opacitaBanner).toBe(1);
   const boxBarra = await barra.boundingBox();
   const boxBanner = await banner.boundingBox();
-  expect(boxBanner.y).toBeGreaterThanOrEqual(boxBarra.y);
-  expect(boxBanner.y + boxBanner.height).toBeLessThanOrEqual(boxBarra.y + boxBarra.height + 1);
+  // Overlay (v4.141.0): il banner è appeso sotto la barra, sopra la scheda.
+  expect(boxBanner.y).toBeGreaterThanOrEqual(boxBarra.y + boxBarra.height - 1);
   // Layout (v4.140.13): striscia orizzontale sotto il logo — dado,
   // etichetta ed esito sulla STESSA riga, dal bordo sinistro della barra.
   const geometria = await banner.evaluate((el) => {

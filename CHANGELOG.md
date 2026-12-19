@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.141.0] – 2026-12-19
+
+### Aggiunto
+- **Nuova ambientazione «🍄 Underdark»** (richiesta di Samuele): grotte enormi, stalattiti e funghi luminosi bioluminescenti viola/teal/ciano — la scena è un **SVG disegnato nel codice** (volta della grotta, pavimento, tre gruppi di funghi con aloni luminosi) sopra i gradienti viola/teal del preset, palette viola notte con pannelli scuri leggibili, audio sotterraneo del Dungeon e **spore luminose fluttuanti** come particelle, più dense delle altre ambientazioni. **Niente ciclo del sole**: entrando nell'Underdark la modalità giorno/notte precedente viene salvata, il tema si forza su **notte** e il tasto giorno/notte (testata e menu mobile) si **disattiva** — grigio, non cliccabile, col tooltip «Nell'Underdark non c'è ciclo del sole»; uscendo dall'ambientazione il tasto si riattiva e la modalità salvata torna com'era.
+
+### Corretto
+- **Esito del tiro in overlay, la scheda non si sposta più** (segnalazione di Samuele con foto: il banner, come riga nel flusso della barra superiore, quando si apriva spingeva giù tutto lo schermo e le abilità cambiavano altezza, così il click per tirare andava a vuoto o chiudeva il banner): il banner resta figlio della barra superiore e in orizzontale sotto il logo (layout v4.140.13), ma ora è **posizionato in assoluto appena sotto la barra, sopra il contenuto** — appare come se si appoggiasse sopra, e nessun elemento della scheda si muove quando compare o scompare. È anche **un poco più corto**: rientrato di 10px ai lati e più compatto in altezza (padding ridotto, totale da 26 a 22px, nella scala tipografica chiusa). Sfondo, bordo e ombra sono quelli della barra, da pannello sospeso. Con la barra a scomparsa la barra continua a scendere da sola quando c'è un esito. Test e2e `barra-scomparsa` aggiornati: overlay sotto la barra, scheda ferma al pixel, niente X, chiusura al click.
+- **Competenze sempre chiuse all'apertura** (richiesta di Samuele): la sezione Competenze/Addestramento sotto l'immagine del personaggio (armature, categorie di armi, armi, strumenti, lingue) parte **sempre chiusa** quando la scheda si apre o si cambia personaggio — lo stato aperto non viene più ricordato (prima, regola v4.106.0, si forzava aperta). Le Risorse di classe restano sempre aperte. Test e2e aggiornato.
+
+### Cambiato
+- **Più particelle in tutte le ambientazioni** (richiesta di Samuele): ogni effetto (braci, polvere, lucciole, spore, bolle, neve, sabbia, pioggia, moti arcani) ha 4 punti in più per piastrella e la piastrella è più piccola (220px invece di 300px): la densità visiva è più che doppia, con lo stesso singolo livello CSS animato (solo background-position/opacity, nessun costo in più) e lo stesso rispetto di `prefers-reduced-motion` e delle animazioni statiche.
+
 ## [4.140.14] – 2026-12-18
 
 ### Aggiunto
