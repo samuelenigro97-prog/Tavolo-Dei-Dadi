@@ -4,7 +4,10 @@
 // prima sparivano del tutto, poi (fix incompleto) restavano ma capovolti
 // (gli angoli "bottom" finivano sopra quelli "top").
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { apriScheda } from './helpers.js';
+
+const versioneInSorgente = /const APP_VERSION = '([^']+)'/.exec(readFileSync('src/App.jsx', 'utf8'))?.[1];
 
 test.describe('Sezioni: angoli decorati', () => {
   test.beforeEach(async ({ page }) => {
@@ -98,7 +101,9 @@ test.describe('Sezioni: angoli decorati', () => {
     expect(Math.abs(heights.comp - heights.vis)).toBeLessThanOrEqual(2);
   });
 
-  test('versione dell’app: visibile nel menu iniziale/home e non nella barra dell’intestazione', async ({ page }) => {
+  test('versione dell’app: assente dal titolo del menù principale e dall’intestazione, presente nel watermark in basso a destra (v4.141.6)', async ({ page }) => {
+    expect(versioneInSorgente).toBeTruthy();
+
     // Nell'intestazione desktop non deve esserci il numero di versione
     const headerTitle = await page.locator('.selettore-personaggio-desktop').textContent();
     expect(headerTitle).toContain('Tavolo dei Dadi');
@@ -111,10 +116,23 @@ test.describe('Sezioni: angoli decorati', () => {
     }
     await expect(menuIniziale).toBeVisible();
 
-    // Nel menu iniziale è presente la versione con classe .app-version
-    const versionEl = menuIniziale.locator('.app-version');
-    await expect(versionEl).toBeVisible();
-    await expect(versionEl).toHaveText(/v\d+\.\d+/);
+    // Nel titolo del menu principale resta solo «Tavolo dei Dadi», senza versione accanto
+    await expect(menuIniziale.locator('h1')).toHaveText('Tavolo dei Dadi');
+    await expect(menuIniziale.locator('.app-version')).toHaveCount(0);
+
+    // Resta invece il marcatore versione in basso a destra con la versione corrente
+    const watermark = page.locator('.versione-watermark-discreta');
+    await expect(watermark).toBeVisible();
+    await expect(watermark).toHaveText(`v${versioneInSorgente}`);
+    const pos = await watermark.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return {
+        rightDist: window.innerWidth - r.right,
+        bottomDist: window.innerHeight - r.bottom,
+      };
+    });
+    expect(pos.rightDist).toBeLessThanOrEqual(24);
+    expect(pos.bottomDist).toBeLessThanOrEqual(24);
   });
 
   test('scheda PF: numerino flottante +1/-1 non viene tagliato dal bordo superiore e ha z-index 100', async ({ page }) => {

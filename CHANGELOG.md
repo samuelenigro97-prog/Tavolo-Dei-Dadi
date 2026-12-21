@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.141.6] – 2026-12-21
+
+### Cambiato
+- **Versione rimossa dal titolo del menù principale** (richiesta di Samuele: «togli la versione dopo il logo del menù»): tolto `<span className="app-version">v{APP_VERSION}</span>` accanto a «Tavolo dei Dadi» in `src/ui/modali/MenuPersonaggiModal.jsx`. Resta invariato il marcatore discreto della versione in basso a destra (`VersioneWatermark` in `src/App.jsx`).
+
 ## [4.141.5] – 2026-12-21
 
 ### Corretto

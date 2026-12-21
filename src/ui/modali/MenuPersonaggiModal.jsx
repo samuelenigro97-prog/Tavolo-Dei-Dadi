@@ -56,7 +56,7 @@ export function MenuPersonaggiModal({ APP_VERSION, stileTemaBase, coloreClassePg
         }}
       >
         <h1 style={{ ...styles.title, textAlign: 'center', marginBottom: 8, fontSize: 26, fontWeight: 800, color: 'var(--c-title)' }}>
-          Tavolo dei Dadi<span className="app-version">v{APP_VERSION}</span>
+          Tavolo dei Dadi
         </h1>
 
         {ultimoPersonaggio && (

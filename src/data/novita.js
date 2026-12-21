@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.6',
+    voci: {
+      it: [
+        'Versione rimossa dal titolo del menù principale; resta il marcatore in basso a destra.',
+      ],
+      en: [
+        'Version removed from the main menu title; the marker in the bottom-right corner remains.',
+      ],
+    },
+  },
+  {
     versione: '4.141.5',
     voci: {
       it: [

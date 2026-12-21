@@ -7,12 +7,12 @@ const app = readFileSync(join(process.cwd(), 'src/App.jsx'), 'utf8');
 const css = readFileSync(join(process.cwd(), 'src/ui/stili.js'), 'utf8');
 const menu = readFileSync(join(process.cwd(), 'src/ui/modali/MenuPersonaggiModal.jsx'), 'utf8');
 
-test('estetica: la versione è presente nel menu iniziale/home e non nell’intestazione', () => {
-  assert.match(menu, /className="app-version"/);
+test('estetica: la versione non compare nel titolo del menu né nell’intestazione; resta il watermark in basso a destra (v4.141.6)', () => {
+  assert.doesNotMatch(menu, /className="app-version"/);
+  assert.match(menu, /<h1[^>]*>\s*Tavolo dei Dadi\s*<\/h1>/);
   assert.doesNotMatch(app, /className="app-version"/);
-  assert.match(css, /\.app-version\s*\{/);
-  const regola = css.match(/\.app-version\s*\{([^}]*)\}/)?.[1] || '';
-  assert.doesNotMatch(regola, /position:\s*absolute/);
+  assert.match(app, /<VersioneWatermark\s+versione=\{APP_VERSION\}/);
+  assert.match(app, /className="versione-watermark-discreta"/);
 });
 
 test('inventario mobile: usa schede responsive senza scorrimento orizzontale', () => {
