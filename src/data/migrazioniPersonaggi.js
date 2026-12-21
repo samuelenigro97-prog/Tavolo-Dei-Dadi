@@ -208,31 +208,32 @@ export function migrazioneRegoleVaelion(roster) {
     // Incantesimi preparati di Vaelion per l'Underdark (decisione di
     // Samuele, 2026-12-18; lista RIVISTA la sera stessa, v4.140.12):
     // 16 incantesimi coi nomi ufficiali italiani 2014 del catalogo,
-    // distribuiti 3/3/3/3/2/2 sui livelli 1-6. Revisione 2026-12-21
-    // (v4.141.5, scelta esplicita di Samuele): FUORI Fondersi nella
-    // Pietra, DENTRO Assorbire Elementi (1°, reazione) — distribuzione
-    // 4/3/2/3/2/2, totale sempre 16. La prima lista aveva sei
-    // incantesimi di 6° per un solo slot, nessun 4° livello e
-    // Scurovisione — inutile per un elfo dei boschi, che vede al buio
-    // di suo: fuori dai preparati (resta in catalogo). Entrano Evoca
-    // Animali, Liberta' di Movimento, Evoca Creature Boschive,
-    // Metamorfosi e Reincarnazione. Forzatura a ogni caricamento, come
-    // le competenze qui sopra: vale per la scheda salvata e resta dopo
-    // ricariche e sincronizzazioni. I trucchetti (livello 0) NON si
-    // toccano; i bonus della Lista ampliata Araldi NON si toccano (si
-    // lanciano con Segreti/Debito e non contano nel tetto di 16). Le
-    // voci salvate coi vecchi nomi vengono rinominate col nome canonico
-    // del catalogo; le voci della lista che mancano nella scheda
-    // vengono aggiunte dai dati del catalogo (tutti e 16 sono in
-    // catalogo, verificato nome per nome).
+    // distribuiti 3/3/3/3/2/2 sui livelli 1-6. Prima revisione 2026-12-21
+    // (v4.141.5): FUORI Fondersi nella Pietra, DENTRO Assorbire Elementi
+    // (1°, reazione) — 4/3/2/3/2/2. Revisione 2026-12-21 (v4.141.8,
+    // scelta esplicita di Samuele con 4 scambi, totale sempre 16):
+    // 1) FUORI Cura Ferite -> DENTRO Luminescenza (1°)
+    // 2) FUORI Protezione dai Veleni -> DENTRO Dissolvi Magie (3°)
+    // 3) FUORI Reincarnazione -> DENTRO Ristorare Superiore (5°)
+    // 4) FUORI Guarigione -> DENTRO Camminare nel Vento (6°)
+    // Distribuzione finale 4/2/3/3/2/2 sui livelli 1-6. Scopri il
+    // Percorso resta nei preparati; Muro di Spine non entra.
+    // Forzatura a ogni caricamento, come le competenze qui sopra: vale
+    // per la scheda salvata e resta dopo ricariche e sincronizzazioni.
+    // I trucchetti (livello 0) NON si toccano; i bonus della Lista
+    // ampliata Araldi NON si toccano (si lanciano con Segreti/Debito e
+    // non contano nel tetto di 16). Le voci salvate coi vecchi nomi
+    // vengono rinominate col nome canonico del catalogo; le voci della
+    // lista che mancano nella scheda vengono aggiunte dai dati del
+    // catalogo (tutti e 16 sono in catalogo, verificato nome per nome).
     if (Array.isArray(s.incantesimiLista)) {
       const PREPARATI_UNDERDARK_VAELION = [
-        ['Cura Ferite', 1, {}], ['Parola Guaritrice', 1, {}], ['Bacche Benefiche', 1, {}], ['Assorbire Elementi', 1, {}],
-        ['Passare Senza Tracce', 2, {}], ['Ristorare Inferiore', 2, {}], ['Protezione dai Veleni', 2, {}],
-        ['Luce Diurna', 3, {}], ['Evoca Animali', 3, {}],
+        ['Parola Guaritrice', 1, {}], ['Bacche Benefiche', 1, {}], ['Assorbire Elementi', 1, {}], ['Luminescenza', 1, {}],
+        ['Passare Senza Tracce', 2, {}], ['Ristorare Inferiore', 2, {}],
+        ['Luce Diurna', 3, {}], ['Evoca Animali', 3, {}], ['Dissolvi Magie', 3, {}],
         ['Libertà di Movimento', 4, {}], ['Evoca Creature Boschive', 4, {}], ['Metamorfosi', 4, {}],
-        ['Cura Ferite di Massa', 5, {}], ['Reincarnazione', 5, {}],
-        ['Guarigione', 6, {}], ['Scopri il Percorso', 6, {}],
+        ['Cura Ferite di Massa', 5, {}], ['Ristorare Superiore', 5, {}],
+        ['Scopri il Percorso', 6, {}], ['Camminare nel Vento', 6, {}],
       ];
       const setUnderdark = new Set(PREPARATI_UNDERDARK_VAELION.map(([n]) => n.toLowerCase()));
       const eBonusAraldi = (inc) => inc.bonus === true

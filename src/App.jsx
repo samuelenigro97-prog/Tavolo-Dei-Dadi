@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.141.6';
+const APP_VERSION = '4.141.8';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -4496,12 +4496,15 @@ export default function App() {
     set('--c-pg-on-gold', testoSu(t.goldDark));
     set('--c-pg-border', t.border); set('--c-pg-panel-light', t.panelLight); set('--c-pg-panel', t.panel);
 
-    const hexRgba = (hex, a) => {
+    const hexRgb = (hex, fallback) => {
       const m = /^#?([0-9a-fA-F]{6})$/.exec(hex || '');
-      if (!m) return `rgba(0,0,0,${a})`;
+      if (!m) return fallback;
       const n = parseInt(m[1], 16);
-      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+      return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
     };
+    const hexRgba = (hex, a) => `rgba(${hexRgb(hex, '0, 0, 0')}, ${a})`;
+    set('--c-danno-rgb', hexRgb(t.red, scuroEff ? '255, 59, 86' : '176, 58, 46'));
+    set('--c-cura-rgb', hexRgb(t.green, scuroEff ? '0, 230, 118' : '62, 125, 50'));
     const aura1 = hexRgba(tintaClasse, (scuroEff ? 0.15 : 0.06) * INTENSITA_CLASSE);
     const aura2 = hexRgba(tintaClasse, (scuroEff ? 0.10 : 0.03) * INTENSITA_CLASSE);
     const auraPulse1 = hexRgba(tintaClasse, (scuroEff ? 0.26 : 0.12) * INTENSITA_CLASSE);
@@ -4539,14 +4542,16 @@ export default function App() {
   const stileTemaBase = useMemo(() => {
     const t = { ...BASE_TEMA[notteAttiva ? 'scuro' : 'chiaro'] };
     garantisciContrastoTema(t);
-    const rgba = (hex, a) => {
+    const rgb = (hex) => {
       const n = parseInt(String(hex).slice(1), 16);
-      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+      return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
     };
+    const rgba = (hex, a) => `rgba(${rgb(hex)}, ${a})`;
     return {
       '--c-bg': t.bg, '--c-panel': t.panel, '--c-panel-light': t.panelLight, '--c-border': t.border,
       '--c-ink': t.ink, '--c-ink-dim': t.inkDim, '--c-gold': t.gold, '--c-gold-dark': t.goldDark,
-      '--c-red': t.red, '--c-green': t.green, '--c-title': t.title, '--c-on-gold': testoSu(t.goldDark),
+      '--c-red': t.red, '--c-green': t.green, '--c-danno-rgb': rgb(t.red), '--c-cura-rgb': rgb(t.green),
+      '--c-title': t.title, '--c-on-gold': testoSu(t.goldDark),
       '--c-classe': t.gold, '--c-aura-color': t.gold,
       '--c-border-glow-min': rgba(t.gold, notteAttiva ? 0.45 : 0.30), '--c-border-glow-max': rgba(t.gold, notteAttiva ? 0.85 : 0.65),
       '--c-aura-glow-min': rgba(t.gold, notteAttiva ? 0.14 : 0.06), '--c-aura-glow-pulse-1': rgba(t.gold, notteAttiva ? 0.36 : 0.18),
@@ -11801,14 +11806,14 @@ export default function App() {
                         0 PF) e accetta gli stessi gesti degli altri tiri. */}
                     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'center', gap: 26, flexWrap: 'wrap' }}>
                       {[
-                        { chiave: 'fallimenti', colore: C.red, ombra: 'rgba(198,40,40,0.5)', segno: '✘', etichetta: lingua === 'en' ? 'Failures' : 'Fallimenti', titolo: (n) => (lingua === 'en' ? `Death Save Failure ${n}` : `Fallimento Tiro Morte ${n}`) },
-                        { chiave: 'successi', colore: C.green, ombra: 'rgba(46,125,50,0.5)', segno: '✔', etichetta: lingua === 'en' ? 'Successes' : 'Successi', titolo: (n) => (lingua === 'en' ? `Death Save Success ${n}` : `Successo Tiro Morte ${n}`) },
+                        { chiave: 'fallimenti', colore: C.red, ombra: 'rgba(var(--c-danno-rgb), 0.5)', segno: '✘', etichetta: lingua === 'en' ? 'Failures' : 'Fallimenti', titolo: (n) => (lingua === 'en' ? `Death Save Failure ${n}` : `Fallimento Tiro Morte ${n}`) },
+                        { chiave: 'successi', colore: C.green, ombra: 'rgba(var(--c-cura-rgb), 0.5)', segno: '✔', etichetta: lingua === 'en' ? 'Successes' : 'Successi', titolo: (n) => (lingua === 'en' ? `Death Save Success ${n}` : `Successo Tiro Morte ${n}`) },
                       ].map((riga, i) => (
                         <Fragment key={riga.chiave}>
                           {i === 1 && scheda.pfAttuali <= 0 && (
                             <div style={{ paddingTop: 25 }}>
                               <PulsanteTiro
-                                style={{ ...styles.buttonMini, fontSize: 13, color: C.red, borderColor: C.red, fontWeight: 700, padding: '5px 12px', borderRadius: 6, background: 'rgba(231,76,60,0.08)' }}
+                                style={{ ...styles.buttonMini, fontSize: 13, color: C.red, borderColor: C.red, fontWeight: 700, padding: '5px 12px', borderRadius: 6, background: 'rgba(var(--c-danno-rgb), 0.08)' }}
                                 onRoll={(modo) => tiroSalvezzaMorte(modo)}
                                 disabled={rolling || (scheda.tsMorte?.successi || 0) >= 3 || (scheda.tsMorte?.fallimenti || 0) >= 3}
                                 title={tr('Tira 1d20 TS contro morte (clic: normale · doppio clic: vantaggio · tieni premuto: svantaggio)', 'Roll 1d20 death save (click: normal · double-click: advantage · long-press: disadvantage)')}

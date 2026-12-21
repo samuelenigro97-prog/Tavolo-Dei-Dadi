@@ -1,5 +1,15 @@
 # Changelog
 
+## [4.141.8] – 2026-12-21
+
+### Cambiato
+- **Preset Underdark di Vaelion aggiornato (4 scambi, totale sempre 16)** (richiesta di Samuele con correzioni finali): aggiornata `PREPARATI_UNDERDARK_VAELION` in `src/data/migrazioniPersonaggi.js` — fuori **Cura Ferite**, **Protezione dai Veleni**, **Reincarnazione** e **Guarigione** (restano in catalogo); dentro **Luminescenza** (1°), **Dissolvi Magie** (3°), **Ristorare Superiore** (5°) e **Camminare nel Vento** (6°). **Scopri il Percorso** resta nei preparati; **Muro di Spine** non entra. Distribuzione finale **4/2/3/3/2/2** sui livelli 1–6: Parola Guaritrice, Bacche Benefiche, Assorbire Elementi, Luminescenza; Passare Senza Tracce, Ristorare Inferiore; Luce Diurna, Evoca Animali, Dissolvi Magie; Libertà di Movimento, Evoca Creature Boschive, Metamorfosi; Cura Ferite di Massa, Ristorare Superiore; Scopri il Percorso, Camminare nel Vento. Forzatura a ogni caricamento/sincronizzazione invariata; trucchetti (Randello Incantato fisso) e bonus Lista ampliata Araldi invariati.
+
+## [4.141.7] – 2026-12-21
+
+### Cambiato
+- **Colori sincronizzati nel pannello Punti Ferita** (richiesta di Samuele): introdotti i token canali `--c-danno-rgb` e `--c-cura-rgb` in `src/ui/stili.js` (scuro: `255, 59, 86` / `0, 230, 118`; chiaro: `176, 58, 46` / `62, 125, 50`) e sincronizzati dinamicamente in `src/App.jsx` dal valore effettivo di `--c-red` e `--c-green` del tema attivo. Tutti gli elementi danno/morte del pannello (tasti rapidi `-20/-10/-5/-1`, tasto `− DANNO`, numerino flottante danno, etichetta/caselle/ombre `Fallimenti` e tasto `Tira` a 0 PF, inclusi hover, variante chiara e override Underdark) derivano ora unicamente da `--c-red` / `--c-danno-rgb`, e specularmente tutti gli elementi cura/successo (`+1/+5/+10/+20`, `+ CURA`, numerino flottante cura, `Successi`) derivano unicamente da `--c-green` / `--c-cura-rgb`. Barra PF e suo riempimento lasciati invariati.
+
 ## [4.141.6] – 2026-12-21
 
 ### Cambiato

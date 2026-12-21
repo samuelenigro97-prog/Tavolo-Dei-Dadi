@@ -59,11 +59,19 @@ test('Underdark: luminescenza sulle parti colorate della scheda (v4.141.2)', asy
   const alonePallino = await palliniAccesi.first().evaluate((el) => getComputedStyle(el).textShadow);
   expect(alonePallino).not.toBe('none');
   // Pulsanti Danno/Cura: alone a riposo nei loro colori, all'intensità
-  // Underdark (alpha 0.38; la regola base a riposo ha solo l'inset 0.15).
+  // Underdark (alpha 0.38; la regola base a riposo ha solo l'inset 0.15)
+  // sincronizzati sui canali tema --c-danno-rgb / --c-cura-rgb (v4.141.7).
+  const { dannoRgb, curaRgb } = await page.evaluate(() => {
+    const cs = getComputedStyle(document.documentElement);
+    return {
+      dannoRgb: cs.getPropertyValue('--c-danno-rgb').trim(),
+      curaRgb: cs.getPropertyValue('--c-cura-rgb').trim(),
+    };
+  });
   const ombraDanno = await page.locator('.btn-danno-pillola').first().evaluate((el) => getComputedStyle(el).boxShadow);
-  expect(ombraDanno).toContain('rgba(255, 59, 86, 0.38)');
+  expect(ombraDanno).toContain(`rgba(${dannoRgb}, 0.38)`);
   const ombraCura = await page.locator('.btn-cura-pillola').first().evaluate((el) => getComputedStyle(el).boxShadow);
-  expect(ombraCura).toContain('rgba(0, 230, 118, 0.38)');
+  expect(ombraCura).toContain(`rgba(${curaRgb}, 0.38)`);
   // Fuori dall'Underdark la luminescenza piena non c'è.
   await page.evaluate(() => localStorage.setItem('scheda-interattiva:preset-colori', 'foresta'));
   await page.reload();

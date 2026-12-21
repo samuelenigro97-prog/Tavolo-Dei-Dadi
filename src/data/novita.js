@@ -5,6 +5,28 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.8',
+    voci: {
+      it: [
+        'Preset Underdark di Vaelion: dentro Luminescenza, Dissolvi Magie, Ristorare Superiore e Camminare nel Vento; fuori Cura Ferite, Protezione dai Veleni, Reincarnazione e Guarigione. Scopri il Percorso resta.',
+      ],
+      en: [
+        'Vaelion\u2019s Underdark preset: in Faerie Fire, Dispel Magic, Greater Restoration and Wind Walk; out Cure Wounds, Protection from Poison, Reincarnate and Heal. Find the Path stays.',
+      ],
+    },
+  },
+  {
+    versione: '4.141.7',
+    voci: {
+      it: [
+        'Colori sincronizzati nel pannello Punti Ferita: un solo rosso per danni e Fallimenti, un solo verde per cure e Successi.',
+      ],
+      en: [
+        'Synchronized colors in the Hit Points panel: one unified red for damage and Failures, one unified green for healing and Successes.',
+      ],
+    },
+  },
+  {
     versione: '4.141.6',
     voci: {
       it: [

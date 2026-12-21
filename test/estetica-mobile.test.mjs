@@ -47,3 +47,47 @@ test('tema Hellfire: nessun componente interno usa C.bg (sfondo pagina scuro su 
   assert.doesNotMatch(app, /\bC\.bg\b/);
   assert.doesNotMatch(css, /\bC\.bg\b/);
 });
+
+test('pannello Punti Ferita: rosso e verde sincronizzati sui token --c-red/--c-green e canali --c-danno-rgb/--c-cura-rgb (v4.141.7)', () => {
+  // Token RGB coerenti con --c-red / --c-green nei temi chiaro e scuro e aggiornati dinamicamente in App.jsx
+  assert.match(css, /--c-danno-rgb:\s*176,\s*58,\s*46;/);
+  assert.match(css, /--c-cura-rgb:\s*62,\s*125,\s*50;/);
+  assert.match(css, /--c-danno-rgb:\s*255,\s*59,\s*86;/);
+  assert.match(css, /--c-cura-rgb:\s*0,\s*230,\s*118;/);
+  assert.match(app, /set\('--c-danno-rgb',\s*hexRgb\(t\.red/);
+  assert.match(app, /set\('--c-cura-rgb',\s*hexRgb\(t\.green/);
+
+  // Blocchi CSS di pillole, tasti azione e numerini flottanti derivano solo dai token unici
+  const bloccoPulsantiPf = css.match(/\/\* Pulsanti Danno e Cura[\s\S]*?\/\* Riflesso energetico/)?.[0] || '';
+  assert.ok(bloccoPulsantiPf.length > 0, 'blocco CSS pulsanti danno/cura non trovato');
+  assert.match(bloccoPulsantiPf, /\.btn-danno-pillola\s*\{[\s\S]*?color:\s*var\(--c-red\)/);
+  assert.match(bloccoPulsantiPf, /\.btn-cura-pillola\s*\{[\s\S]*?color:\s*var\(--c-green\)/);
+  assert.match(bloccoPulsantiPf, /\.btn-danno-azione\s*\{[\s\S]*?color:\s*var\(--c-red\)/);
+  assert.match(bloccoPulsantiPf, /\.btn-cura-azione\s*\{[\s\S]*?color:\s*var\(--c-green\)/);
+  assert.match(bloccoPulsantiPf, /rgba\(var\(--c-danno-rgb\)/);
+  assert.match(bloccoPulsantiPf, /rgba\(var\(--c-cura-rgb\)/);
+  for (const vietato of ['#ff526c', '#ff6b81', '#ff3b56', '#b0102b', '#a30f27', '#7c0a1e', '#00e676', '#4ade80', '#0b612e', '#0a5c2c', '#063f1e', 'rgba(255, 59, 86', 'rgba(183, 28, 28', 'rgba(197, 18, 48', 'rgba(0, 230, 118', 'rgba(27, 94, 32', 'rgba(14, 122, 59']) {
+    assert.ok(!bloccoPulsantiPf.includes(vietato), `colore hardcoded residuo nei pulsanti PF: ${vietato}`);
+  }
+
+  // Numerini flottanti danno/cura
+  const bloccoFloat = css.match(/\.floating-combat-danno\s*\{[\s\S]*?\.floating-combat-cura\s*\{[^}]*\}/)?.[0] || '';
+  assert.match(bloccoFloat, /color:\s*var\(--c-red\)/);
+  assert.match(bloccoFloat, /color:\s*var\(--c-green\)/);
+  assert.match(bloccoFloat, /rgba\(var\(--c-danno-rgb\)/);
+  assert.match(bloccoFloat, /rgba\(var\(--c-cura-rgb\)/);
+
+  // Override Underdark per i pulsanti danno/cura
+  const bloccoUnderdarkBtn = css.match(/:root\[data-preset="underdark"\]\[data-tema="scuro"\] \.btn-danno-pillola:not\(:hover\)[\s\S]*?\.btn-cura-azione:not\(:hover\)\s*\{[^}]*\}/)?.[0] || '';
+  assert.ok(bloccoUnderdarkBtn.length > 0, 'blocco Underdark pulsanti danno/cura non trovato');
+  assert.match(bloccoUnderdarkBtn, /rgba\(var\(--c-danno-rgb\),\s*0\.38\)/);
+  assert.match(bloccoUnderdarkBtn, /rgba\(var\(--c-cura-rgb\),\s*0\.38\)/);
+  assert.doesNotMatch(bloccoUnderdarkBtn, /rgba\(255,\s*59,\s*86|rgba\(0,\s*230,\s*118/);
+
+  // Ombre e sfondo dei TS contro morte in App.jsx
+  const bloccoTsMorte = app.match(/chiave:\s*'fallimenti'[\s\S]*?tiroSalvezzaMorte\(modo\)/)?.[0] || '';
+  assert.ok(bloccoTsMorte.length > 0, 'blocco TS contro morte non trovato');
+  assert.match(bloccoTsMorte, /chiave:\s*'fallimenti',\s*colore:\s*C\.red,\s*ombra:\s*'rgba\(var\(--c-danno-rgb\),\s*0\.5\)'/);
+  assert.match(bloccoTsMorte, /chiave:\s*'successi',\s*colore:\s*C\.green,\s*ombra:\s*'rgba\(var\(--c-cura-rgb\),\s*0\.5\)'/);
+  assert.doesNotMatch(bloccoTsMorte, /rgba\(198,\s*40,\s*40|rgba\(46,\s*125,\s*50|rgba\(231,\s*76,\s*60/);
+});

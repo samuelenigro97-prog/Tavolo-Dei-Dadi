@@ -487,6 +487,7 @@ export const GLOBAL_CSS = `
   --c-border: #ddd5c6; --c-ink: #2b2620; --c-ink-dim: #8d8272;
   --c-gold: #b8860b; --c-gold-dark: #8a6508; --c-red: #b03a2e;
   --c-green: #3e7d32; --c-title: #9e2b25;
+  --c-danno-rgb: 176, 58, 46; --c-cura-rgb: 62, 125, 50;
   --c-araldi: #6e3612; --c-araldi-border: #a45a2a; --c-araldi-bg: rgba(140, 74, 30, 0.10);
   --c-araldi-glow: rgba(140, 74, 30, 0.25); --c-araldi-badge: #7a3e16;
   --c-magico: #2b64b4;
@@ -511,6 +512,8 @@ export const GLOBAL_CSS = `
   --c-gold-dark: #f3c759;
   --c-red: #ff3b56;
   --c-green: #00e676;
+  --c-danno-rgb: 255, 59, 86;
+  --c-cura-rgb: 0, 230, 118;
   --c-title: #f7be43;
   --c-araldi: #e08b4a; --c-araldi-border: #b86b33; --c-araldi-bg: rgba(184, 107, 51, 0.16);
   --c-araldi-glow: rgba(184, 107, 51, 0.30); --c-araldi-badge: #d27d3c;
@@ -530,6 +533,8 @@ export const GLOBAL_CSS = `
     --c-gold-dark: #f3c759;
     --c-red: #ff3b56;
     --c-green: #00e676;
+    --c-danno-rgb: 255, 59, 86;
+    --c-cura-rgb: 0, 230, 118;
     --c-title: #f7be43;
     --c-araldi: #e08b4a; --c-araldi-border: #b86b33; --c-araldi-bg: rgba(184, 107, 51, 0.16);
     --c-araldi-glow: rgba(184, 107, 51, 0.30); --c-araldi-badge: #d27d3c;
@@ -995,12 +1000,12 @@ details.sezione[open] > *:not(summary) {
   filter: drop-shadow(0 2px 6px rgba(0,0,0,0.9));
 }
 .floating-combat-danno {
-  color: #ff4d4d;
-  text-shadow: 0 0 10px rgba(255, 77, 77, 0.7);
+  color: var(--c-red);
+  text-shadow: 0 0 10px rgba(var(--c-danno-rgb), 0.7);
 }
 .floating-combat-cura {
-  color: #4ade80;
-  text-shadow: 0 0 10px rgba(74, 222, 128, 0.7);
+  color: var(--c-green);
+  text-shadow: 0 0 10px rgba(var(--c-cura-rgb), 0.7);
 }
 
 @keyframes critico-shake-flash {
@@ -1081,102 +1086,104 @@ tbody tr:hover, .riga-azione:hover {
 
 /* Pulsanti Danno e Cura con personalità Fantasy GDR (gemma cesellata) */
 .btn-danno-pillola {
-  background: var(--c-danno-pillola-bg, rgba(255, 59, 86, 0.08)) !important;
-  border-color: var(--c-danno-pillola-border, rgba(255, 59, 86, 0.5)) !important;
-  color: var(--c-danno-pillola-color, #ff526c) !important;
-  box-shadow: inset 0 0 4px rgba(255, 59, 86, 0.15) !important;
+  background: rgba(var(--c-danno-rgb), 0.08) !important;
+  border-color: rgba(var(--c-danno-rgb), 0.5) !important;
+  color: var(--c-red) !important;
+  box-shadow: inset 0 0 4px rgba(var(--c-danno-rgb), 0.15) !important;
   transition: all 0.15s ease !important;
 }
 [data-tema="chiaro"] .btn-danno-pillola {
-  --c-danno-pillola-bg: rgba(197, 18, 48, 0.08);
-  --c-danno-pillola-border: rgba(197, 18, 48, 0.45);
-  --c-danno-pillola-color: #b0102b;
+  border-color: rgba(var(--c-danno-rgb), 0.45) !important;
 }
 .btn-danno-pillola:hover {
-  background: rgba(255, 59, 86, 0.22) !important;
-  border-color: #ff3b56 !important;
+  background: rgba(var(--c-danno-rgb), 0.22) !important;
+  border-color: var(--c-red) !important;
   color: #fff !important;
-  box-shadow: 0 0 8px rgba(255, 59, 86, 0.55), inset 0 0 6px rgba(255, 59, 86, 0.3) !important;
+  box-shadow: 0 0 8px rgba(var(--c-danno-rgb), 0.55), inset 0 0 6px rgba(var(--c-danno-rgb), 0.3) !important;
   transform: translateY(-1px) scale(1.05);
+}
+[data-tema="chiaro"] .btn-danno-pillola:hover {
+  color: var(--c-red) !important;
 }
 .btn-danno-pillola:active {
   transform: scale(0.95);
 }
 
 .btn-cura-pillola {
-  background: var(--c-cura-pillola-bg, rgba(0, 230, 118, 0.08)) !important;
-  border-color: var(--c-cura-pillola-border, rgba(0, 230, 118, 0.5)) !important;
-  color: var(--c-cura-pillola-color, #00e676) !important;
-  box-shadow: inset 0 0 4px rgba(0, 230, 118, 0.15) !important;
+  background: rgba(var(--c-cura-rgb), 0.08) !important;
+  border-color: rgba(var(--c-cura-rgb), 0.5) !important;
+  color: var(--c-green) !important;
+  box-shadow: inset 0 0 4px rgba(var(--c-cura-rgb), 0.15) !important;
   transition: all 0.15s ease !important;
 }
 [data-tema="chiaro"] .btn-cura-pillola {
-  --c-cura-pillola-bg: rgba(14, 122, 59, 0.08);
-  --c-cura-pillola-border: rgba(14, 122, 59, 0.45);
-  --c-cura-pillola-color: #0b612e;
+  border-color: rgba(var(--c-cura-rgb), 0.45) !important;
 }
 .btn-cura-pillola:hover {
-  background: rgba(0, 230, 118, 0.22) !important;
-  border-color: #00e676 !important;
+  background: rgba(var(--c-cura-rgb), 0.22) !important;
+  border-color: var(--c-green) !important;
   color: #fff !important;
-  box-shadow: 0 0 8px rgba(0, 230, 118, 0.55), inset 0 0 6px rgba(0, 230, 118, 0.3) !important;
+  box-shadow: 0 0 8px rgba(var(--c-cura-rgb), 0.55), inset 0 0 6px rgba(var(--c-cura-rgb), 0.3) !important;
   transform: translateY(-1px) scale(1.05);
+}
+[data-tema="chiaro"] .btn-cura-pillola:hover {
+  color: var(--c-green) !important;
 }
 .btn-cura-pillola:active {
   transform: scale(0.95);
 }
 
 .btn-danno-azione {
-  background: linear-gradient(135deg, rgba(255, 59, 86, 0.16) 0%, rgba(183, 28, 28, 0.3) 100%) !important;
-  border-color: #ff3b56 !important;
-  color: #ff6b81 !important;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.4), inset 0 0 6px rgba(255, 59, 86, 0.2) !important;
+  background: linear-gradient(135deg, rgba(var(--c-danno-rgb), 0.16) 0%, rgba(var(--c-danno-rgb), 0.3) 100%) !important;
+  border-color: var(--c-red) !important;
+  color: var(--c-red) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), inset 0 0 6px rgba(var(--c-danno-rgb), 0.2) !important;
   font-family: var(--font-title) !important;
   letter-spacing: 0.5px !important;
   text-transform: uppercase !important;
 }
 .btn-danno-azione:hover {
-  background: linear-gradient(135deg, rgba(255, 59, 86, 0.35) 0%, rgba(183, 28, 28, 0.55) 100%) !important;
-  box-shadow: 0 0 10px rgba(255, 59, 86, 0.6), inset 0 0 8px rgba(255, 59, 86, 0.35) !important;
+  background: linear-gradient(135deg, rgba(var(--c-danno-rgb), 0.35) 0%, rgba(var(--c-danno-rgb), 0.55) 100%) !important;
+  box-shadow: 0 0 10px rgba(var(--c-danno-rgb), 0.6), inset 0 0 8px rgba(var(--c-danno-rgb), 0.35) !important;
   color: #fff !important;
   transform: translateY(-1px);
 }
 
 .btn-cura-azione {
-  background: linear-gradient(135deg, rgba(0, 230, 118, 0.16) 0%, rgba(27, 94, 32, 0.3) 100%) !important;
-  border-color: #00e676 !important;
-  color: #4ade80 !important;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.4), inset 0 0 6px rgba(0, 230, 118, 0.2) !important;
+  background: linear-gradient(135deg, rgba(var(--c-cura-rgb), 0.16) 0%, rgba(var(--c-cura-rgb), 0.3) 100%) !important;
+  border-color: var(--c-green) !important;
+  color: var(--c-green) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), inset 0 0 6px rgba(var(--c-cura-rgb), 0.2) !important;
   font-family: var(--font-title) !important;
   letter-spacing: 0.5px !important;
   text-transform: uppercase !important;
 }
 .btn-cura-azione:hover {
-  background: linear-gradient(135deg, rgba(0, 230, 118, 0.35) 0%, rgba(27, 94, 32, 0.55) 100%) !important;
-  box-shadow: 0 0 10px rgba(0, 230, 118, 0.6), inset 0 0 8px rgba(0, 230, 118, 0.35) !important;
+  background: linear-gradient(135deg, rgba(var(--c-cura-rgb), 0.35) 0%, rgba(var(--c-cura-rgb), 0.55) 100%) !important;
+  box-shadow: 0 0 10px rgba(var(--c-cura-rgb), 0.6), inset 0 0 8px rgba(var(--c-cura-rgb), 0.35) !important;
   color: #fff !important;
   transform: translateY(-1px);
 }
 
 [data-tema="chiaro"] .btn-danno-azione {
-  background: linear-gradient(135deg, rgba(197, 18, 48, 0.14) 0%, rgba(197, 18, 48, 0.26) 100%) !important;
-  border-color: rgba(197, 18, 48, 0.65) !important;
-  color: #a30f27 !important;
-  box-shadow: 0 1px 3px rgba(90, 10, 25, 0.18), inset 0 0 6px rgba(197, 18, 48, 0.12) !important;
+  background: linear-gradient(135deg, rgba(var(--c-danno-rgb), 0.14) 0%, rgba(var(--c-danno-rgb), 0.26) 100%) !important;
+  border-color: rgba(var(--c-danno-rgb), 0.65) !important;
+  color: var(--c-red) !important;
+  box-shadow: 0 1px 3px rgba(var(--c-danno-rgb), 0.18), inset 0 0 6px rgba(var(--c-danno-rgb), 0.12) !important;
 }
 [data-tema="chiaro"] .btn-danno-azione:hover {
-  background: linear-gradient(135deg, rgba(197, 18, 48, 0.30) 0%, rgba(163, 15, 39, 0.45) 100%) !important;
-  color: #7c0a1e !important;
+  background: linear-gradient(135deg, rgba(var(--c-danno-rgb), 0.30) 0%, rgba(var(--c-danno-rgb), 0.45) 100%) !important;
+  color: var(--c-red) !important;
 }
 [data-tema="chiaro"] .btn-cura-azione {
-  background: linear-gradient(135deg, rgba(14, 122, 59, 0.14) 0%, rgba(14, 122, 59, 0.26) 100%) !important;
-  border-color: rgba(14, 122, 59, 0.65) !important;
-  color: #0a5c2c !important;
-  box-shadow: 0 1px 3px rgba(8, 60, 30, 0.18), inset 0 0 6px rgba(14, 122, 59, 0.12) !important;
+  background: linear-gradient(135deg, rgba(var(--c-cura-rgb), 0.14) 0%, rgba(var(--c-cura-rgb), 0.26) 100%) !important;
+  border-color: rgba(var(--c-cura-rgb), 0.65) !important;
+  color: var(--c-green) !important;
+  box-shadow: 0 1px 3px rgba(var(--c-cura-rgb), 0.18), inset 0 0 6px rgba(var(--c-cura-rgb), 0.12) !important;
 }
 [data-tema="chiaro"] .btn-cura-azione:hover {
-  background: linear-gradient(135deg, rgba(14, 122, 59, 0.30) 0%, rgba(10, 92, 44, 0.45) 100%) !important;
-  color: #063f1e !important;
+  background: linear-gradient(135deg, rgba(var(--c-cura-rgb), 0.30) 0%, rgba(var(--c-cura-rgb), 0.45) 100%) !important;
+  color: var(--c-green) !important;
 }
 
 /* Riflesso energetico scorrevole nella Barra della Vita */
@@ -3205,6 +3212,7 @@ tbody tr:hover, .riga-azione:hover {
     --c-border: #888888 !important; --c-ink: #000000 !important; --c-ink-dim: #333333 !important;
     --c-gold: #4a3900 !important; --c-gold-dark: #2a2000 !important; --c-title: #000000 !important;
     --c-green: #1a6b2a !important; --c-red: #8b0000 !important;
+    --c-cura-rgb: 26, 107, 42 !important; --c-danno-rgb: 139, 0, 0 !important;
   }
   html, body {
     background: #fff !important;
@@ -3733,16 +3741,16 @@ tbody tr:hover, .riga-azione:hover {
    Azioni): alone a riposo nel loro colore; al passaggio del cursore
    restano le regole base, gia piu forti. */
 :root[data-preset="underdark"][data-tema="scuro"] .btn-danno-pillola:not(:hover) {
-  box-shadow: 0 0 10px rgba(255, 59, 86, 0.38), inset 0 0 4px rgba(255, 59, 86, 0.15) !important;
+  box-shadow: 0 0 10px rgba(var(--c-danno-rgb), 0.38), inset 0 0 4px rgba(var(--c-danno-rgb), 0.15) !important;
 }
 :root[data-preset="underdark"][data-tema="scuro"] .btn-cura-pillola:not(:hover) {
-  box-shadow: 0 0 10px rgba(0, 230, 118, 0.38), inset 0 0 4px rgba(0, 230, 118, 0.15) !important;
+  box-shadow: 0 0 10px rgba(var(--c-cura-rgb), 0.38), inset 0 0 4px rgba(var(--c-cura-rgb), 0.15) !important;
 }
 :root[data-preset="underdark"][data-tema="scuro"] .btn-danno-azione:not(:hover) {
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 12px rgba(255, 59, 86, 0.35), inset 0 0 6px rgba(255, 59, 86, 0.2) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 12px rgba(var(--c-danno-rgb), 0.35), inset 0 0 6px rgba(var(--c-danno-rgb), 0.2) !important;
 }
 :root[data-preset="underdark"][data-tema="scuro"] .btn-cura-azione:not(:hover) {
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 12px rgba(0, 230, 118, 0.35), inset 0 0 6px rgba(0, 230, 118, 0.2) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 12px rgba(var(--c-cura-rgb), 0.35), inset 0 0 6px rgba(var(--c-cura-rgb), 0.2) !important;
 }
 /* Pallini di competenza accesi (●/★/✦: la classe .pallino-acceso la
    mette il componente solo quando la competenza e attiva): alone

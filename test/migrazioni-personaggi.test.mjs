@@ -12,6 +12,7 @@ import {
   migrazioneRegoleVaelion,
   autoIdratazionePersonaggioPredefinito,
 } from '../src/data/migrazioniPersonaggi.js';
+import { INCANTESIMI_DB } from '../src/data/incantesimi.js';
 
 function personaggioBase(overrides = {}) {
   return {
@@ -107,11 +108,16 @@ test('migrazioneRegoleVaelion: rimuove Folata dai trucchetti', () => {
   assert.deepEqual(s.incantesimiLista.filter((i) => i.livello === 0).map((i) => i.nome), ['Guida']);
 });
 
-test('migrazioneRegoleVaelion: preparati Underdark rivisti (v4.141.5) — 16 nomi, distribuzione 4/3/2/3/2/2, Assorbire Elementi dentro e Fondersi nella Pietra fuori, niente Scurovisione', () => {
+test('migrazioneRegoleVaelion: preparati Underdark rivisti (v4.141.8) — 16 nomi, distribuzione 4/2/3/3/2/2, 4 scambi applicati, Scopri il Percorso resta, Muro di Spine assente', () => {
   const s = personaggioBase({
     incantesimiLista: [
       { nome: 'Scurovisione', livello: 2, preparato: true },
       { nome: 'Banchetto degli Eroi', livello: 6, preparato: true },
+      { nome: 'Cura Ferite', livello: 1, preparato: true },
+      { nome: 'Protezione dai Veleni', livello: 2, preparato: true },
+      { nome: 'Reincarnazione', livello: 5, preparato: true },
+      { nome: 'Guarigione', livello: 6, preparato: true },
+      { nome: 'Muro di Spine', livello: 6, preparato: true },
       { nome: 'Guida', livello: 0, preparato: true },
       { nome: 'Charme su Persone', livello: 1, preparato: true, bonus: true, id: 'araldi-charme' },
     ],
@@ -120,22 +126,35 @@ test('migrazioneRegoleVaelion: preparati Underdark rivisti (v4.141.5) — 16 nom
   migrazioneRegoleVaelion(roster);
   const preparati = s.incantesimiLista.filter((i) => i.preparato && Number(i.livello || 0) >= 1 && i.bonus !== true && !String(i.id || '').startsWith('araldi-'));
   const attesi = [
-    'Cura Ferite', 'Parola Guaritrice', 'Bacche Benefiche', 'Assorbire Elementi',
-    'Passare Senza Tracce', 'Ristorare Inferiore', 'Protezione dai Veleni',
-    'Luce Diurna', 'Evoca Animali',
+    'Parola Guaritrice', 'Bacche Benefiche', 'Assorbire Elementi', 'Luminescenza',
+    'Passare Senza Tracce', 'Ristorare Inferiore',
+    'Luce Diurna', 'Evoca Animali', 'Dissolvi Magie',
     'Libertà di Movimento', 'Evoca Creature Boschive', 'Metamorfosi',
-    'Cura Ferite di Massa', 'Reincarnazione',
-    'Guarigione', 'Scopri il Percorso',
+    'Cura Ferite di Massa', 'Ristorare Superiore',
+    'Scopri il Percorso', 'Camminare nel Vento',
   ];
+  assert.equal(preparati.length, 16);
   assert.deepEqual(preparati.map((i) => i.nome).sort(), [...attesi].sort());
   const perLivello = {};
   for (const i of preparati) perLivello[i.livello] = (perLivello[i.livello] || 0) + 1;
-  assert.deepEqual(perLivello, { 1: 4, 2: 3, 3: 2, 4: 3, 5: 2, 6: 2 });
-  // Fondersi nella Pietra non e' piu' tra i preparati forzati.
+  assert.deepEqual(perLivello, { 1: 4, 2: 2, 3: 3, 4: 3, 5: 2, 6: 2 });
+  // Scopri il Percorso resta nei preparati; Muro di Spine assente dai preparati.
+  assert.equal(s.incantesimiLista.find((i) => i.nome === 'Scopri il Percorso')?.preparato, true);
+  assert.notEqual(s.incantesimiLista.find((i) => i.nome === 'Muro di Spine')?.preparato, true);
+  // I 4 usciti non sono più preparati (restano però nel catalogo).
+  for (const uscito of ['Cura Ferite', 'Protezione dai Veleni', 'Reincarnazione', 'Guarigione']) {
+    assert.equal(s.incantesimiLista.find((i) => i.nome === uscito)?.preparato, false, `${uscito} deve essere fuori dai preparati`);
+    assert.ok(INCANTESIMI_DB[uscito], `${uscito} deve restare nel catalogo`);
+  }
+  // Anche i vecchi esclusi restano fuori dai preparati.
   assert.notEqual(s.incantesimiLista.find((i) => i.nome === 'Fondersi nella Pietra')?.preparato, true);
   assert.equal(s.incantesimiLista.find((i) => i.nome === 'Scurovisione').preparato, false);
   // Il bonus Araldi resta preparato e fuori dal conteggio dei 16.
   assert.equal(s.incantesimiLista.find((i) => i.nome === 'Charme su Persone').preparato, true);
+  // Idempotenza: un secondo caricamento lascia la lista invariata.
+  migrazioneRegoleVaelion(roster);
+  const preparatiDopo = s.incantesimiLista.filter((i) => i.preparato && Number(i.livello || 0) >= 1 && i.bonus !== true && !String(i.id || '').startsWith('araldi-'));
+  assert.deepEqual(preparatiDopo.map((i) => i.nome).sort(), [...attesi].sort());
 });
 
 test('migrazioneRegoleVaelion: rispetta una sottoclasse già diversa da Circolo della Luna', () => {
