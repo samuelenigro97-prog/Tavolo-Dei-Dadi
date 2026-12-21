@@ -156,7 +156,7 @@ test.describe('Giro v4.141.13', () => {
     await freccia.click();
   });
 
-  test('Araldi: niente Progressione, voci Debito cliccabili (+1/+2, persistenti), Incantare solo nel lanciatore, pannelli affiancati', async ({ page }) => {
+  test('Araldi: niente Progressione, voci Debito cliccabili (+1/+2, persistenti), Incantare solo nel lanciatore, pannelli in colonna destra', async ({ page }) => {
     await attivaManualeAraldi(page);
     await apriScheda(page);
     await aggiungiModelloAraldi(page);
@@ -169,11 +169,10 @@ test.describe('Giro v4.141.13', () => {
     await expect(cresce.getByText(/Incantare/)).toHaveCount(0);
     await expect(cresce.getByText(/Nessun Debito da Aprire/)).toBeVisible();
 
-    // Pannelli affiancati: Come cresce a sinistra, Spendere a destra, stessa y
-    const spendi = pannello.locator('div').filter({ has: page.getByText('Spendere i Segreti') }).last();
+    // v4.141.15: Come cresce e Spendere stanno nella colonna destra, uno sotto l'altro.
     const [bc, bs] = await Promise.all([cresce.boundingBox(), pannello.getByText('Spendere i Segreti').boundingBox()]);
-    console.log('DUO cresce x/y:', Math.round(bc.x), Math.round(bc.y), 'spendere label x:', Math.round(bs.x));
-    expect(bs.x).toBeGreaterThan(bc.x + 100);
+    expect(Math.abs(bs.x - bc.x)).toBeLessThan(40);
+    expect(bs.y).toBeGreaterThan(bc.y);
 
     // Anteprima ridotta al numero
     await expect(page.getByTestId('araldi-anteprima-incanto')).toHaveText(/^Debito dopo il lancio: \d+$/);

@@ -1283,7 +1283,6 @@ import { modificatore, conSegno, tiraDado, parseEspressioneDado, facceDadoVita, 
 import { risorseAutoClasse, sincronizzaRisorseClasse, trucchettiMax, incantesimiMaxAuto, sottoclasseLivPer, chiaveClasse, privilegiClasseLivello, privilegiClasseFinoA, asiAlLivello, slotDaClasseLivello, slotMulticlasse, coloreClasse, dettagliIncantesimo, classificaIncantesimoCombattimento, scalaDannoTrucchetto, incantesimiInizialiPerLivello, classePreparaIncantesimi, catalogoIncantesimiPerClasse, ordinaIncantesimiGruppo, caratteristicaIncantatoreEffettiva, pesoStimato, pesoArmatura, determinaIconaOggetto, ePozioneOConsumabile, EFFETTI_OGGETTO, EFFETTI_OGGETTO_MAGICI, EFFETTI_OGGETTO_SINTONIA, effettoOggettoNoto, utilizziOggettoNoto, normalizzaPresetIncantesimi, applicaPresetIncantesimiLista, presetCorrispondeAPreparati, eContenitore, ottieniContenutoItem, sottoclasseTerzoIncantatore, incantesimiTerzoCasterLivello, listeIncantesimiTerzoCaster, controlliScheda, risorseDopoRiposo, COSTO_SLOT_IN_PUNTI, LIVELLI_CONVERTIBILI, puntiVersoSlot, slotVersoPunti, MULTICLASSE_REQUISITI_5E, MULTICLASSE_COMPETENZE_5E, dettagliProgressioneLivello, maxInvocazioniWarlock, maxInfusioniNote, maxOggettiInfusi, calcolaPfCompagno, parseAzioniCompagno, dettagliEsperienza, analizzaPozione, calcolaMovimentoESalti, trovaReazioniDisponibili, calcolaTurnoCombattimento, calcolaTsConcentrazione, calcolaAttaccoFurtivo, calcolaIraBarbarica, calcolaPunizioneDivina, calcolaIspirazioneBardica, livelloDiClasse, categoriaDaTempoLancio, tempoLancioIncantesimo, gittataAttacco, categoriaAttaccoSalvato, isRandelloIncantato, caratteristicaTiroSalvezzaIncantesimo, dannoTrucchettoScalato, dannoBaseTrucchetto, dannoCuraConModificatore } from "./rules/regole.js";
 import { normalizzaPoteri, garantisciDebitoAraldi, sincronizzaRisorsePoteri, bonusPotereBersaglio, modificatoriPoteriAttivi, livelloTotaleScheda, contatoriInGioco, valoreContatore, soglieDebitoAttive, trovaContatore } from './rules/poteri.js';
 import { PoteriRisorse } from './ui/PoteriRisorse.jsx';
-import { AraldiBoxSegreti, AraldiBoxDebito, AraldiSoglie } from './ui/AraldiPannello.jsx';
 import { unisciPoteriCampagna, poteriCampagnaIncompleti } from './data/poteriCampagna.js';
 import { aggiornaTestiAraldi } from './data/modelliPoteri.js';
 import { incantesimiAraldiMancanti, eIncantesimoAraldi, eIncantesimoBonusManuale } from './data/incantesimiAraldi.js';
@@ -1971,7 +1970,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.141.14';
+const APP_VERSION = '4.141.15';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -4701,10 +4700,6 @@ export default function App() {
 
   const isSolaLettura = Boolean(schedaSolaLettura);
   const scheda = schedaSolaLettura || (roster?.personaggi && roster.personaggi[roster.attivo]) || creaPersonaggio();
-  // Cluster Araldi nella vista Privilegi (v4.141.14): box Debito/Segreti e
-  // Soglie si spostano lì dalla sezione Poteri (stessi contatori).
-  const mostraAraldiPrivilegi = (araldiAttivo || (scheda.poteri || []).some((p) => p.modello === 'araldi-del-segreto'))
-    && Boolean(trovaContatore(scheda, 'Segreti')) && Boolean(trovaContatore(scheda, 'Debito'));
   const caratteristicaIncantatore = caratteristicaIncantatoreEffettiva(scheda);
   // versione delle regole del personaggio attivo (fallback: impostazione globale)
   const versione = scheda?.versione || regoleVersione || '2024';
@@ -16471,20 +16466,7 @@ export default function App() {
                         );
                       })()}
                     </div>
-
-                    {/* Box DEBITO Araldi: stessa riga della Panoramica, a destra (v4.141.14) */}
-                    {mostraAraldiPrivilegi && (
-                      <AraldiBoxDebito scheda={scheda} aggiorna={aggiorna} lingua={lingua} registra={registra} />
-                    )}
                   </div>
-
-                  {/* Riga Araldi: SEGRETI a sinistra, SOGLIE DEL DEBITO a destra (v4.141.14) */}
-                  {mostraAraldiPrivilegi && (
-                    <div className="araldi-vista-griglia" data-testid="araldi-vista-privilegi">
-                      <AraldiBoxSegreti scheda={scheda} aggiorna={aggiorna} lingua={lingua} registra={registra} />
-                      <AraldiSoglie scheda={scheda} lingua={lingua} />
-                    </div>
-                  )}
 
                   {/* Riga 2: Tratti di Specie e Talenti affiancati */}
                   <div style={{

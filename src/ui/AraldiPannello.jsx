@@ -53,7 +53,7 @@ function Contatore({ titolo, valore, max, onMeno, onPiu, onImposta, sotto, sugge
   );
 }
 
-export function AraldiPannello({ scheda, aggiorna, lingua = 'it', registra, onModifica, onInfo }) {
+export function AraldiPannello({ scheda, aggiorna, lingua = 'it', registra, onModifica, onInfo, children }) {
   const [aperti, setAperti] = useState({});
   const [cerchio, setCerchio] = useState(1);
   const [incanto, setIncanto] = useState(0);
@@ -116,7 +116,13 @@ export function AraldiPannello({ scheda, aggiorna, lingua = 'it', registra, onMo
 
   return (
     <div data-testid="araldi-pannello" style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 10 }}>
-      <div className="araldi-duo">
+      <div className="poteri-griglia">
+      <div className="poteri-colonna">
+        <AraldiBoxSegreti scheda={scheda} aggiorna={aggiorna} lingua={lingua} registra={registra} />
+        <AraldiBoxDebito scheda={scheda} aggiorna={aggiorna} lingua={lingua} registra={registra} />
+        <AraldiSoglie scheda={scheda} lingua={lingua} />
+      </div>
+      <div className="poteri-colonna">
       <div style={scatola} data-testid="araldi-come-cresce">
         <div style={{ ...etichetta, color: coloreClasseTema, marginBottom: 6 }}>{en ? 'How Debt grows' : 'Come cresce il Debito'}</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 12 }}>
@@ -232,6 +238,8 @@ export function AraldiPannello({ scheda, aggiorna, lingua = 'it', registra, onMo
               : 'Nessun Segreto: li ottieni con Inquisire (Cervello), uccidendo con Trasferire Empatico o dal DM.'}
           </p>
         )}
+      </div>
+      {children}
       </div>
       </div>
 
@@ -359,11 +367,12 @@ export function AraldiPannello({ scheda, aggiorna, lingua = 'it', registra, onMo
 }
 
 // ---------------------------------------------------------------------------
-// Box Segreti, box Debito e lista Soglie (v4.141.14): dalla sezione Poteri
-// si spostano nella vista Privilegi — Debito accanto alla Panoramica dei
-// privilegi, sotto Segreti a sinistra e Soglie a destra. NON sono copie:
-// leggono e scrivono gli stessi contatori (patchVariaContatori), quindi un
-// click qui si riflette ovunque, come prima dal pannello Poteri.
+// Box Segreti, box Debito e lista Soglie: stanno nella sezione Poteri, nella
+// colonna sinistra della griglia a sei blocchi (v4.141.15: rientrano da un
+// breve spostamento nella vista Privilegi in v4.141.14 — Samuele voleva solo
+// riordinare i blocchi dentro Poteri). NON sono copie: leggono e scrivono
+// gli stessi contatori (patchVariaContatori), quindi un click qui si
+// riflette ovunque.
 function usaContatoriAraldi(scheda, aggiorna, registra) {
   const applica = (variazioni, titolo, dettaglio) => {
     const patch = patchVariaContatori(scheda, variazioni);

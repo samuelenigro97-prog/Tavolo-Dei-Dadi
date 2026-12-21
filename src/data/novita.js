@@ -5,6 +5,19 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.15',
+    voci: {
+      it: [
+        'Poteri: i riquadri Araldi tornano qui — Segreti, Debito e Soglie del Debito di nuovo nella sezione Poteri (lo spostamento in Privilegi era un fraintendimento: cambia solo l\'ordine dentro Poteri).',
+        'Poteri in due colonne simmetriche: a sinistra Segreti, Debito e Soglie del Debito; a destra «Come cresce il Debito», «Spendere i Segreti» e l\'elenco dei poteri. La vista Privilegi torna com\'era: Privilegi di Classe, Privilegi di Sottoclasse, Tratti della Specie e Talenti.',
+      ],
+      en: [
+        'Powers: the Heralds boxes are back here — Secrets, Debt and Debt Thresholds return to the Powers section (the move to the Features view was a misunderstanding: only the order inside Powers changes).',
+        'Powers in two symmetric columns: Secrets, Debt and Debt Thresholds on the left; «How Debt grows», «Spend Secrets» and the powers list on the right. The Features view is back as it was: Class Features, Subclass Features, Species Traits and Feats.',
+      ],
+    },
+  },
+  {
     versione: '4.141.14',
     voci: {
       it: [

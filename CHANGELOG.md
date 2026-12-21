@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.141.15] – 2026-12-21
+
+### Cambiato
+- **Riquadri Araldi di nuovo in Poteri, sei blocchi in due colonne simmetriche** (chiarimento di Samuele sulla v4.141.14: lo spostamento in Privilegi era un fraintendimento — voleva solo cambiare l'ordine dentro la sezione Poteri). I box SEGRETI, DEBITO e SOGLIE DEL DEBITO rientrano nella sezione POTERI (spostamento inverso, nessuna duplicazione: in Privilegi non resta nessun riquadro Araldi) e i sei blocchi della sezione si dispongono in due colonne 50/50 allineate in alto: colonna sinistra Segreti, Debito, Soglie del Debito; colonna destra «Come cresce il Debito», «Spendere i Segreti», Elenco Poteri (lista con i tasti «Da modello»/«Aggiungi potere» nell'intestazione della sezione). La Panoramica dei privilegi Araldi resta sotto la griglia, a tutta larghezza. Su mobile i blocchi si impilano in ordine di lettura (Segreti, Debito, Soglie, Come cresce, Spendere, Elenco). La vista Privilegi torna com'era in v4.141.13: Privilegi di Classe (con la Panoramica prima voce), Privilegi di Sottoclasse, Tratti della Specie, Talenti — poi la sezione Poteri completa. Contatori Segreti/Debito invariati (stesso stato condiviso, un click aggiorna ovunque), voci cliccabili, lanciatore e dedup non toccati.
+
 ## [4.141.14] – 2026-12-21
 
 ### Cambiato

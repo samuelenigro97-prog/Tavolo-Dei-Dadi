@@ -3012,22 +3012,28 @@ tbody tr:hover, .riga-azione:hover {
 @media (max-width: 900px) {
   .araldi-duo { grid-template-columns: minmax(0, 1fr); }
 }
-/* Vista Privilegi (v4.141.14): riga Araldi con Segreti a sinistra e Soglie
-   a destra, pari larghezza; su mobile impilate in ordine. */
-.araldi-vista-griglia {
+/* Sezione Poteri (v4.141.15): sei blocchi in due colonne simmetriche
+   50/50 — sinistra Segreti, Debito, Soglie; destra Come cresce, Spendere,
+   Elenco Poteri. Sotto i 900px una colonna sola, in ordine di lettura:
+   Segreti, Debito, Soglie, Come cresce, Spendere, Elenco. */
+.poteri-griglia {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
   align-items: start;
 }
+.poteri-colonna {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .poteri-griglia { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 700px) {
-  .araldi-vista-griglia { grid-template-columns: minmax(0, 1fr); }
-  /* Ordine mobile Riga 1 Privilegi: Panoramica (Card Classe), Debito,
-     poi Sottoclasse; sotto: Segreti, Soglie. */
+  /* Riga 1 Privilegi su mobile: una colonna, ordine naturale. */
   .riga-privilegi-1 { grid-template-columns: minmax(0, 1fr); }
-  .riga-privilegi-1 .cella-classe { order: 1; }
-  .riga-privilegi-1 [data-testid="araldi-box-debito"] { order: 2; }
-  .riga-privilegi-1 .cella-sottoclasse { order: 3; }
 }
 /* Icona-oggetto azionabile (v4.141.14): l'icona È l'azione (usa/equipaggia);
    deve leggersi cliccabile: anello oro e leggero sollevamento. */

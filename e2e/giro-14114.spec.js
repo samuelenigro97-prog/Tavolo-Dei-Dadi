@@ -137,7 +137,7 @@ test.describe('Giro v4.141.14', () => {
     await page.screenshot({ path: 'test-results/giro-14114-righe.png' });
   });
 
-  test('Privilegi: Araldi spostati (Debito accanto alla Panoramica, Segreti e Soglie sotto), Poteri alleggerita e senza «(regole homebrew)»', async ({ page }) => {
+  test('v4.141.15: riquadri Araldi rientrati in Poteri (niente box in Privilegi) e titolo senza «(regole homebrew)»', async ({ page }) => {
     await attivaManualeAraldi(page);
     await apriScheda(page);
     await page.getByRole('button', { name: 'Da modello' }).click();
@@ -150,28 +150,20 @@ test.describe('Giro v4.141.14', () => {
     await expect(boxDebito).toBeVisible();
     await expect(boxSegreti).toBeVisible();
     await expect(soglie).toBeVisible();
-    // Stessa riga Panoramica/Debito: le loro y si sovrappongono.
-    const bb = async (loc) => (await loc.boundingBox());
-    const cardClasse = page.locator('.cella-classe');
-    const bCard = await bb(cardClasse);
-    const bDeb = await bb(boxDebito);
-    expect(Math.abs(bCard.y - bDeb.y)).toBeLessThan(40);
-    // Sotto: Segreti a sinistra, Soglie a destra, stessa riga.
-    const bSeg = await bb(boxSegreti);
-    const bSog = await bb(soglie);
-    expect(bSeg.x).toBeLessThan(bSog.x);
-    expect(Math.abs(bSeg.y - bSog.y)).toBeLessThan(40);
-    expect(bSeg.y).toBeGreaterThan(bDeb.y);
-    // In Poteri: niente contatori né Soglie; resta il duo.
+    // v4.141.15: i box stanno DENTRO la sezione Poteri, non piu in Privilegi.
     const pannello = page.getByTestId('araldi-pannello');
-    await expect(pannello.getByTestId('soglia-15')).toHaveCount(0);
-    await expect(pannello.getByRole('button', { name: 'Debito +1' })).toHaveCount(0);
+    await expect(pannello.getByTestId('araldi-box-debito')).toBeVisible();
+    await expect(pannello.getByTestId('araldi-box-segreti')).toBeVisible();
+    await expect(pannello.getByTestId('araldi-soglie')).toBeVisible();
+    await expect(page.getByTestId('araldi-vista-privilegi')).toHaveCount(0);
+    await expect(page.locator('.riga-privilegi-1').getByTestId('araldi-box-debito')).toHaveCount(0);
+    await expect(pannello.getByTestId('soglia-15')).toBeVisible();
     await expect(pannello.getByTestId('araldi-come-cresce')).toBeVisible();
     // Titolo POTERI senza la dicitura homebrew.
     const sezPoteri = page.locator('section, details').filter({ has: page.getByRole('button', { name: 'Da modello' }) });
     await expect(page.getByText('(regole homebrew)')).toHaveCount(0);
     await expect(sezPoteri.first()).toBeVisible();
-    // Il box Debito in Privilegi aggiorna lo stesso contatore condiviso.
+    // Il box Debito in Poteri aggiorna lo stesso contatore condiviso.
     const d0 = await page.evaluate(() => {
       const r = JSON.parse(localStorage.getItem('scheda-interattiva:v1'));
       const pg = r.personaggi[r.attivo];
