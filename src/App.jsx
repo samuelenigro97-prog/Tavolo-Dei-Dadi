@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.141.2';
+const APP_VERSION = '4.141.3';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -3835,9 +3835,11 @@ export default function App() {
         }
       }
     } catch { /* storage non disponibile: il tema resta quello corrente */ }
-    // Solo al cambio di ambientazione: `tema` si legge al momento del passaggio.
+    // Anche al cambio di `tema` (v4.141.3): con l'Underdark attivo, qualsiasi
+    // altra via che provi a cambiare modalità (riposo lungo, ripristino da
+    // sync) viene subito riportata a «scuro» — notte perenne vera.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [underdarkAttivo]);
+  }, [underdarkAttivo, tema]);
 
   // Tema Cornici & Bordi di Classe
   // Le cornici seguono sempre la classe del personaggio (la scelta manuale è stata tolta dal menu).
@@ -6158,9 +6160,11 @@ export default function App() {
         alleati: (Array.isArray(s.alleati) ? s.alleati : []).map((a) => ({ ...a, pfAttuali: a.pfMax ?? a.pf ?? 10 })),
       };
     });
-    // Ciclo Notte ↔ Giorno: dopo il riposo lungo alterna il tema
+    // Ciclo Notte ↔ Giorno: dopo il riposo lungo alterna il tema.
+    // Eccezione Underdark (v4.141.3): lì è sempre buio — il riposo lungo
+    // non alterna mai il tema e la scheda resta in notte perenne.
     const attualeScuro = tema === 'scuro' || (tema === 'auto' && (sistemaScuro || eNotte()));
-    const nuovoTema = attualeScuro ? 'chiaro' : 'scuro';
+    const nuovoTema = underdarkAttivo ? 'scuro' : (attualeScuro ? 'chiaro' : 'scuro');
     setTema(nuovoTema);
     try {
       localStorage.setItem('scheda-interattiva:tema', nuovoTema);
@@ -7959,7 +7963,19 @@ export default function App() {
 
   return (
     <div className="app-shell" style={styles.app}>
-      <div id="ambient-bg-layer" aria-hidden="true" style={{ ...styles.ambientBg, background: ambientBackgroundStyle }} />
+      <div
+        id="ambient-bg-layer"
+        aria-hidden="true"
+        style={{ ...styles.ambientBg, background: ambientBackgroundStyle, overflow: 'hidden' }}
+      >
+        {presetColori === 'underdark' && (
+          <div className="underdark-funghi-overlay" aria-hidden="true">
+            <div className="underdark-funghi-gruppo underdark-funghi-sx" />
+            <div className="underdark-funghi-gruppo underdark-funghi-dx" />
+            <div className="underdark-funghi-gruppo underdark-funghi-riva" />
+          </div>
+        )}
+      </div>
       {presetColori === 'hellfire' && <div className="hellfire-braci" aria-hidden="true" />}
       
       {PARTICELLE_AMBIENTAZIONI[presetColori] && <div className={`sfondo-particelle particelle-${PARTICELLE_AMBIENTAZIONI[presetColori]}`} aria-hidden="true" />}
@@ -10048,7 +10064,7 @@ export default function App() {
         <div className="barra-zona-apertura" aria-hidden="true" />
         {/* Barra superiore fissa: Desktop completa su 1 riga / Mobile super-compatta con Menu Hub */}
         <section
-          className="selettore-personaggio barra-superiore-fissa"
+          className={`selettore-personaggio barra-superiore-fissa${(rolling || tiro || danni) ? ' barra-con-tiro' : ''}`}
           style={{
             ...styles.panel,
             // Barra in alto sul tema del personaggio (colori della sua classe): niente tema generico.
@@ -10120,6 +10136,7 @@ export default function App() {
                 {/* ===== VERSIONE DESKTOP (Invariata: tutti i tasti divisi per sezioni su 1 riga) ===== */}
                 <div
                   className="selettore-personaggio-desktop"
+                  aria-hidden={(rolling || tiro || danni) ? 'true' : undefined}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -10402,6 +10419,7 @@ export default function App() {
                 {/* ===== VERSIONE MOBILE (Ultra-snella a 1 riga: Brand + Tasti Rapidi + Tasto Menu Hub) ===== */}
                 <div
                   className="selettore-personaggio-mobile"
+                  aria-hidden={(rolling || tiro || danni) ? 'true' : undefined}
                   style={{
                     display: 'none',
                     alignItems: 'center',
@@ -10510,12 +10528,11 @@ export default function App() {
               </>
             );
           })()}
-        {/* Banner del tiro: figlio della barra superiore ma in OVERLAY (v4.141.0): la classe
-            .barra-tiro lo posiziona in assoluto appena sotto la barra, SOPRA la scheda, senza
-            spingere giù niente (prima, come riga nel flusso, allungava la barra e spostava le
-            abilità sotto, facendo andare a vuoto i click). Si chiude al click.
-            Layout (v4.140.13): striscia ORIZZONTALE sotto il logo, allineata a sinistra —
-            dado, etichetta ed esito sulla stessa riga, mai impilati e centrati in mezzo. */}
+        {/* Banner del tiro (v4.141.3): compare DA SOPRA al posto del menù, DENTRO il box
+            della barra superiore (position: absolute; inset: 0; contenitore con overflow: hidden).
+            Mentre è visibile nasconde il contenuto del menù senza cambiare l'altezza della barra,
+            così non si sovrappone mai all'intestazione della scheda né sposta il contenuto sotto.
+            Layout orizzontale allineato a sinistra (v4.140.13); si chiude al click. */}
         {(rolling || tiro || danni) && (
           <div
             ref={barraTiroRef}
@@ -10524,17 +10541,17 @@ export default function App() {
             title={!rolling ? tr('Clicca per chiudere', 'Click to close') : undefined}
             onClick={() => { if (!rolling) { setTiro(null); setDanni(null); } }}
           >
-            <div style={styles.dado(rolling, !rolling && (tiro?.naturale === 20 || danni?.critico), !rolling && (tiro?.naturale === 1), tipoDadoInUso)}>{faccia}</div>
+            <div className="barra-tiro-dado" style={styles.dado(rolling, !rolling && (tiro?.naturale === 20 || danni?.critico), !rolling && (tiro?.naturale === 1), tipoDadoInUso)}>{faccia}</div>
             {rolling ? (
-              <div style={{ fontSize: 20, fontWeight: 'bold', color: C.inkDim, whiteSpace: 'nowrap' }}>Tirando...</div>
+              <div className="barra-tiro-rolling" style={{ fontSize: 20, fontWeight: 'bold', color: C.inkDim, whiteSpace: 'nowrap' }}>Tirando...</div>
             ) : tiro ? (
               <>
-                <div style={{ fontSize: 12, color: C.inkDim, textTransform: 'uppercase', letterSpacing: 0.8, lineHeight: 1.2, whiteSpace: 'nowrap' }}>{tiro.etichetta}</div>
-                <div style={{ fontSize: 22, fontWeight: 'bold', display: 'flex', alignItems: 'baseline', gap: 6, lineHeight: 1.15, whiteSpace: 'nowrap' }}>
+                <div className="barra-tiro-etichetta" style={{ fontSize: 12, color: C.inkDim, textTransform: 'uppercase', letterSpacing: 0.8, lineHeight: 1.2, whiteSpace: 'nowrap' }}>{tiro.etichetta}</div>
+                <div className="barra-tiro-totale" style={{ fontSize: 22, fontWeight: 'bold', display: 'flex', alignItems: 'baseline', gap: 6, lineHeight: 1.15, whiteSpace: 'nowrap' }}>
                   {tiro.naturale} {tiro.bonus !== 0 && `${conSegno(tiro.bonus)} `}= <strong>{tiro.totale}</strong>
                 </div>
                 {tiro.dadi.length > 1 && (
-                  <div style={styles.detail}>
+                  <div className="barra-tiro-dettaglio" style={styles.detail}>
                     {`${tiro.modalita} (${tiro.dadi.join(', ')}) → ${tiro.naturale}`}
                   </div>
                 )}
@@ -10545,6 +10562,7 @@ export default function App() {
                   parseEspressioneDado(tiro.attacco.danno || '') ? (
                     <button
                       type="button"
+                      className="barra-tiro-btn-danni"
                       style={{
                         ...styles.buttonPrimary,
                         ...(tiro.naturale === 20 ? { background: C.goldDark } : {}),
@@ -10556,22 +10574,22 @@ export default function App() {
                         : `${t('atk.tira_danni')} (${tiro.attacco.danno})`}
                     </button>
                   ) : (
-                    <div style={styles.detail}>{t('atk.danno_invalido')}</div>
+                    <div className="barra-tiro-dettaglio" style={styles.detail}>{t('atk.danno_invalido')}</div>
                   )
                 )}
               </>
             ) : danni ? (
               <>
-                <div style={{ fontSize: 12, color: C.inkDim, textTransform: 'uppercase', letterSpacing: 0.8, lineHeight: 1.2, whiteSpace: 'nowrap' }}>
+                <div className="barra-tiro-etichetta" style={{ fontSize: 12, color: C.inkDim, textTransform: 'uppercase', letterSpacing: 0.8, lineHeight: 1.2, whiteSpace: 'nowrap' }}>
                   {danni.etichetta}
                 </div>
-                <div style={{ fontSize: 22, fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 6, lineHeight: 1.15, whiteSpace: 'nowrap' }}>
+                <div className="barra-tiro-totale" style={{ fontSize: 22, fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 6, lineHeight: 1.15, whiteSpace: 'nowrap' }}>
                   {danni.libero || danni.tabella || /magia selvaggia/i.test(danni.etichetta) ? '✨' : danni.guarigione ? '✚' : '💥'} <strong>{danni.totale}</strong>
                   {danni.libero || danni.tabella || /magia selvaggia/i.test(danni.etichetta) ? '' : danni.guarigione ? tr(' PF recuperati', ' HP regained') : tr(' danni', ' damage')}
                   {danni.critico && <span style={styles.badge(C.goldDark)}>CRITICO!</span>}
                 </div>
                 {danni.dettaglio && (
-                  <div style={styles.detail}>
+                  <div className="barra-tiro-dettaglio" style={styles.detail}>
                     {t('roll.dettaglio')}: {danni.dettaglio}
                   </div>
                 )}
@@ -15137,8 +15155,9 @@ export default function App() {
                   const righeInfo = [
                     tempoLabel && `${en ? 'Casting time' : 'Tempo di lancio'}: ${tempoLabel}`,
                     gittata && `${en ? 'Range' : 'Distanza'}: ${traduciDato(gittata)}`,
-                    area && `${en ? 'Area' : 'Area'}: ${traduciDato(area)}`,
+                    d?.componenti && `${en ? 'Components' : 'Componenti'}: ${traduciDato(d.componenti)}`,
                     durataInc && `${en ? 'Duration' : 'Durata'}: ${traduciDato(durataInc)}`,
+                    area && `${en ? 'Area' : 'Area'}: ${traduciDato(area)}`,
                     (isConcRow || /concentrazione/i.test(spieg)) && (en ? 'Concentration' : 'Concentrazione'),
                     isRitualeRow && (en ? 'Ritual' : 'Rituale'),
                     (danno || tipoDanno) && `${tipoDanno === 'Guarigione' ? (en ? 'Healing' : 'Cura') : (en ? 'Damage' : 'Danno')}: ${[danno, tipoDanno && tipoDanno !== 'Guarigione' ? traduciDato(tipoDanno) : ''].filter(Boolean).join(' ')}`,
@@ -15239,6 +15258,17 @@ export default function App() {
                             aria-label={`${isPreparatoRow ? t('spell.preparato_si') : t('spell.preparato_no')}: ${s.nome}`}
                             aria-pressed={isPreparatoRow}
                             style={{ background: 'transparent', border: 'none', padding: 0, margin: 0, display: 'inline-flex', flexShrink: 0, borderRadius: 6, cursor: iconaToggleBloccata ? 'not-allowed' : 'pointer' }}
+                          >
+                            {iconaIncantesimo}
+                          </button>
+                        ) : s.catalogo ? (
+                          <button
+                            type="button"
+                            className="icona-prepara icona-aggiungi"
+                            onClick={() => cambiaPreparazione(s)}
+                            title={lingua === 'en' ? 'Add' : 'Aggiungi'}
+                            aria-label={`${lingua === 'en' ? 'Add' : 'Aggiungi'}: ${s.nome}`}
+                            style={{ background: 'transparent', border: 'none', padding: 0, margin: 0, display: 'inline-flex', flexShrink: 0, borderRadius: 6, cursor: 'pointer' }}
                           >
                             {iconaIncantesimo}
                           </button>
@@ -15497,22 +15527,7 @@ export default function App() {
                               </button>
                             </div>
                           )}
-                          {s.catalogo ? (
-                            <button
-                              type="button"
-                              style={{
-                                ...styles.buttonRiga,
-                                color: C.onGold,
-                                background: C.goldDark,
-                                borderColor: C.goldDark,
-                                boxShadow: 'none',
-                              }}
-                              title={lingua === 'en' ? 'Add this spell to your character sheet' : 'Aggiungi questo incantesimo alla tua scheda'}
-                              onClick={() => cambiaPreparazione(s)}
-                            >
-                              {lingua === 'en' ? 'Add' : 'Aggiungi'}
-                            </button>
-                          ) : (
+                          {s.catalogo ? null : (
                             <>
                               {classePreparata && s.livello >= 1 && (
                                 <button
@@ -16650,6 +16665,17 @@ export default function App() {
                   aggiorna({ alleati: lista });
                 };
 
+                // Simbolo del compagno (v4.141.3): tocco sull'icona per
+                // passare da zampa (animale) a persona (umanoide) e ritorno.
+                // La scelta è per singolo compagno e si salva nei suoi dati.
+                const alternaSimboloAlleato = (idx) => {
+                  const lista = [...alleati];
+                  const a = lista[idx];
+                  if (!a) return;
+                  lista[idx] = { ...a, simbolo: a.simbolo === 'persona' ? 'zampa' : 'persona' };
+                  aggiorna({ alleati: lista });
+                };
+
                 return (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {/* Barra Superiore: Status e Pulsante Aggiungi */}
@@ -16703,7 +16729,30 @@ export default function App() {
                               {/* Intestazione Compagno con Avatar Token */}
                               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                  {avatarCreatura ? (
+                                  {all.simbolo === 'persona' ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => alternaSimboloAlleato(idx)}
+                                      title={lingua === 'en' ? 'Change symbol' : 'Cambia simbolo'}
+                                      aria-label={`${lingua === 'en' ? 'Change symbol' : 'Cambia simbolo'}: ${all.nome}`}
+                                      style={{
+                                        width: 48,
+                                        height: 48,
+                                        borderRadius: 8,
+                                        border: `1.5px solid ${C.border}`,
+                                        background: C.panel,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        fontSize: 22,
+                                        flexShrink: 0,
+                                        cursor: 'pointer',
+                                        padding: 0,
+                                      }}
+                                    >
+                                      👤
+                                    </button>
+                                  ) : avatarCreatura ? (
                                     <button
                                       type="button"
                                       onClick={() => creatureMatch && setBestiaDettaglio(creatureMatch)}
@@ -16727,7 +16776,11 @@ export default function App() {
                                       <img src={avatarCreatura} alt={all.nome} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                                     </button>
                                   ) : (
-                                    <div
+                                    <button
+                                      type="button"
+                                      onClick={() => alternaSimboloAlleato(idx)}
+                                      title={lingua === 'en' ? 'Change symbol' : 'Cambia simbolo'}
+                                      aria-label={`${lingua === 'en' ? 'Change symbol' : 'Cambia simbolo'}: ${all.nome}`}
                                       style={{
                                         width: 48,
                                         height: 48,
@@ -16739,10 +16792,12 @@ export default function App() {
                                         justifyContent: 'center',
                                         fontSize: 22,
                                         flexShrink: 0,
+                                        cursor: 'pointer',
+                                        padding: 0,
                                       }}
                                     >
                                       🐾
-                                    </div>
+                                    </button>
                                   )}
 
                                   <div>

@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { catalogoIncantesimiPerClasse, catalogoIncantesimiPreparabili, ordinaIncantesimiGruppo } from '../src/rules/regole.js';
+import { INCANTESIMI_DB, VARIANTI_EDIZIONE_INCANTESIMI } from '../src/data/incantesimi.js';
+import { INCANTESIMI_NOMI, spiegaIncantesimo, setEdizioneAttuale } from '../src/data/spiegazioni.js';
+import { INCANTESIMI_TASHA } from '../src/dati/incantesimi-tasha.js';
+import { INCANTESIMI_XANATHAR } from '../src/dati/incantesimi-xanathar.js';
 import { VAELION_JSON } from '../src/data/esempi.js';
 
 test('druido livello 10: ogni livello (0-9) fonde incantesimi del PG e catalogo in ordine alfabetico', () => {
@@ -94,4 +98,78 @@ test('ordinaIncantesimiGruppo: tre blocchi — preparati, poi disattivi, poi cat
     // pronto, sta nel primo blocco in ordine alfabetico.
     ['p2', 't1', 'p1', 'u1', 'u2', 'c1']
   );
+});
+
+const RESIDUI_IMPORTAZIONE_INCANTESIMI = [
+  ['intestazione pagina SRD', /System Reference Document|5\.2\.1/i],
+  ['riga metadati nel corpo', /(?:^|\n)\s*[-*]?\s*\*\*(?:Tempo di lancio|Gittata|Raggio|Componenti|Durata)\s*:?\s*\*\*\s*:?/i],
+  ['intestazione scuola/livello', /^(?:Abiurazione|Ammaliamento|Divinazione|Evocazione|Illusione|Invocazione|Necromanzia|Trasmutazione|Trucchetto)\s+di\s+/i],
+  ['coda metadati Durata iniziale', /^(?:ora|ore|minuto|minuti|giorno|giorni|non viene dissolto|fino a \d+\s+(?:minuto|minuti|ora|ore|giorno|giorni|round))\s/i],
+  ['tag Foundry Compendium/macro', /@Compendium\[|\[\[\/|\*\*(?:Nota(?: per)? Foundry|Foundry Note)\*\*/i],
+  ['graffe residue di arricchimento', /\{[A-Za-zÀ-ÿ\s']+\}/],
+  ['entità HTML non decodificata', /&(?:rsquo|lsquo|nbsp|quot|amp|lt|gt|#\d+);/i],
+  ['trattino invisibile da PDF', /\u00AD/],
+];
+
+test('descrizioni incantesimi: nessun residuo SRD/metadati/Foundry e inizio pulito su tutte le fonti', () => {
+  const voci = [];
+  for (const [nome, d] of Object.entries(INCANTESIMI_DB)) {
+    voci.push([`INCANTESIMI_DB[${nome}]`, d.desc]);
+  }
+  for (const [nome, varianti] of Object.entries(VARIANTI_EDIZIONE_INCANTESIMI)) {
+    for (const [ed, d] of Object.entries(varianti)) {
+      if (d.desc !== undefined) voci.push([`VARIANTI_EDIZIONE[${nome}][${ed}]`, d.desc]);
+    }
+  }
+  for (const inc of [...INCANTESIMI_TASHA, ...INCANTESIMI_XANATHAR]) {
+    voci.push([`ESPANSIONI[${inc.nome}]`, inc.desc]);
+  }
+
+  assert.ok(Object.keys(INCANTESIMI_DB).length >= 300, 'il catalogo principale deve contenere almeno 300 incantesimi');
+
+  const difetti = [];
+  for (const [id, testo] of voci) {
+    if (typeof testo !== 'string' || !testo.trim()) {
+      difetti.push(`${id}: descrizione vuota`);
+      continue;
+    }
+    if (/^\s|\s$/.test(testo)) {
+      difetti.push(`${id}: spazi iniziali o finali`);
+    }
+    if (!/^[A-ZÀÈÉÌÒÙ]/.test(testo)) {
+      difetti.push(`${id}: non inizia con maiuscola (${JSON.stringify(testo.slice(0, 40))})`);
+    }
+    for (const [etichetta, re] of RESIDUI_IMPORTAZIONE_INCANTESIMI) {
+      if (re.test(testo)) {
+        difetti.push(`${id}: contiene ${etichetta}`);
+      }
+    }
+  }
+  assert.deepEqual(difetti, []);
+
+  // Verifica anche tutte le descrizioni restituite da spiegaIncantesimo (entrambe le edizioni).
+  const nomiTutti = new Set([...INCANTESIMI_NOMI, ...Object.keys(INCANTESIMI_DB)]);
+  const difettiSpieg = [];
+  for (const ed of ['2014', '2024']) {
+    setEdizioneAttuale(ed);
+    for (const nome of nomiTutti) {
+      const testo = spiegaIncantesimo(nome);
+      if (!testo) continue;
+      if (/^[a-zàèéìòù\-*]/.test(testo)) {
+        difettiSpieg.push(`spiegaIncantesimo(${nome}, ${ed}): inizio sospetto (${JSON.stringify(testo.slice(0, 40))})`);
+      }
+      for (const [etichetta, re] of RESIDUI_IMPORTAZIONE_INCANTESIMI) {
+        if (re.test(testo)) {
+          difettiSpieg.push(`spiegaIncantesimo(${nome}, ${ed}): contiene ${etichetta}`);
+        }
+      }
+    }
+  }
+  setEdizioneAttuale('2024');
+  assert.deepEqual(difettiSpieg, []);
+
+  // Controllo puntuale sui casi segnalati
+  assert.ok(INCANTESIMI_DB['Libertà di Movimento'].desc.startsWith("L'incantatore tocca una creatura consenziente."));
+  assert.ok(INCANTESIMI_DB['Arma Magica'].desc.startsWith("L'incantatore tocca un'arma non magica"));
+  assert.ok(INCANTESIMI_DB['Pelle Coriacea'].desc.startsWith("L'incantatore tocca una creatura consenziente."));
 });

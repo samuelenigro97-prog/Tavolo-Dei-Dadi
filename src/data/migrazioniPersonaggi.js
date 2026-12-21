@@ -278,6 +278,23 @@ export function migrazioneRegoleVaelion(roster) {
       }
     }
 
+    // Livello e PF massimi di Vaelion (Samuele, 2026-12-21): Druido di
+    // livello 11 (PE 85.000 = soglia esatta dell'11) e PF massimi 73.
+    // Il livello vive in s.livello, la fonte unica da cui l'app deriva
+    // slot, CD incantesimi e numero di preparabili: una copia
+    // sincronizzata rimasta a un livello vecchio (in app compariva «2»)
+    // viene riallineata qui a ogni caricamento, finché i PE sono da
+    // livello 11 e il livello segnato è più basso. Stessa cosa per
+    // pfMax fermo a 71: portato a 73. I PF attuali NON si toccano
+    // (il danno subito resta).
+    if (Number(s.pe || 0) >= 85000 && Number(s.livello || 0) < 11) s.livello = 11;
+    if (Array.isArray(s.classi)) {
+      for (const c of s.classi) {
+        if (/druido/i.test(c?.classe || c?.nome || '') && Number(s.pe || 0) >= 85000 && Number(c.livello || 0) < 11) c.livello = 11;
+      }
+    }
+    if (Number(s.pfMax) === 71) s.pfMax = 73;
+
     // Garantisci specie Elfo dei Boschi (evita razze errate come Tiefling)
     if (s.specie !== 'Elfo dei Boschi') {
       s.specie = 'Elfo dei Boschi';

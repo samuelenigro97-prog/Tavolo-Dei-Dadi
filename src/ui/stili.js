@@ -120,23 +120,20 @@ export const styles = {
     clipPath: 'polygon(0% 0%, 100% 0%, 100% 62%, 50% 100%, 0% 62%)',
     border: `1px solid ${C.border}`,
   },
-  // Barra del tiro (v4.140.5; layout v4.140.13; OVERLAY in v4.141.0):
-  // resta figlia della barra superiore e in ORIZZONTALE, allineata a
-  // SINISTRA sotto il logo «Tavolo dei Dadi» — dado, etichetta ed esito
-  // sulla stessa riga — ma NON è più una riga nel flusso: è posizionata
-  // in assoluto sotto la barra (vedi .barra-tiro in GLOBAL_CSS), così
-  // quando appare/scompare nessun elemento della scheda si sposta e i
-  // click sulle abilità non vanno a vuoto. Un poco più corta di prima:
-  // rientrata ai lati e più compatta in altezza (padding ridotto).
+  // Barra del tiro (v4.141.3): occupa esattamente il box della barra superiore
+  // al posto del menù (scivola dall'alto dentro .barra-superiore-fissa con
+  // overflow: hidden). Layout orizzontale su singola riga allineata a sinistra
+  // (v4.140.13): dado, etichetta ed esito sulla stessa riga, senza mai andare
+  // a capo né sovrapporsi alla scheda sotto.
   rollBar: {
     display: 'flex',
     flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexWrap: 'nowrap',
     alignItems: 'center',
     justifyContent: 'flex-start',
     gap: '4px 10px',
     boxSizing: 'border-box',
-    padding: '2px 8px 3px',
+    padding: '0 10px',
   },
   dado: (rolling, crit, fumble, facce = 20) => {
     let clipPath = 'polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%)'; // default d20 hexagon
@@ -161,13 +158,13 @@ export const styles = {
       : `0 0 8px ${COLORE_DADO[facce] || COLORE_DADO[20]}55`;
 
     return {
-      width: 42,
-      height: 42,
+      width: 32,
+      height: 32,
       flexShrink: 0,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      fontSize: facce === 20 ? 18 : 16,
+      fontSize: facce === 20 ? 16 : 14,
       fontWeight: 'bold',
       color: textDado,
       background: bgDado,
@@ -176,7 +173,7 @@ export const styles = {
       clipPath,
       animation: rolling ? 'd20-spin 0.5s linear infinite' : 'd20-settle 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
       userSelect: 'none',
-      paddingTop: facce === 4 ? 6 : 0,
+      paddingTop: facce === 4 ? 4 : 0,
       fontVariantNumeric: 'tabular-nums',
       textShadow: crit ? '0 1px 0 rgba(255,255,255,0.6)' : fumble ? '0 1px 3px rgba(0,0,0,0.9)' : 'none',
       transform: (crit || fumble) && !rolling ? 'scale(1.1)' : 'none',
@@ -2356,7 +2353,7 @@ tbody tr:hover, .riga-azione:hover {
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0s, box-shadow 0.3s ease 0s !important;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.12) !important;
   }
-  :root[data-barra-a-scomparsa="si"] .barra-superiore-fissa:has(.barra-tiro) > * {
+  :root[data-barra-a-scomparsa="si"] .barra-superiore-fissa:has(.barra-tiro) > .barra-tiro {
     opacity: 1;
     transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1) 0.04s !important;
   }
@@ -2495,35 +2492,61 @@ tbody tr:hover, .riga-azione:hover {
 @media (prefers-reduced-motion: reduce) {
   :root[data-barra-a-scomparsa="si"] .combat-tracker-fisso { transition: none !important; }
 }
-/* Esito del tiro: OVERLAY sotto la barra superiore (v4.141.0, richiesta
-   di Samuele: «quando si abbassa non deve scendere tutto lo schermo, è
-   come se apparisse sopra»). Prima era una seconda riga nel flusso della
-   barra (v4.140.5): apparendo allungava la barra sticky e spingeva giù
-   tutta la scheda, così le abilità si spostavano e il click per tirare
-   andava a vuoto o chiudeva il banner. Ora è assoluta, ancorata alla
-   barra (che resta il suo contenitore e la tiene aperta con :has),
-   appesa appena sotto con gli stessi sfondo/bordo/ombra della barra:
-   la scheda sotto NON si muove mai. Rientrata di 10px ai lati: un poco
-   più corta della barra. */
+/* Esito del tiro (v4.141.3, richiesta di Samuele: «la sezione del tiro
+   deve apparire da sopra al posto del menù»): occupa esattamente il box
+   della barra superiore, scivola dall'alto dentro il contenitore con
+   overflow hidden e sostituisce visivamente il menù finché non viene
+   chiuso. Il menù resta nel flusso ma nascosto (visibility: hidden), così
+   la barra mantiene altezza identica al pixel, la scheda sotto non si
+   sposta mai e non c'è alcun overlap con l'intestazione della scheda. */
+.barra-superiore-fissa.barra-con-tiro,
 .barra-superiore-fissa:has(.barra-tiro) {
-  overflow: visible !important;
+  overflow: hidden !important;
 }
+.barra-superiore-fissa.barra-con-tiro > .selettore-personaggio-desktop,
+.barra-superiore-fissa.barra-con-tiro > .selettore-personaggio-mobile,
+.barra-superiore-fissa:has(.barra-tiro) > .selettore-personaggio-desktop,
+.barra-superiore-fissa:has(.barra-tiro) > .selettore-personaggio-mobile {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+/* Icona spell cliccabile per aggiungere dal catalogo (v4.141.3): sostituisce il tasto «Aggiungi». */
+.icona-aggiungi { transition: transform 0.12s ease, filter 0.12s ease; }
+.icona-aggiungi:hover { transform: scale(1.12); filter: brightness(1.25); }
+.icona-aggiungi:focus-visible { outline: 2px solid var(--c-gold, #c9a227); outline-offset: 2px; }
+
 .barra-tiro {
   position: absolute;
-  top: calc(100% + 4px);
-  left: 10px;
-  right: 10px;
+  inset: 0;
   z-index: 30;
-  background: color-mix(in srgb, var(--c-panel) 96%, transparent);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  border: 1.5px solid var(--c-bordo-barra, var(--c-border));
-  border-radius: 12px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.12);
-  animation: tiro-in-barra 0.25s ease-out;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: transparent;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  animation: tiro-in-barra 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.barra-tiro.critico-animato {
+  animation: critico-shake-flash 0.65s ease-out forwards;
+}
+.barra-tiro::-webkit-scrollbar {
+  display: none;
+}
+.barra-tiro > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.barra-tiro-btn-danni {
+  padding: 4px 12px !important;
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  border-radius: 6px !important;
 }
 @keyframes tiro-in-barra {
-  from { opacity: 0; transform: translateY(-4px); }
+  from { opacity: 0; transform: translateY(-100%); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -2911,6 +2934,29 @@ tbody tr:hover, .riga-azione:hover {
     border-radius: 10px !important;
     min-height: 36px !important;
     box-sizing: border-box !important;
+  }
+  .barra-tiro {
+    padding: 0 6px !important;
+    gap: 4px 6px !important;
+  }
+  .barra-tiro-dado {
+    width: 26px !important;
+    height: 26px !important;
+    font-size: 13px !important;
+  }
+  .barra-tiro-etichetta {
+    font-size: 11px !important;
+  }
+  .barra-tiro-totale,
+  .barra-tiro-rolling {
+    font-size: 16px !important;
+  }
+  .barra-tiro-dettaglio {
+    font-size: 11px !important;
+  }
+  .barra-tiro-btn-danni {
+    padding: 3px 8px !important;
+    font-size: 11px !important;
   }
   .anagrafica > div:last-child > div:last-child { grid-template-columns: repeat(2, 1fr) !important; }
   .anagrafica > div:last-child > div:last-child { grid-template-columns: repeat(2, 1fr) !important; }
@@ -3700,6 +3746,85 @@ tbody tr:hover, .riga-azione:hover {
 }
 @media (prefers-reduced-motion: reduce) {
   :root[data-preset="underdark"][data-tema="scuro"] .sezione-titolo-testo { animation: none !important; }
+}
+
+/* ===== Underdark: bioluminescenza respirante sui funghi dello sfondo (v4.141.3) =====
+   Solo preset Underdark (sia underdark.jpg sia underdark-notte.jpg, stesse
+   coordinate relative 16:9 in cover): overlay radiali morbidi in blend screen
+   allineati ai gruppi di funghi in basso a sinistra, basso a destra e lungo
+   cengia/lago/riva. Restano dentro #ambient-bg-layer (z-index: -1), sempre
+   dietro i pannelli della scheda. Livello base gia piu luminoso dello sfondo
+   nudo; respiro lento (16s / 18s / 20s) che aumenta gradualmente e poi torna
+   stabile al livello base. Con prefers-reduced-motion (o animazioni statiche)
+   il bagliore resta statico al livello base. */
+.underdark-funghi-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100vw, calc(100vh * 16 / 9));
+  height: max(100vh, calc(100vw * 9 / 16));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.underdark-funghi-gruppo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.58;
+  will-change: opacity;
+}
+.underdark-funghi-sx {
+  background-image:
+    radial-gradient(ellipse 13% 15% at 5.4% 66.5%, rgba(198, 96, 255, 0.72) 0%, rgba(154, 62, 245, 0.36) 36%, rgba(110, 40, 210, 0.12) 66%, transparent 100%),
+    radial-gradient(ellipse 9% 12% at 2.5% 73.5%, rgba(182, 82, 255, 0.56) 0%, rgba(136, 52, 225, 0.24) 42%, transparent 100%),
+    radial-gradient(ellipse 11% 14% at 8.6% 76.2%, rgba(72, 246, 232, 0.74) 0%, rgba(38, 206, 200, 0.36) 38%, rgba(24, 155, 175, 0.12) 68%, transparent 100%),
+    radial-gradient(ellipse 9% 11% at 14.5% 84.5%, rgba(78, 242, 238, 0.54) 0%, rgba(36, 195, 205, 0.22) 45%, transparent 100%),
+    radial-gradient(ellipse 21% 24% at 7% 75%, rgba(130, 140, 255, 0.18) 0%, rgba(70, 195, 220, 0.08) 52%, transparent 100%);
+}
+.underdark-funghi-dx {
+  background-image:
+    radial-gradient(ellipse 13% 15% at 93.2% 71%, rgba(196, 92, 255, 0.72) 0%, rgba(150, 58, 240, 0.36) 36%, rgba(108, 38, 208, 0.12) 66%, transparent 100%),
+    radial-gradient(ellipse 10% 12% at 96.4% 78%, rgba(180, 78, 252, 0.54) 0%, rgba(132, 48, 220, 0.24) 44%, transparent 100%),
+    radial-gradient(ellipse 12% 15% at 90.2% 82.2%, rgba(68, 245, 228, 0.74) 0%, rgba(34, 204, 198, 0.36) 38%, rgba(22, 152, 174, 0.12) 68%, transparent 100%),
+    radial-gradient(ellipse 10% 11% at 83.5% 92.5%, rgba(76, 225, 255, 0.52) 0%, rgba(40, 175, 235, 0.20) 46%, transparent 100%),
+    radial-gradient(ellipse 22% 25% at 91% 79%, rgba(120, 145, 255, 0.18) 0%, rgba(64, 195, 220, 0.08) 52%, transparent 100%);
+}
+.underdark-funghi-riva {
+  background-image:
+    radial-gradient(ellipse 9% 11% at 24.2% 62%, rgba(176, 110, 255, 0.52) 0%, rgba(78, 224, 235, 0.24) 40%, transparent 100%),
+    radial-gradient(ellipse 9.5% 11.5% at 36.3% 77.5%, rgba(178, 96, 255, 0.52) 0%, rgba(98, 175, 245, 0.20) 44%, transparent 100%),
+    radial-gradient(ellipse 8.5% 10% at 43.5% 69%, rgba(70, 238, 228, 0.44) 0%, rgba(38, 185, 200, 0.16) 48%, transparent 100%),
+    radial-gradient(ellipse 8% 9.5% at 52.5% 71.5%, rgba(174, 108, 255, 0.44) 0%, rgba(116, 70, 220, 0.16) 46%, transparent 100%),
+    radial-gradient(ellipse 8.5% 9% at 61% 81.5%, rgba(82, 235, 230, 0.40) 0%, rgba(48, 170, 205, 0.14) 48%, transparent 100%),
+    radial-gradient(ellipse 9.5% 11.5% at 81.2% 69.2%, rgba(74, 240, 232, 0.54) 0%, rgba(150, 96, 245, 0.22) 44%, transparent 100%),
+    radial-gradient(ellipse 9% 11% at 88.8% 56.8%, rgba(188, 96, 255, 0.50) 0%, rgba(130, 62, 225, 0.20) 44%, transparent 100%);
+}
+:root[data-preset="underdark"]:not([data-animazioni="statico"]) .underdark-funghi-sx {
+  animation: underdark-funghi-respiro 16s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+:root[data-preset="underdark"]:not([data-animazioni="statico"]) .underdark-funghi-dx {
+  animation: underdark-funghi-respiro 18s cubic-bezier(0.37, 0, 0.63, 1) -6s infinite;
+}
+:root[data-preset="underdark"]:not([data-animazioni="statico"]) .underdark-funghi-riva {
+  animation: underdark-funghi-respiro-riva 20s cubic-bezier(0.37, 0, 0.63, 1) -11s infinite;
+}
+@keyframes underdark-funghi-respiro {
+  0%, 24% { opacity: 0.58; }
+  50% { opacity: 1; }
+  76%, 100% { opacity: 0.58; }
+}
+@keyframes underdark-funghi-respiro-riva {
+  0%, 26% { opacity: 0.55; }
+  52% { opacity: 0.96; }
+  78%, 100% { opacity: 0.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .underdark-funghi-gruppo {
+    animation: none !important;
+    opacity: 0.58;
+  }
 }
 
 /* Azioni: i chip informativi (tempo, gittata, concentrazione, rituale)

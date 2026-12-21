@@ -5,6 +5,27 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.3',
+    voci: {
+      it: [
+        'Descrizioni incantesimi ripulite: rimossi i frammenti di metadati e importazione SRD/Foundry (come «ora» davanti a Libertà di Movimento e Arma Magica) da 34 incantesimi del catalogo.',
+        'Esito del tiro al posto del menù in alto: quando tiri un dado il risultato scivola dall\u2019alto dentro la barra superiore sostituendo temporaneamente il menù, senza più coprire il nome del personaggio o la scheda sotto. Cliccandoci sopra (o fuori) il menù torna subito al suo posto.',
+        'Funghi dell\u2019Underdark più luminosi e vivi: i gruppi di funghi dello sfondo (ai lati e lungo la riva del lago) ora brillano di più in viola e ciano e respirano lentamente — la loro luminosità sale con calma e poi torna stabile, restando fissa se hai attivo «riduci movimento».',
+        'Livello di Vaelion corretto (Druido 11) e Punti Ferita massimi a 73; con l\u2019Underdark attivo la scheda resta in notte perenne anche dopo un riposo lungo.',
+        'Nel catalogo incantesimi ora si aggiunge una spell toccando la sua icona (niente più tasto Aggiungi); il dettaglio mostra anche la riga Componenti quando la spell la prevede.',
+        'Titolo «Poteri» grande come gli altri titoli di sezione, e simbolo dei compagni commutabile al tocco: zampa (animale) o persona (umanoide), salvato per ciascun compagno.',
+      ],
+      en: [
+        'Cleaned up spell descriptions: removed leftover SRD/Foundry import fragments (such as stray duration words before Freedom of Movement and Magic Weapon) across 34 spells in the catalog.',
+        'Roll results replace the top menu bar: when you roll a die, the outcome slides down from the top inside the top bar in place of the menu, without covering the character name or the sheet below. Click it (or outside) and the menu immediately returns.',
+        'Brighter, breathing Underdark mushrooms: the mushroom clusters in the backdrop (on the sides and along the lake shore) now glow more strongly in violet and cyan with a slow breathing cycle — gently brightening before settling back to a steady glow, and staying static when reduced motion is enabled.',
+        'Vaelion\u2019s level fixed (Druid 11) and maximum Hit Points set to 73; with the Underdark preset active the sheet stays in perpetual night even after a long rest.',
+        'In the spell catalogue you now add a spell by tapping its icon (no more Add button); the detail also shows a Components line when the spell has one.',
+        'The «Powers» heading is now as large as the other section titles, and companion symbols switch on tap: paw (animal) or person (humanoid), saved per companion.',
+      ],
+    },
+  },
+  {
     versione: '4.141.2',
     voci: {
       it: [

@@ -72,3 +72,65 @@ test('Underdark: luminescenza sulle parti colorate della scheda (v4.141.2)', asy
   const ombraForzaFuori = await page.locator('.blocco-car.car-forza').evaluate((el) => getComputedStyle(el).boxShadow);
   expect(ombraForzaFuori).not.toContain('color(srgb 1 0.278431 0.341176 / 0.45)');
 });
+
+test('Underdark: bagliore respirante sui funghi dello sfondo e rispetto di prefers-reduced-motion (v4.141.3)', async ({ page }) => {
+  await apriScheda(page);
+  await page.evaluate(() => {
+    localStorage.setItem('scheda-interattiva:tema', 'scuro');
+    localStorage.setItem('scheda-interattiva:preset-colori', 'underdark');
+  });
+  await page.reload();
+  await chiudiMenuIniziale(page);
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.preset)).toBe('underdark');
+
+  // Gli overlay dei funghi vivono dentro #ambient-bg-layer (z-index: -1, dietro i pannelli).
+  const overlay = page.locator('#ambient-bg-layer .underdark-funghi-overlay');
+  await expect(overlay).toHaveCount(1);
+  await expect(page.locator('#ambient-bg-layer .underdark-funghi-gruppo')).toHaveCount(3);
+
+  const stiliOverlay = await overlay.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    const parentCs = getComputedStyle(el.parentElement);
+    return {
+      blend: cs.mixBlendMode,
+      pointerEvents: cs.pointerEvents,
+      parentZ: parentCs.zIndex,
+    };
+  });
+  expect(stiliOverlay.blend).toBe('screen');
+  expect(stiliOverlay.pointerEvents).toBe('none');
+  expect(stiliOverlay.parentZ).toBe('-1');
+
+  // Con animazioni normali: respiro lento (16s, 18s, 20s) attivo sui 3 gruppi.
+  const animazioni = await page.locator('#ambient-bg-layer .underdark-funghi-gruppo').evaluateAll((els) =>
+    els.map((el) => {
+      const cs = getComputedStyle(el);
+      return { name: cs.animationName, duration: cs.animationDuration, opacity: parseFloat(cs.opacity) };
+    }),
+  );
+  expect(animazioni.map((a) => a.duration)).toEqual(['16s', '18s', '20s']);
+  expect(animazioni[0].name).toBe('underdark-funghi-respiro');
+  expect(animazioni[1].name).toBe('underdark-funghi-respiro');
+  expect(animazioni[2].name).toBe('underdark-funghi-respiro-riva');
+
+  // Con prefers-reduced-motion: reduce -> nessuna animazione, bagliore statico al livello base.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const animazioniRidotte = await page.locator('#ambient-bg-layer .underdark-funghi-gruppo').evaluateAll((els) =>
+    els.map((el) => {
+      const cs = getComputedStyle(el);
+      return { name: cs.animationName, opacity: parseFloat(cs.opacity) };
+    }),
+  );
+  for (const a of animazioniRidotte) {
+    expect(a.name).toBe('none');
+    expect(a.opacity).toBeGreaterThan(0.5);
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+  // Fuori dal preset Underdark gli overlay dei funghi non vengono montati.
+  await page.evaluate(() => localStorage.setItem('scheda-interattiva:preset-colori', 'foresta'));
+  await page.reload();
+  await chiudiMenuIniziale(page);
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.preset)).toBe('foresta');
+  await expect(page.locator('.underdark-funghi-overlay')).toHaveCount(0);
+});
