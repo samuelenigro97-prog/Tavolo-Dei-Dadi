@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.141.4';
+const APP_VERSION = '4.141.5';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -15430,9 +15430,6 @@ export default function App() {
                           {area && chipIncantesimo('', 'Area', traduciDato(area), attenuaGrigio ? undefined : coloreCategoria('gittata', notteAttiva), 'chip-area')}
                           {isConcRow && chipIncantesimo('', en ? 'Concentration' : 'Concentrazione', en ? 'Concentration' : 'Concentrazione', attenuaGrigio ? undefined : coloreCategoria('concentrazione', notteAttiva), 'chip-concentrazione')}
                           {isRitualeRow && chipIncantesimo('', en ? 'Ritual' : 'Rituale', en ? 'Ritual' : 'Rituale', attenuaGrigio ? undefined : coloreCategoria('rituale', notteAttiva), 'chip-rituale')}
-                          {(danno || tipoDanno) && !parseEspressioneDado(danno) && (
-                            chipIncantesimo(iconaTipoDanno(tipoDanno), 'Danno', [danno, tipoDanno].filter(Boolean).join(' '), attenuaGrigio ? undefined : coloreCategoria(tipoDanno === 'Guarigione' ? 'guarigione' : 'danno', notteAttiva))
-                          )}
                           {note && (() => {
                             const isAraldiNota = (/araldi del segreto.*senza slot.*segreto.*debito/i.test(note) || /lista ampliata araldi/i.test(note) || isAraldiSpell);
                             const notaBreve = isAraldiNota
@@ -15441,7 +15438,7 @@ export default function App() {
                             return chipIncantesimo('', t('spell.chip_note'), notaBreve, (!attenuaGrigio && isAraldiNota) ? 'var(--c-araldi, #a45a2a)' : undefined, 'chip-nota', note);
                           })()}
                         </div>
-                        {(haDadoInc || (modIncantatore !== null && isTSInc)) && (
+                        {(haDadoInc || (modIncantatore !== null && isTSInc) || ((danno || tipoDanno) && !parseEspressioneDado(danno))) && (
                           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
                             {modIncantatore !== null && isTSInc && (
                               <BadgeTiroSalvezza cd={8 + scheda.bonusCompetenza + modIncantatore} caratteristica={caratteristicaTiroSalvezzaIncantesimo(s.nome, s.note)} colore={coloreCategoria('tiroSalvezza', notteAttiva)} />
@@ -15467,6 +15464,12 @@ export default function App() {
                                   setUltimoAttaccoCritico(null);
                                 }}
                               />
+                            )}
+                            {/* Chip effetto a valore fisso (es. Guarigione «70»): sta
+                                a DESTRA come tutte le altre chip effetto (v4.141.5);
+                                prima stava a sinistra attaccata al nome. */}
+                            {!haDadoInc && (danno || tipoDanno) && !parseEspressioneDado(danno) && (
+                              chipIncantesimo(iconaTipoDanno(tipoDanno), 'Danno', [danno, tipoDanno].filter(Boolean).join(' '), attenuaGrigio ? undefined : coloreCategoria(tipoDanno === 'Guarigione' ? 'guarigione' : 'danno', notteAttiva))
                             )}
                           </div>
                         )}
@@ -18158,7 +18161,7 @@ export default function App() {
                 return (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20, alignItems: 'stretch', marginTop: 24, paddingTop: 16, borderTop: `1px solid ${C.border}` }}>
                     <div style={{ background: C.panelLight, padding: '12px 14px', borderRadius: 8, border: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column' }}>
-                      <div style={{ ...styles.panelTitle, fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8 }}>{t("equip.sintonia")}</div>
+                      <div style={{ ...styles.titoloSottosezione, marginBottom: 8 }}>{t("equip.sintonia")}</div>
                       {[0, 1, 2].map((i) => {
                         const isAttivo = attunatiEquipaggiati.some((n) => {
                           const a = String(n).toLowerCase().trim();
@@ -18181,7 +18184,7 @@ export default function App() {
                     </div>
                     
                     <div style={{ background: C.panelLight, padding: '12px 14px', borderRadius: 8, border: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column' }}>
-                      <div style={{ ...styles.panelTitle, fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8 }}>{t('monete.titolo')}</div>
+                      <div style={{ ...styles.titoloSottosezione, marginBottom: 8 }}>{t('monete.titolo')}</div>
                       {(() => {
                         const d = scheda.denari || {};
                         const totMo = ((d.mr || 0) / 100) + ((d.ma || 0) / 10) + ((d.me || 0) / 2) + (d.mo || 0) + ((d.mp || 0) * 10);

@@ -11,6 +11,7 @@ import { punteggioCaratteristica, oggettiConEffettoAttivo, effettiSfinimento, tr
 import { bonusPotereBersaglio, soglieDebitoAttive } from './poteri.js';
 import { spiegaIncantesimo } from '../data/spiegazioni.js';
 import { INCANTESIMI_DB, datiIncantesimo, valoreIncantesimoPerEdizione } from '../data/incantesimi.js';
+import { INCANTESIMI_ARALDI } from '../data/incantesimiAraldi.js';
 import { ABILITA, CARATTERISTICHE } from '../data/caratteristiche.js';
 import { EFFETTI_CONDIZIONI, ETICHETTE_EFFETTI, effettiCondizione } from '../data/condizioni.js';
 import { GUIDA_ABILITA_5E } from '../data/guidaAbilita5e.js';
@@ -186,9 +187,19 @@ export function ordinaIncantesimiGruppo(lista = []) {
     if (s?.catalogo) return 2;
     return Number(s?.livello || 0) === 0 || s?.preparato !== false || s?.bonus ? 0 : 1;
   };
+  // Eccezione voluta da Samuele (v4.141.5): nella vista dei preparati le
+  // spell degli Araldi del Segreto (tag «Araldi» in lista) stanno SEMPRE in
+  // fondo al blocco dei preparati, dopo l'ultima spell normale; dentro il
+  // loro gruppo restano in ordine alfabetico. Il blocco catalogo (2) e i
+  // non preparati (1) non cambiano: alfabetico pieno.
+  const eAraldi = (s) => String(s?.id ?? '').startsWith('araldi-')
+    || /araldi/i.test(s?.note || '')
+    || (s?.bonus && INCANTESIMI_ARALDI.some(([n]) => n.toLowerCase() === String(s?.nome || '').trim().toLowerCase()));
+  const codaAraldi = (s) => (blocco(s) === 0 && eAraldi(s) ? 1 : 0);
   return [...(lista || [])].sort(
     (a, b) =>
       blocco(a) - blocco(b) ||
+      codaAraldi(a) - codaAraldi(b) ||
       String(a?.nome || '').localeCompare(String(b?.nome || ''), 'it')
   );
 }
@@ -1963,8 +1974,17 @@ export function trovaReazioniDisponibili(scheda, versione = (scheda?.versione ||
       const sp = datiIncantesimo(nomeInc) || {};
       const tempo = (inc.tempo || sp.tempo || '').toLowerCase();
       const matchDb = REAZIONI_5E.find((x) => x.nome.toLowerCase() === nomeInc.toLowerCase() && x.tipo === 'incantesimo');
+      // Coerenza con Azioni/Azioni Bonus (v4.141.5): in combattimento una
+      // spell di livello 1+ compare solo se e' davvero lanciabile — per le
+      // classi che preparano (Druido, Chierico, Mago...) deve essere
+      // preparata o bonus/sempre preparata. Prima le Reazioni saltavano
+      // questo filtro e mostravano anche spell solo in lista ma NON
+      // preparate (caso segnalato da Samuele: Assorbire Elementi visibile
+      // in Reazioni ma non tra i preparati in Magia).
+      const livInc = Number(inc.livello ?? sp.livello ?? 0) || 0;
+      const lanciabile = livInc === 0 || inc.preparato || inc.semprePreparato || inc.bonus || !classePreparaIncantesimi(scheda?.classe);
 
-      if (tempo.includes('reaz') || tempo.includes('react') || matchDb) {
+      if (lanciabile && (tempo.includes('reaz') || tempo.includes('react') || matchDb)) {
         const desc = (inc.note || '') + ' ' + (spiegaIncantesimo(nomeInc) || '') + ' ' + (sp.desc || '');
         const isTS = /ts\s|tiro salvezza|save/i.test(desc) || Boolean(inc.isTS);
         const danno = inc.danno || matchDb?.danno || sp.danno || '';

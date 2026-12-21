@@ -54,7 +54,7 @@ export const styles = {
   },
   panelTitle: {
     margin: '0 0 12px',
-    fontSize: 16,
+    fontSize: 20,
     color: C.title,
     textAlign: 'center',
     fontWeight: 'bold',
@@ -731,12 +731,12 @@ details.sezione[open] > *:not(summary) {
 .sezione-titolo-testo {
   justify-self: center;
   text-align: center;
-  color: var(--c-title);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8), 0 0 14px rgba(229, 179, 56, 0.28);
-  letter-spacing: 2px;
+  color: var(--c-ink);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  letter-spacing: 0.6px;
   font-family: var(--font-title);
   text-transform: uppercase;
-  font-size: 14px;
+  font-size: 20px;
   font-weight: 700;
   transition: text-shadow 0.3s ease, color 0.3s ease, transform 0.25s ease;
 }
@@ -745,30 +745,14 @@ details.sezione[open] > *:not(summary) {
 }
 :root[data-tema="scuro"] .sezione:hover .sezione-titolo-testo,
 :root[data-tema="scuro"] .profilo-sezione:hover .sezione-titolo-testo {
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9), 0 0 18px rgba(243, 199, 89, 0.55);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
 }
 
-/* Titolo della sezione Magia (v4.140.12): la testata sopra i riquadri di
-   lancio si chiama «MAGIA» ed e' bianca e grande come i titoli di
-   sottosezione («TRUCCHETTI», «AZIONI BONUS»: 20px Pirata One, colore
-   inchiostro, spaziatura 0.6), senza alone dorato — «INCANTESIMI» resta
-   il titolo del gruppo degli incantesimi con livello, sotto. Le altre
-   sezioni tengono la testata piccola e dorata. */
-.sezione-magia .sezione-titolo-testo {
-  font-size: 20px;
-  color: var(--c-ink);
-  letter-spacing: 0.6px;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
-}
-.sezione.sezione-magia:hover .sezione-titolo-testo {
-  color: var(--c-ink);
-}
-:root[data-tema="scuro"] .sezione.sezione-magia:hover .sezione-titolo-testo {
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
-}
-:root[data-tema="chiaro"] .sezione.sezione-magia .sezione-titolo-testo {
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
-}
+/* Scala titoli unificata (v4.141.5): lo stile che aveva solo MAGIA
+   (20px Pirata One, colore inchiostro, spaziatura 0.6) ora e' la regola
+   della classe .sezione-titolo-testo per TUTTI i titoli di sezione:
+   niente piu' eccezione .sezione-magia e niente piu' titolo piccolo
+   dorato (il «AZIONI» piccolo segnalato da Samuele il 2026-12-21). */
 
 .angolo-ornamento {
   position: absolute;
@@ -856,7 +840,7 @@ details.sezione[open] > *:not(summary) {
 
 .sezione:hover .sezione-titolo-testo,
 .profilo-sezione:hover .sezione-titolo-testo {
-  color: var(--c-title);
+  color: var(--c-ink);
 }
 
 /* .angolo-ornamento ora è fratello (successivo) di <details class="sezione">,
@@ -2008,7 +1992,7 @@ tbody tr:hover, .riga-azione:hover {
 .risorse-tier-3 .sezione-titolo-testo,
 .profilo-competenze-box .sezione-titolo-testo,
 .profilo-risorse-box .sezione-titolo-testo {
-  color: var(--c-title) !important;
+  color: var(--c-ink) !important;
   text-shadow: none !important;
   transition: none !important;
   filter: none !important;
@@ -2018,7 +2002,7 @@ tbody tr:hover, .riga-azione:hover {
 .risorse-tier-3:hover .sezione-titolo-testo,
 .profilo-competenze-box:hover .sezione-titolo-testo,
 .profilo-risorse-box:hover .sezione-titolo-testo {
-  color: var(--c-title) !important;
+  color: var(--c-ink) !important;
   text-shadow: none !important;
   filter: none !important;
 }
@@ -3667,6 +3651,44 @@ tbody tr:hover, .riga-azione:hover {
   background: color-mix(in srgb, var(--c-panel) 46%, transparent) !important;
   -webkit-backdrop-filter: blur(14px) saturate(1.3);
   backdrop-filter: blur(14px) saturate(1.3);
+}
+
+/* ===== Vetro smerigliato su TUTTI i temi (v4.141.5) =====
+   Richiesta di Samuele (2026-12-21): il trattamento dei pannelli
+   dell'Underdark notte — traslucidi e smerigliati sopra lo sfondo
+   ambientale — vale per ogni ambientazione, giorno e notte. Ogni tema
+   tiene i suoi colori: il vetro usa il --c-panel del tema stesso.
+   Leggibilita': di notte vetro scuro al 46% come l'Underdark (testo
+   chiaro su scena sfocata); di giorno vetro chiaro piu' coprente
+   (62%) perche' dietro ci sono scene luminose. Le regole specifiche
+   di preset (Underdark 46%, Hellfire notte 60%) hanno specificita'
+   maggiore e restano invariate; i pannelli con fondo inline pieno
+   vengono coperti dal !important, come gia' per l'Underdark. */
+:root[data-tema="scuro"] .sezione,
+:root[data-tema="scuro"] .profilo-sezione {
+  background: color-mix(in srgb, var(--c-panel) 46%, transparent) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+:root[data-tema="scuro"] .blocco-car,
+:root[data-tema="scuro"] .riquadro-pf,
+:root[data-tema="scuro"] .vital-box {
+  background: color-mix(in srgb, var(--c-panel) 46%, transparent) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+:root[data-tema="chiaro"] .sezione,
+:root[data-tema="chiaro"] .profilo-sezione {
+  background: color-mix(in srgb, var(--c-panel) 62%, transparent) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+}
+:root[data-tema="chiaro"] .blocco-car,
+:root[data-tema="chiaro"] .riquadro-pf,
+:root[data-tema="chiaro"] .vital-box {
+  background: color-mix(in srgb, var(--c-panel) 62%, transparent) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
 }
 
 /* ===== Underdark: luminescenza sulle parti colorate (v4.141.2) =====

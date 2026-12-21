@@ -208,7 +208,10 @@ export function migrazioneRegoleVaelion(roster) {
     // Incantesimi preparati di Vaelion per l'Underdark (decisione di
     // Samuele, 2026-12-18; lista RIVISTA la sera stessa, v4.140.12):
     // 16 incantesimi coi nomi ufficiali italiani 2014 del catalogo,
-    // distribuiti 3/3/3/3/2/2 sui livelli 1-6. La prima lista aveva sei
+    // distribuiti 3/3/3/3/2/2 sui livelli 1-6. Revisione 2026-12-21
+    // (v4.141.5, scelta esplicita di Samuele): FUORI Fondersi nella
+    // Pietra, DENTRO Assorbire Elementi (1°, reazione) — distribuzione
+    // 4/3/2/3/2/2, totale sempre 16. La prima lista aveva sei
     // incantesimi di 6° per un solo slot, nessun 4° livello e
     // Scurovisione — inutile per un elfo dei boschi, che vede al buio
     // di suo: fuori dai preparati (resta in catalogo). Entrano Evoca
@@ -224,9 +227,9 @@ export function migrazioneRegoleVaelion(roster) {
     // catalogo, verificato nome per nome).
     if (Array.isArray(s.incantesimiLista)) {
       const PREPARATI_UNDERDARK_VAELION = [
-        ['Cura Ferite', 1, {}], ['Parola Guaritrice', 1, {}], ['Bacche Benefiche', 1, {}],
+        ['Cura Ferite', 1, {}], ['Parola Guaritrice', 1, {}], ['Bacche Benefiche', 1, {}], ['Assorbire Elementi', 1, {}],
         ['Passare Senza Tracce', 2, {}], ['Ristorare Inferiore', 2, {}], ['Protezione dai Veleni', 2, {}],
-        ['Luce Diurna', 3, {}], ['Fondersi nella Pietra', 3, {}], ['Evoca Animali', 3, {}],
+        ['Luce Diurna', 3, {}], ['Evoca Animali', 3, {}],
         ['Libertà di Movimento', 4, {}], ['Evoca Creature Boschive', 4, {}], ['Metamorfosi', 4, {}],
         ['Cura Ferite di Massa', 5, {}], ['Reincarnazione', 5, {}],
         ['Guarigione', 6, {}], ['Scopri il Percorso', 6, {}],

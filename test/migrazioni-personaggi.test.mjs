@@ -107,7 +107,7 @@ test('migrazioneRegoleVaelion: rimuove Folata dai trucchetti', () => {
   assert.deepEqual(s.incantesimiLista.filter((i) => i.livello === 0).map((i) => i.nome), ['Guida']);
 });
 
-test('migrazioneRegoleVaelion: preparati Underdark rivisti (v4.140.12) — 16 nomi, distribuzione 3/3/3/3/2/2, niente Scurovisione', () => {
+test('migrazioneRegoleVaelion: preparati Underdark rivisti (v4.141.5) — 16 nomi, distribuzione 4/3/2/3/2/2, Assorbire Elementi dentro e Fondersi nella Pietra fuori, niente Scurovisione', () => {
   const s = personaggioBase({
     incantesimiLista: [
       { nome: 'Scurovisione', livello: 2, preparato: true },
@@ -120,9 +120,9 @@ test('migrazioneRegoleVaelion: preparati Underdark rivisti (v4.140.12) — 16 no
   migrazioneRegoleVaelion(roster);
   const preparati = s.incantesimiLista.filter((i) => i.preparato && Number(i.livello || 0) >= 1 && i.bonus !== true && !String(i.id || '').startsWith('araldi-'));
   const attesi = [
-    'Cura Ferite', 'Parola Guaritrice', 'Bacche Benefiche',
+    'Cura Ferite', 'Parola Guaritrice', 'Bacche Benefiche', 'Assorbire Elementi',
     'Passare Senza Tracce', 'Ristorare Inferiore', 'Protezione dai Veleni',
-    'Luce Diurna', 'Fondersi nella Pietra', 'Evoca Animali',
+    'Luce Diurna', 'Evoca Animali',
     'Libertà di Movimento', 'Evoca Creature Boschive', 'Metamorfosi',
     'Cura Ferite di Massa', 'Reincarnazione',
     'Guarigione', 'Scopri il Percorso',
@@ -130,7 +130,9 @@ test('migrazioneRegoleVaelion: preparati Underdark rivisti (v4.140.12) — 16 no
   assert.deepEqual(preparati.map((i) => i.nome).sort(), [...attesi].sort());
   const perLivello = {};
   for (const i of preparati) perLivello[i.livello] = (perLivello[i.livello] || 0) + 1;
-  assert.deepEqual(perLivello, { 1: 3, 2: 3, 3: 3, 4: 3, 5: 2, 6: 2 });
+  assert.deepEqual(perLivello, { 1: 4, 2: 3, 3: 2, 4: 3, 5: 2, 6: 2 });
+  // Fondersi nella Pietra non e' piu' tra i preparati forzati.
+  assert.notEqual(s.incantesimiLista.find((i) => i.nome === 'Fondersi nella Pietra')?.preparato, true);
   assert.equal(s.incantesimiLista.find((i) => i.nome === 'Scurovisione').preparato, false);
   // Il bonus Araldi resta preparato e fuori dal conteggio dei 16.
   assert.equal(s.incantesimiLista.find((i) => i.nome === 'Charme su Persone').preparato, true);

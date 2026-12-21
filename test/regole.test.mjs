@@ -987,10 +987,10 @@ test('reazioni e inneschi di combattimento 5e (trovaReazioniDisponibili)', () =>
     bonusCompetenza: 3,
     caratteristiche: { intelligenza: 16 },
     incantesimiLista: [
-      { id: '1', nome: 'Scudo', tempo: '1 reazione' },
-      { id: '2', nome: 'Controincantesimo', tempo: '1 reazione' },
-      { id: '3', nome: 'Intimorire Infernale', tempo: '1 reazione', danno: '2d10', tipoDanno: 'Fuoco' },
-      { id: '4', nome: 'Palla di Fuoco', tempo: '1 azione' },
+      { id: '1', nome: 'Scudo', tempo: '1 reazione', preparato: true },
+      { id: '2', nome: 'Controincantesimo', tempo: '1 reazione', preparato: true },
+      { id: '3', nome: 'Intimorire Infernale', tempo: '1 reazione', danno: '2d10', tipoDanno: 'Fuoco', preparato: true },
+      { id: '4', nome: 'Palla di Fuoco', tempo: '1 azione', preparato: true },
     ],
   };
 
@@ -1009,6 +1009,22 @@ test('reazioni e inneschi di combattimento 5e (trovaReazioniDisponibili)', () =>
   const rappresaglia = reazioniMago.find((r) => r.nome === 'Intimorire Infernale');
   assert.equal(rappresaglia.danno, '2d10');
   assert.equal(rappresaglia.cd, 14); // 8 + 3 (BC) + 3 (INT) = 14
+
+  // 2b. Coerenza preparati (v4.141.5): una spell di reazione in lista ma NON
+  // preparata non compare nelle Reazioni di una classe che prepara (caso
+  // Assorbire Elementi di Vaelion); da preparata compare.
+  const druido = {
+    classe: 'Druido',
+    livello: 11,
+    bonusCompetenza: 4,
+    caratteristiche: { saggezza: 20 },
+    incantesimiLista: [
+      { id: 'a1', nome: 'Assorbire Elementi', livello: 1, preparato: false },
+    ],
+  };
+  assert.ok(!trovaReazioniDisponibili(druido).some((r) => r.nome === 'Assorbire Elementi'));
+  druido.incantesimiLista[0].preparato = true;
+  assert.ok(trovaReazioniDisponibili(druido).some((r) => r.nome === 'Assorbire Elementi'));
 
   // 3. Scheda Guerriero con Alabarda (Portata), Intercettare e Risposta
   const guerriero = {

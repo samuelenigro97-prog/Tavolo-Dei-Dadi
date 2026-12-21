@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { catalogoIncantesimiPerClasse, catalogoIncantesimiPreparabili, ordinaIncantesimiGruppo } from '../src/rules/regole.js';
-import { INCANTESIMI_DB, VARIANTI_EDIZIONE_INCANTESIMI } from '../src/data/incantesimi.js';
+import { INCANTESIMI_DB, VARIANTI_EDIZIONE_INCANTESIMI, datiIncantesimo } from '../src/data/incantesimi.js';
 import { INCANTESIMI_NOMI, spiegaIncantesimo, setEdizioneAttuale } from '../src/data/spiegazioni.js';
 import { INCANTESIMI_TASHA } from '../src/dati/incantesimi-tasha.js';
 import { INCANTESIMI_XANATHAR } from '../src/dati/incantesimi-xanathar.js';
@@ -172,4 +172,42 @@ test('descrizioni incantesimi: nessun residuo SRD/metadati/Foundry e inizio puli
   assert.ok(INCANTESIMI_DB['Libertà di Movimento'].desc.startsWith("L'incantatore tocca una creatura consenziente."));
   assert.ok(INCANTESIMI_DB['Arma Magica'].desc.startsWith("L'incantatore tocca un'arma non magica"));
   assert.ok(INCANTESIMI_DB['Pelle Coriacea'].desc.startsWith("L'incantatore tocca una creatura consenziente."));
+});
+
+test('ordinaIncantesimiGruppo: le spell Araldi stanno in fondo ai preparati, catalogo alfabetico pieno (v4.141.5)', () => {
+  const lista = [
+    { nome: 'Parola Guaritrice', livello: 1, preparato: true },
+    { nome: 'Charme su Persone', livello: 1, preparato: true, bonus: true, id: 'araldi-charme' },
+    { nome: 'Bacche Benefiche', livello: 1, preparato: true },
+    { nome: 'Dominare Persone', livello: 5, preparato: true, bonus: true, note: 'Araldi' },
+    { nome: 'Cura Ferite', livello: 1, preparato: true },
+    { nome: 'Aiuto', livello: 2, catalogo: true },
+    { nome: 'Charme su Persone', livello: 1, catalogo: true },
+  ];
+  const ordinati = ordinaIncantesimiGruppo(lista);
+  const nomi = ordinati.map((s) => s.nome + (s.catalogo ? ' (cat)' : ''));
+  // Preparati normali alfabetici, poi le Araldi (alfabetiche tra loro),
+  // poi il catalogo in ordine alfabetico pieno.
+  assert.deepEqual(nomi, [
+    'Bacche Benefiche', 'Cura Ferite', 'Parola Guaritrice',
+    'Charme su Persone', 'Dominare Persone',
+    'Aiuto (cat)', 'Charme su Persone (cat)',
+  ]);
+});
+
+test('catalogo: Guarigione e Rigenerazione sono cure (tipoDanno Guarigione), Investitura della Pietra presente, Libertà di Movimento con Componenti e Durata (v4.141.5)', () => {
+  assert.equal(INCANTESIMI_DB['Guarigione'].tipoDanno, 'Guarigione');
+  assert.equal(INCANTESIMI_DB['Rigenerazione'].tipoDanno, 'Guarigione');
+  const pietra = INCANTESIMI_DB['Investitura della Pietra'];
+  assert.ok(pietra, 'Investitura della Pietra deve esistere in catalogo');
+  assert.equal(pietra.livello, 6);
+  assert.ok(pietra.desc.length > 200, 'descrizione ufficiale presente');
+  assert.equal(pietra.componenti, 'V, S');
+  assert.equal(pietra.durata, 'Concentrazione, fino a 10 minuti');
+  const liberta = datiIncantesimo('Libertà di Movimento');
+  assert.equal(liberta.componenti, "V, S, M (una cinghia di cuoio legata intorno al braccio o un'appendice simile)");
+  assert.equal(liberta.durata, '1 ora');
+  // Nessuna voce del catalogo senza descrizione.
+  const senzaDesc = Object.entries(INCANTESIMI_DB).filter(([, v]) => !v.desc || v.desc.trim().length < 40);
+  assert.deepEqual(senzaDesc.map(([n]) => n), []);
 });

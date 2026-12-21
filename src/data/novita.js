@@ -5,6 +5,27 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.5',
+    voci: {
+      it: [
+        'Reazioni coerenti: nel pannello combattimento compaiono solo le spell di reazione davvero lanciabili (preparate o bonus), come già per Azioni e Azioni Bonus. E nel preset Underdark di Vaelion Assorbire Elementi prende il posto di Fondersi nella Pietra tra i preparati (sempre 16).',
+        'Titoli tutti uguali: titoli di sezione e sottotitoli hanno ora un\u2019unica grandezza (20px Pirata One) in tutta la scheda — via il titolo «Azioni» piccolo e gli altri fuori scala (Sintonia, Monete).',
+        'Pannelli di vetro smerigliato in tutti i temi: il trattamento traslucido dell\u2019Underdark notte ora vale per ogni ambientazione, giorno e notte, coi colori di ciascun tema (vetro chiaro di giorno, scuro di notte). L\u2019Underdark resta com\u2019era.',
+        'Le spell degli Araldi, nella lista dei preparati, stanno sempre in fondo a ogni livello, dopo le spell normali; il catalogo resta in ordine alfabetico pieno.',
+        'Guarigione mostra il cuore verde come le altre cure (prima l\u2019esplosione del danno) e la sua chip sta a destra come tutte le altre. Aggiunta al catalogo Investitura della Pietra con descrizione, Componenti e Durata; Libertà di Movimento mostra finalmente Componenti e Durata ufficiali.',
+        'Guida al Debito degli Araldi: nuova testata di progressione (Debito attuale, prossima soglia e quanto manca, con barra), pannello «Come cresce il Debito» con tutte le fonti del manuale e anteprima «Debito dopo il lancio» quando incanti con i segreti.',
+      ],
+      en: [
+        'Consistent Reactions: the combat panel now only shows reaction spells you can actually cast (prepared or bonus), like Actions and Bonus Actions already did. And in Vaelion\u2019s Underdark preset, Absorb Elements replaces Meld into Stone among the prepared spells (still 16).',
+        'Uniform headings: section titles and subtitles now share one size (20px Pirata One) across the whole sheet — no more small «Actions» title or off-scale ones (Attunement, Coins).',
+        'Frosted-glass panels in every theme: the translucent Underdark-night treatment now applies to all settings, day and night, in each theme\u2019s own colours (light glass by day, dark by night). The Underdark itself is unchanged.',
+        'Herald spells, in the prepared list, now always sit at the bottom of each level, after the normal spells; the catalogue stays in full alphabetical order.',
+        'Heal now shows the green heart like the other cures (it showed the damage burst) and its chip sits on the right like all the others. Investiture of Stone added to the catalogue with description, Components and Duration; Freedom of Movement finally shows its official Components and Duration.',
+        'Herald Debt guide: new progression header (current Debt, next threshold and how much is missing, with a bar), a «How Debt grows» panel listing every source from the handbook, and a «Debt after the cast» preview when you enchant with secrets.',
+      ],
+    },
+  },
+  {
     versione: '4.141.4',
     voci: {
       it: [
