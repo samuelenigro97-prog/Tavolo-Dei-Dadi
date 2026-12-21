@@ -1281,8 +1281,9 @@ const INCANTESIMI_NOMI = Array.from(new Set([...NOMI_SPIEG_INC, ...Object.keys(I
 import { NOMI_CLASSI, BACKGROUND_5E, TAGLIE_5E, ALLINEAMENTI_5E, SESSO_5E, SOTTOCLASSI_5E, INCANTESIMI_CLASSE, DANNI_5E, SENSI_5E, CONDIZIONI_5E, NOMI_OGGETTI, LINGUE_5E, ARMI_5E, STRUMENTI_5E, REAZIONI_5E, AZIONI_BONUS_5E, GRUPPI_ARMI_5E, GRUPPI_STRUMENTI_5E, GRUPPI_LINGUE_5E, DEFAULT_MANUALI, manualeAttivo, SOTTOCLASSI_FONTI, talentiPerManuali, PE_PER_LIVELLO, BACKGROUND_COMPETENZE, BACKGROUND_TALENTO_ORIGINE_2024, SPECIE_5E, tabellaPrivilegiSottoclasse, CARATT_INCANTATORE, PRIORITA_CARATT, DADO_VITA_CLASSE, BACKGROUND_CARATT, TS_CLASSE, ADDESTRAMENTO_CLASSE, COMPETENZE_CLASSE, PRIVILEGI_CLASSE_L1, PRIVILEGI_CLASSE_L1_2014, ASI_LIV, SOTTOCLASSE_LIV, COMPETENZE_SPECIE, NOMI_SPECIE, NOMI_SPECIE_GENERE, COGNOMI_SPECIE, NOMI_GENERICI, SPECIE_DATI, SPECIE_DATI_2014, BONUS_CARATT_SPECIE_2014, SFINIMENTO_2014, BASE_ARMATURA_DEFAULT, ESEMPI_ARMATURA } from "./data/dati5e.js";
 import { modificatore, conSegno, tiraDado, parseEspressioneDado, facceDadoVita, esprDadiVita, gruppiDadoVita, bonusCompetenzaDaLivello, tiraDanni, tiraD20, capacitaCarico, modalitaEffettiva } from "./rules/dadi.js";
 import { risorseAutoClasse, sincronizzaRisorseClasse, trucchettiMax, incantesimiMaxAuto, sottoclasseLivPer, chiaveClasse, privilegiClasseLivello, privilegiClasseFinoA, asiAlLivello, slotDaClasseLivello, slotMulticlasse, coloreClasse, dettagliIncantesimo, classificaIncantesimoCombattimento, scalaDannoTrucchetto, incantesimiInizialiPerLivello, classePreparaIncantesimi, catalogoIncantesimiPerClasse, ordinaIncantesimiGruppo, caratteristicaIncantatoreEffettiva, pesoStimato, pesoArmatura, determinaIconaOggetto, ePozioneOConsumabile, EFFETTI_OGGETTO, EFFETTI_OGGETTO_MAGICI, EFFETTI_OGGETTO_SINTONIA, effettoOggettoNoto, utilizziOggettoNoto, normalizzaPresetIncantesimi, applicaPresetIncantesimiLista, presetCorrispondeAPreparati, eContenitore, ottieniContenutoItem, sottoclasseTerzoIncantatore, incantesimiTerzoCasterLivello, listeIncantesimiTerzoCaster, controlliScheda, risorseDopoRiposo, COSTO_SLOT_IN_PUNTI, LIVELLI_CONVERTIBILI, puntiVersoSlot, slotVersoPunti, MULTICLASSE_REQUISITI_5E, MULTICLASSE_COMPETENZE_5E, dettagliProgressioneLivello, maxInvocazioniWarlock, maxInfusioniNote, maxOggettiInfusi, calcolaPfCompagno, parseAzioniCompagno, dettagliEsperienza, analizzaPozione, calcolaMovimentoESalti, trovaReazioniDisponibili, calcolaTurnoCombattimento, calcolaTsConcentrazione, calcolaAttaccoFurtivo, calcolaIraBarbarica, calcolaPunizioneDivina, calcolaIspirazioneBardica, livelloDiClasse, categoriaDaTempoLancio, tempoLancioIncantesimo, gittataAttacco, categoriaAttaccoSalvato, isRandelloIncantato, caratteristicaTiroSalvezzaIncantesimo, dannoTrucchettoScalato, dannoBaseTrucchetto, dannoCuraConModificatore } from "./rules/regole.js";
-import { normalizzaPoteri, garantisciDebitoAraldi, sincronizzaRisorsePoteri, bonusPotereBersaglio, modificatoriPoteriAttivi, livelloTotaleScheda, contatoriInGioco, valoreContatore, soglieDebitoAttive } from './rules/poteri.js';
+import { normalizzaPoteri, garantisciDebitoAraldi, sincronizzaRisorsePoteri, bonusPotereBersaglio, modificatoriPoteriAttivi, livelloTotaleScheda, contatoriInGioco, valoreContatore, soglieDebitoAttive, trovaContatore } from './rules/poteri.js';
 import { PoteriRisorse } from './ui/PoteriRisorse.jsx';
+import { AraldiBoxSegreti, AraldiBoxDebito, AraldiSoglie } from './ui/AraldiPannello.jsx';
 import { unisciPoteriCampagna, poteriCampagnaIncompleti } from './data/poteriCampagna.js';
 import { aggiornaTestiAraldi } from './data/modelliPoteri.js';
 import { incantesimiAraldiMancanti, eIncantesimoAraldi, eIncantesimoBonusManuale } from './data/incantesimiAraldi.js';
@@ -1970,7 +1971,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.141.13';
+const APP_VERSION = '4.141.14';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -4646,6 +4647,22 @@ export default function App() {
     };
   }, [tiro, danni, rolling]);
 
+  // Auto-minimizzazione del banner del tiro (v4.141.14): 15 secondi dopo
+  // l'ultimo tiro il banner si chiude da solo, come al click (il risultato
+  // resta nello storico tiri). Ogni nuovo tiro fa ripartire il conto;
+  // mentre il banner è sotto hover/focus/tocco il timer è sospeso e
+  // riparte da capo quando l'interazione finisce. Nei test il ritardo è
+  // accorciabile con window.__TAVOLO_AUTOCHIUSURA_TIRO_MS.
+  const [bannerTiroInUso, setBannerTiroInUso] = useState(false);
+  useEffect(() => {
+    if (rolling || (!tiro && !danni) || bannerTiroInUso) return;
+    const ritardo = Number(window.__TAVOLO_AUTOCHIUSURA_TIRO_MS) > 0
+      ? Number(window.__TAVOLO_AUTOCHIUSURA_TIRO_MS)
+      : 15000;
+    const timer = setTimeout(() => { setTiro(null); setDanni(null); }, ritardo);
+    return () => clearTimeout(timer);
+  }, [tiro, danni, rolling, bannerTiroInUso]);
+
   // Autominimizzazione del combat tracker aperto quando si clicca all'esterno
   useEffect(() => {
     if (!combat.attivo || !combat.aperto) return;
@@ -4684,6 +4701,10 @@ export default function App() {
 
   const isSolaLettura = Boolean(schedaSolaLettura);
   const scheda = schedaSolaLettura || (roster?.personaggi && roster.personaggi[roster.attivo]) || creaPersonaggio();
+  // Cluster Araldi nella vista Privilegi (v4.141.14): box Debito/Segreti e
+  // Soglie si spostano lì dalla sezione Poteri (stessi contatori).
+  const mostraAraldiPrivilegi = (araldiAttivo || (scheda.poteri || []).some((p) => p.modello === 'araldi-del-segreto'))
+    && Boolean(trovaContatore(scheda, 'Segreti')) && Boolean(trovaContatore(scheda, 'Debito'));
   const caratteristicaIncantatore = caratteristicaIncantatoreEffettiva(scheda);
   // versione delle regole del personaggio attivo (fallback: impostazione globale)
   const versione = scheda?.versione || regoleVersione || '2024';
@@ -10647,6 +10668,10 @@ export default function App() {
             style={{ ...styles.rollBar, cursor: rolling ? 'default' : 'pointer' }}
             title={!rolling ? tr('Clicca per chiudere', 'Click to close') : undefined}
             onClick={() => { if (!rolling) { setTiro(null); setDanni(null); } }}
+            onPointerEnter={() => setBannerTiroInUso(true)}
+            onPointerLeave={() => setBannerTiroInUso(false)}
+            onFocus={() => setBannerTiroInUso(true)}
+            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setBannerTiroInUso(false); }}
           >
             <div className="barra-tiro-dado" style={styles.dado(rolling, !rolling && (tiro?.naturale === 20 || danni?.critico), !rolling && (tiro?.naturale === 1), tipoDadoInUso)}>{faccia}</div>
             {rolling ? (
@@ -16350,13 +16375,13 @@ export default function App() {
             >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {/* Riga 1: Privilegi di Classe e Privilegi di Sottoclasse separati */}
-                  <div style={{
+                  <div className="riga-privilegi-1" style={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
                     gap: 10
                   }}>
                     {/* Card 1: Privilegi di Classe */}
-                    <div style={{ background: C.panelLight, border: `1px solid ${C.border}`, borderRadius: 8, padding: '10px 12px', display: 'flex', flexDirection: 'column' }}>
+                    <div className="cella-classe" style={{ background: C.panelLight, border: `1px solid ${C.border}`, borderRadius: 8, padding: '10px 12px', display: 'flex', flexDirection: 'column' }}>
                       <div style={{ fontSize: 12, fontWeight: 700, color: C.goldDark, marginBottom: 8, letterSpacing: 0.6, textTransform: 'uppercase', textAlign: 'center' }}>
                         {t('priv.classe_titolo')}{scheda.classe ? ` (${traduciDato(scheda.classe)})` : ''}
                       </div>
@@ -16446,7 +16471,20 @@ export default function App() {
                         );
                       })()}
                     </div>
+
+                    {/* Box DEBITO Araldi: stessa riga della Panoramica, a destra (v4.141.14) */}
+                    {mostraAraldiPrivilegi && (
+                      <AraldiBoxDebito scheda={scheda} aggiorna={aggiorna} lingua={lingua} registra={registra} />
+                    )}
                   </div>
+
+                  {/* Riga Araldi: SEGRETI a sinistra, SOGLIE DEL DEBITO a destra (v4.141.14) */}
+                  {mostraAraldiPrivilegi && (
+                    <div className="araldi-vista-griglia" data-testid="araldi-vista-privilegi">
+                      <AraldiBoxSegreti scheda={scheda} aggiorna={aggiorna} lingua={lingua} registra={registra} />
+                      <AraldiSoglie scheda={scheda} lingua={lingua} />
+                    </div>
+                  )}
 
                   {/* Riga 2: Tratti di Specie e Talenti affiancati */}
                   <div style={{
@@ -16772,12 +16810,12 @@ export default function App() {
                 return (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {/* Barra Superiore: Status e Pulsante Aggiungi */}
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
-                      <div style={{ ...styles.detail, fontSize: 12, color: C.inkDim }}>
-                        {alleati.length === 0
-                          ? (lingua === 'en' ? 'No active companions or familiars.' : 'Nessun compagno, famiglio o evocazione attiva.')
-                          : (lingua === 'en' ? `${alleati.length} active companion${alleati.length > 1 ? 's' : ''}:` : `${alleati.length} compagni/famigli attivi:`)}
-                      </div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: alleati.length === 0 ? 'space-between' : 'flex-end', flexWrap: 'wrap', gap: 6 }}>
+                      {alleati.length === 0 && (
+                        <div style={{ ...styles.detail, fontSize: 12, color: C.inkDim }}>
+                          {lingua === 'en' ? 'No active companions or familiars.' : 'Nessun compagno, famiglio o evocazione attiva.'}
+                        </div>
+                      )}
                       <div style={{ display: 'flex', gap: 6 }}>
                         <button
                           type="button"
@@ -16794,7 +16832,15 @@ export default function App() {
                     {/* Schede Compagni Attivi + Catalogo affiancati (v4.141.13) */}
                     <div className={alleati.length > 0 ? 'compagni-layout' : undefined}>
                     {alleati.length > 0 && (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      <div>
+                        <div
+                          data-testid="compagni-attivi-intestazione"
+                          style={{ fontSize: 12, fontWeight: 700, color: C.goldDark, marginBottom: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+                        >
+                          <span>{lingua === 'en' ? 'Active companions/familiars' : 'Compagni/famigli attivi'}</span>
+                          <span style={{ fontSize: 11, color: C.inkDim, fontWeight: 400 }}>{alleati.length} {lingua === 'en' ? 'active' : 'attivi'}</span>
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                         {alleati.map((all, idx) => {
                           const pfMax = Number(all.pfMax) || 10;
                           const pfAttuali = Number(all.pfAttuali ?? pfMax);
@@ -17136,6 +17182,7 @@ export default function App() {
                             </div>
                           );
                         })}
+                        </div>
                       </div>
                     )}
 
@@ -17643,11 +17690,11 @@ export default function App() {
                       <div className="inventario-wrap" style={{ overflowX: 'auto', border: `1px solid ${C.border}`, borderRadius: 10 }}>
                         <table className="inventario-table" style={styles.table}>
                           <thead><tr>
-                            <th style={styles.th} title={t('inv.equip_tooltip')}>{t('inv.equip')}</th>
+                            <th style={{ ...styles.th, width: 34 }} title={t('inv.equip_tooltip')}>{t('inv.equip')}</th>
                             <th style={styles.th}>{t('inv.nome')}</th>
-                            <th style={styles.th}>{t('inv.qta')}</th>
-                            <th style={{ ...styles.th, textAlign: 'center' }} title={t('inv.sintonia_tooltip')}>{t('inv.sintonia')}</th>
-                            <th style={styles.th}>{t('inv.peso')}</th>
+                            <th style={{ ...styles.th, width: 96 }}>{t('inv.qta')}</th>
+                            <th style={{ ...styles.th, textAlign: 'center', width: 46 }} title={t('inv.sintonia_tooltip')}>{t('inv.sintonia')}</th>
+                            <th style={{ ...styles.th, width: 78 }}>{t('inv.peso')}</th>
                             <th style={styles.th} />
                           </tr></thead>
                           <tbody>
@@ -17669,11 +17716,11 @@ export default function App() {
                               // divisoria fra il nome e le sue righe di dettaglio, che restano
                               // "attaccate" come un unico blocco (bordo solo dopo l'ultima).
                               const mostraEffetto = effettoInventarioAperto === o.id || o.effettoMeccanico;
-                              // Righe uniformi (v4.141.13): niente piu' tinte di sfondo
-                              // differenziate per gli oggetti magici — tutte le righe hanno
-                              // lo stesso fondo neutro. La sintonia resta segnalata dalla
-                              // stella azzurra nella colonna SINT. e dai bordi azzurri
-                              // degli slot nell'Equipaggiamento.
+                              // Sfondo riga (v4.141.14): neutro per tutti TRANNE gli oggetti
+                              // in sintonia attiva, il cui segno è lo sfondo blu/azzurro
+                              // della riga (e dello slot paper doll): azzurro = sintonia,
+                              // una sola regola ovunque. Niente più stellina in SINT.
+                              const sfondoSintonia = isSintonizzato ? { background: 'color-mix(in srgb, var(--c-magico) 16%, transparent)' } : undefined;
                               const mostraUtilizzi = o.usiMax > 0;
                               const senzaBordo = { borderBottom: 'none' };
 
@@ -17742,9 +17789,48 @@ export default function App() {
                                 }
                               };
 
+                              // Recupera Slot della Perla: stesso handler del vecchio
+                              // tasto dedicato, ora assorbito dal click sull'icona.
+                              const usaRecuperaSlot = () => {
+                                const curUsi = o.usi != null ? Number(o.usi) : 1;
+                                if (curUsi <= 0) {
+                                  alert(lingua === 'en' ? 'The Pearl of Power has already been used today (recharges at dawn).' : 'La Perla del Potere è già stata usata oggi (si ricarica all’alba).');
+                                  return;
+                                }
+                                const slotOra = scheda.slotIncantesimo || {};
+                                const livDaRecuperare = [3, 2, 1].find((l) => (slotOra[l]?.spesi || 0) > 0);
+                                if (!livDaRecuperare) {
+                                  alert(lingua === 'en' ? 'You have no expended spell slots of level 1, 2, or 3 to recover.' : 'Non hai slot incantesimo spesi di 1°, 2° o 3° livello da recuperare.');
+                                  return;
+                                }
+                                const slotLiv = slotOra[livDaRecuperare];
+                                aggiorna({
+                                  slotIncantesimo: {
+                                    ...slotOra,
+                                    [livDaRecuperare]: { ...slotLiv, spesi: Math.max(0, (slotLiv.spesi || 0) - 1) },
+                                  },
+                                });
+                                modInv(o.id, { usi: Math.max(0, curUsi - 1) });
+                                alert(lingua === 'en'
+                                  ? `Pearl of Power used: recovered 1 spell slot of level ${livDaRecuperare}!`
+                                  : `Perla del Potere usata: recuperato 1 slot incantesimo di ${livDaRecuperare}° livello.`);
+                              };
+
+                              // Icona = azione (v4.141.14): via i tasti Bevi/Usa dalle
+                              // righe. Consumabile -> usa/bevi; Perla -> Recupera Slot;
+                              // equipaggiabile -> equipaggia/disequipaggia nello slot.
+                              // Oggetti né usabili né equipaggiabili: icona inerte.
+                              const azioneIcona = isPotion
+                                ? { onClick: beviPozione, titolo: t('inv.bevi_pozione_tip') }
+                                : (o.effettoMeccanico === 'recupera_slot_3' && effettoAttivo)
+                                  ? { onClick: usaRecuperaSlot, titolo: tr('Recupera 1 slot incantesimo speso di 1°, 2° o 3° livello', 'Recover 1 spent spell slot of level 1, 2 or 3') }
+                                  : famSlot
+                                    ? { onClick: () => toggleEquip(o, !isEquip), titolo: isEquip ? tr('Disequipaggia', 'Unequip') : tr('Equipaggia', 'Equip') }
+                                    : null;
+
                               return (
                                 <Fragment key={o.id}>
-                                <tr className="inventario-riga" style={{ opacity: isEquip ? 1 : 0.92 }}>
+                                <tr className="inventario-riga" style={{ opacity: isEquip ? 1 : 0.92, ...sfondoSintonia }}>
                                   <td data-label={t('inv.equip')} style={{ ...styles.td, textAlign: 'center', ...((mostraEffetto || mostraUtilizzi || mostraContenuto) && senzaBordo) }}>
                                     <input
                                       type="checkbox"
@@ -17754,8 +17840,22 @@ export default function App() {
                                     />
                                   </td>
                                   <td data-label={t('inv.nome')} style={{ ...styles.td, ...((mostraEffetto || mostraUtilizzi || mostraContenuto) && senzaBordo) }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                                      <IconaOggetto nome={o.nome} categoria={o.categoria} dimensione={22} stileBadge={true} />
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'nowrap' }}>
+                                      {azioneIcona ? (
+                                        <button
+                                          type="button"
+                                          className="icona-oggetto-azione"
+                                          data-testid="icona-azione-oggetto"
+                                          onClick={azioneIcona.onClick}
+                                          title={azioneIcona.titolo}
+                                          aria-label={`${azioneIcona.titolo}: ${o.nome}`}
+                                          style={{ background: 'none', border: 0, padding: 0, margin: 0, cursor: 'pointer', borderRadius: 7, display: 'inline-flex', flexShrink: 0, lineHeight: 0 }}
+                                        >
+                                          <IconaOggetto nome={o.nome} categoria={o.categoria} dimensione={22} stileBadge={true} />
+                                        </button>
+                                      ) : (
+                                        <IconaOggetto nome={o.nome} categoria={o.categoria} dimensione={22} stileBadge={true} />
+                                      )}
                                       {(() => {
                                         const spItem = o.effetto || spiegaIncantesimo(o.nome) || (EFFETTI_OGGETTO.find(([id]) => id === o.effettoMeccanico)?.[lingua === 'en' ? 2 : 1]);
                                         return (
@@ -17768,7 +17868,7 @@ export default function App() {
                                               testo: spItem,
                                             })}
                                             title={spItem ? `${o.nome}: ${spItem}` : o.nome}
-                                            style={{ background: 'transparent', border: 0, padding: 0, fontSize: 13, fontWeight: 700, color: C.ink, cursor: spItem ? 'help' : 'default', textAlign: 'left', textDecoration: spItem ? 'underline dotted' : 'none', textUnderlineOffset: 3, textDecorationColor: C.inkDim }}
+                                            style={{ background: 'transparent', border: 0, padding: 0, fontSize: 13, fontWeight: 700, color: C.ink, cursor: spItem ? 'help' : 'default', textAlign: 'left', textDecoration: spItem ? 'underline dotted' : 'none', textUnderlineOffset: 3, textDecorationColor: C.inkDim, whiteSpace: 'nowrap' }}
                                           >{nomeSenzaCa(traduciDato(o.nome) || o.nome)}</button>
                                         );
                                       })()}
@@ -17808,24 +17908,6 @@ export default function App() {
                                           {isContainerAperto ? '▲' : '▼'} {subContenuto.length} {subContenuto.length === 1 ? t('inv.oggetto_dentro') : t('inv.oggetti_dentro')}
                                         </button>
                                       )}
-                                      {isPotion && (
-                                        <button
-                                          type="button"
-                                          onClick={beviPozione}
-                                          style={{
-                                            ...styles.buttonMini,
-                                            padding: '1px 6px',
-                                            fontSize: 11,
-                                            fontWeight: 700,
-                                            color: C.green,
-                                            borderColor: C.green,
-                                            background: C.panel,
-                                          }}
-                                          title={t('inv.bevi_pozione_tip')}
-                                        >
-                                          {lingua === 'en' ? 'Drink' : 'Bevi'}
-                                        </button>
-                                      )}
                                     </div>
                                   </td>
                                   <td data-label={t('inv.qta')} style={{ ...styles.td, ...((mostraEffetto || mostraUtilizzi || mostraContenuto) && senzaBordo) }}>
@@ -17854,8 +17936,8 @@ export default function App() {
                                       aria-label={isSintonizzato ? t('inv.sintonizzato') : t('inv.non_sintonizzato')}
                                       title={isSintonizzato ? t('inv.sintonizzato') : t('inv.non_sintonizzato')}
                                       onClick={() => toggleSintonia(o)}
-                                      style={{ border: 0, background: 'transparent', padding: '1px 5px', fontSize: 18, lineHeight: 1, color: isSintonizzato ? 'var(--c-magico)' : C.inkDim, cursor: 'pointer' }}
-                                    >{isSintonizzato ? '✦' : '◇'}</button>
+                                      style={{ border: 0, background: 'transparent', padding: '1px 5px', fontSize: 13, lineHeight: 1, color: isSintonizzato ? C.ink : C.inkDim, cursor: 'pointer' }}
+                                    >{isSintonizzato ? '●' : '○'}</button>
                                   </td>
                                   <td data-label={t('inv.peso')} style={{ ...styles.td, color: C.inkDim, whiteSpace: 'nowrap', ...((mostraEffetto || mostraUtilizzi || mostraContenuto) && senzaBordo) }}>
                                     {isContainer && subContenuto.length > 0 ? (
@@ -18077,7 +18159,7 @@ export default function App() {
                                   </tr>
                                 )}
                                 {(mostraEffetto || mostraUtilizzi) && (
-                                  <tr>
+                                  <tr style={sfondoSintonia}>
                                     <td style={{ ...styles.td, borderTop: 'none' }} />
                                     <td colSpan={5} style={{ ...styles.td, borderTop: 'none', paddingTop: 2, paddingBottom: 4 }}>
                                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: 12 }}>
@@ -18173,39 +18255,6 @@ export default function App() {
                                             {o.effetto && (
                                               <button style={{ ...styles.buttonMini, padding: '1px 5px', fontSize: 11 }} title={o.effetto} onClick={() => setInfo({ titolo: o.nome, testo: o.effetto })}>
                                                 ⓘ
-                                              </button>
-                                            )}
-                                            {o.effettoMeccanico === 'recupera_slot_3' && effettoAttivo && (
-                                              <button
-                                                type="button"
-                                                style={{ ...styles.buttonMini, fontSize: 11, padding: '2px 8px', color: C.goldDark, borderColor: C.goldDark, background: 'rgba(201,162,39,0.14)', fontWeight: 600 }}
-                                                title={tr('Recupera 1 slot incantesimo speso di 1°, 2° o 3° livello', 'Recover 1 spent spell slot of level 1, 2 or 3')}
-                                                onClick={() => {
-                                                  const curUsi = o.usi != null ? Number(o.usi) : 1;
-                                                  if (curUsi <= 0) {
-                                                    alert(lingua === 'en' ? 'The Pearl of Power has already been used today (recharges at dawn).' : 'La Perla del Potere è già stata usata oggi (si ricarica all’alba).');
-                                                    return;
-                                                  }
-                                                  const slotOra = scheda.slotIncantesimo || {};
-                                                  const livDaRecuperare = [3, 2, 1].find((l) => (slotOra[l]?.spesi || 0) > 0);
-                                                  if (!livDaRecuperare) {
-                                                    alert(lingua === 'en' ? 'You have no expended spell slots of level 1, 2, or 3 to recover.' : 'Non hai slot incantesimo spesi di 1°, 2° o 3° livello da recuperare.');
-                                                    return;
-                                                  }
-                                                  const slotLiv = slotOra[livDaRecuperare];
-                                                  aggiorna({
-                                                    slotIncantesimo: {
-                                                      ...slotOra,
-                                                      [livDaRecuperare]: { ...slotLiv, spesi: Math.max(0, (slotLiv.spesi || 0) - 1) },
-                                                    },
-                                                  });
-                                                  modInv(o.id, { usi: Math.max(0, curUsi - 1) });
-                                                  alert(lingua === 'en'
-                                                    ? `Pearl of Power used: recovered 1 spell slot of level ${livDaRecuperare}!`
-                                                    : `Perla del Potere usata: recuperato 1 slot incantesimo di ${livDaRecuperare}° livello.`);
-                                                }}
-                                              >
-                                                {lingua === 'en' ? 'Recover Slot (1-3)' : 'Recupera Slot (1°-3°)'}
                                               </button>
                                             )}
                                           </div>

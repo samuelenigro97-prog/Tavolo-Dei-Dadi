@@ -5,6 +5,31 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.14',
+    voci: {
+      it: [
+        'Compagni: l\'intestazione della colonna sinistra ora è speculare a quella del catalogo — titolo dorato «Compagni/famigli attivi» e conteggio tenue a destra, sempre aggiornato.',
+        'Inventario: via i tasti «Bevi» e «Usa» — ora si clicca l\'icona dell\'oggetto: usa i consumabili, equipaggia/disequipaggia gli indossabili, e la Perla del Potere recupera lo slot dal click sulla sua icona.',
+        'Sintonia con una sola regola: azzurro = sintonia attiva. Lo sfondo blu sta sulle righe e sugli slot dei soli oggetti sintonizzati (Perla, Guanti, Mantello Elfico); via la stellina. Gli Stivali Elfici non richiedono sintonia ed erano già registrati così: il loro slot non è più azzurro.',
+        'Righe inventario ottimizzate: nomi su una riga sola, colonne compatte e allineate, via il vuoto centrale.',
+        'Manichino dell\'Equipaggiamento ridisegnato: armatura da esposizione con spallacci, corazza segmentata, bracciali, cintura e schinieri — sempre generico, nessun tratto del personaggio.',
+        'Privilegi: i riquadri Araldi si spostano qui — Debito accanto alla Panoramica, sotto Segreti a sinistra e Soglie a destra; in Poteri restano «Come cresce il Debito» e «Spendere i Segreti». Via anche la scritta «(regole homebrew)».',
+        'Blocco info sotto il nome invertito: ora l\'etichetta sta sopra e il valore sotto (TAGLIA sopra, «Media» sotto) in tutti e 8 i campi, colori invariati.',
+        'Banner del tiro: si minimizza da solo dopo 15 secondi (se lo stai guardando o toccando, il conto si ferma e riparte quando lo lasci); il suo bordo ora è quello standard delle sezioni.',
+      ],
+      en: [
+        'Companions: the left column header now mirrors the catalog one — golden «Active companions/familiars» title with a quiet count on the right, always up to date.',
+        'Inventory: the «Drink» and «Use» buttons are gone — click the item icon instead: it uses consumables, equips/unequips wearables, and the Pearl of Power recovers its slot from its icon click.',
+        'Attunement with one rule: blue = actively attuned. The blue background sits on the rows and slots of attuned items only (Pearl, Gauntlets, Elven Cloak); the star is gone. Boots of Elvenkind do not require attunement and were already recorded so: their slot is no longer blue.',
+        'Optimized inventory rows: names on a single line, compact aligned columns, no more empty middle gap.',
+        'Redesigned Equipment mannequin: a display armor with pauldrons, segmented cuirass, bracers, belt and greaves — still generic, no character traits.',
+        'Features view: the Heralds boxes move here — Debt next to the features Overview, Secrets on the left and Thresholds on the right below; Powers keeps only «How Debt grows» and «Spend Secrets». The «(homebrew rules)» label is gone too.',
+        'Info block under the name inverted: the label now sits above the value (SIZE above, «Medium» below) in all 8 fields, colors unchanged.',
+        'Roll banner: it minimizes itself after 15 seconds (while you hover or touch it, the countdown pauses and restarts when you let go); its border is now the standard section border.',
+      ],
+    },
+  },
+  {
     versione: '4.141.13',
     voci: {
       it: [

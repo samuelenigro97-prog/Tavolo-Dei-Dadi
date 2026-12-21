@@ -153,7 +153,9 @@ test.describe('Inventario', () => {
     ]) {
       const riga = rigaDi(nome);
       await expect(riga.locator('.icona-fantasy-badge').first()).toHaveAttribute('data-icona', 'pozione');
-      await expect(riga.getByRole('button', { name: 'Bevi', exact: true })).toBeVisible();
+      // v4.141.14: niente tasto Bevi — l'icona dell'oggetto è l'azione.
+      await expect(riga.getByRole('button', { name: 'Bevi', exact: true })).toHaveCount(0);
+      await expect(riga.getByTestId('icona-azione-oggetto')).toBeVisible();
       const det = dettaglioDi(nome);
       await expect(det.locator('select[aria-label="Effetto"]')).toHaveValue(effAtteso);
       await expect(det.locator('select[aria-label="Ricarica"]')).toHaveValue('consumabile');

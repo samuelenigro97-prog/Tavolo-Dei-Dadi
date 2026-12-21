@@ -29,7 +29,7 @@ const leggiDebito = (page) => page.evaluate(() => {
 });
 
 test.describe('Giro v4.141.13', () => {
-  test('Inventario: colonne 50/50, sfondi riga uniformi, niente Pulisci esauriti, Monete sotto Equipaggiamento, niente sezione Sintonizzati', async ({ page }) => {
+  test('Inventario: colonne 50/50, sfondi riga neutri (blu solo sui sintonizzati, v4.141.14), niente Pulisci esauriti, Monete sotto Equipaggiamento, niente sezione Sintonizzati', async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem('scheda-interattiva:preset-colori', 'underdark');
     });
@@ -48,10 +48,17 @@ test.describe('Giro v4.141.13', () => {
     // Niente tasto Pulisci esauriti
     await expect(page.getByRole('button', { name: /Pulisci esauriti|Clean empty/ })).toHaveCount(0);
 
-    // Sfondi riga uniformi: nessuna riga con tinta
-    const sfondi = await page.evaluate(() => [...document.querySelectorAll('#root .inventario-riga')].slice(0, 10).map((tr) => getComputedStyle(tr).backgroundColor));
+    // Sfondi riga (regola v4.141.14): neutri per tutti TRANNE i sintonizzati,
+    // il cui segno è lo sfondo blu (qui la Perla del Potere).
+    const sfondi = await page.evaluate(() => [...document.querySelectorAll('#root .inventario-riga')].slice(0, 10).map((tr) => ({
+      nome: tr.querySelector('.oggetto-nome')?.textContent || '',
+      sfondo: getComputedStyle(tr).backgroundColor,
+    })));
     console.log('SFONDI RIGHE:', JSON.stringify(sfondi));
-    for (const s of sfondi) expect(['rgba(0, 0, 0, 0)', 'transparent']).toContain(s);
+    for (const r of sfondi) {
+      if (r.nome === 'Perla del Potere') expect(r.sfondo).not.toBe('rgba(0, 0, 0, 0)');
+      else expect(['rgba(0, 0, 0, 0)', 'transparent']).toContain(r.sfondo);
+    }
 
     // Monete sotto l'Equipaggiamento, dentro il suo pannello
     const monete = page.getByTestId('monete-sotto-equip');

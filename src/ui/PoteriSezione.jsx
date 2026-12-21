@@ -574,7 +574,7 @@ export function SezionePoteri({ scheda, aggiorna, lingua = 'it', manualiAttivi =
             : (lingua === 'en' ? 'Click to collapse the Powers. For rules invented at the table (not in the official books): pacts, blessings, curses, magic items with custom effects...' : 'Clicca per rimpicciolire i Poteri. Per le regole inventate al tavolo (non nei manuali ufficiali): patti, benedizioni, maledizioni, oggetti magici con effetti custom...')}
         >
           <span className="sezione-titolo-testo">{lingua === 'en' ? 'Powers' : 'Poteri'}</span>{' '}
-          <span style={{ fontWeight: 500, color: C.inkDim, fontSize: 11 }}>({lingua === 'en' ? 'homebrew rules' : 'regole homebrew'})</span>
+
           {chiusa && poteri.length > 0 && <span style={{ fontWeight: 500, color: C.inkDim, fontSize: 11 }}> · {poteri.length}</span>}
         </div>
         <div style={{ display: 'flex', gap: 6, justifySelf: 'end' }}>

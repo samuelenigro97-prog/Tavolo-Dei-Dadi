@@ -385,12 +385,15 @@ export function PulsanteTiro({ onRoll, children, style, title, disabled = false,
   );
 }
 
-/** Campo in stile modulo ufficiale: valore su riga, etichetta minuscola sotto. */
+/** Campo in stile modulo: etichetta sopra, valore sotto (v4.141.14:
+ * invertito su richiesta di Samuele — prima il valore stava sopra e
+ * l'etichetta sotto. Colori e stili restano attaccati al ruolo: etichetta
+ * chiara --c-ink, valore tenue --c-ink-dim, via le classi campo-modulo-*). */
 export function CampoModulo({ label, children, style, boxClassName, className }) {
   return (
     <div className={className} style={style}>
-      <div className={boxClassName ? `campo-modulo-box ${boxClassName}` : 'campo-modulo-box'} style={styles.moduloCampo}>{children}</div>
       <div className="campo-modulo-label" style={styles.moduloLabel}>{label}</div>
+      <div className={boxClassName ? `campo-modulo-box ${boxClassName}` : 'campo-modulo-box'} style={styles.moduloCampo}>{children}</div>
     </div>
   );
 }

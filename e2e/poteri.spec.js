@@ -39,9 +39,9 @@ test.describe('Poteri', () => {
       await apriScheda(page);
     });
 
-    test('il titolo della sezione specifica "regole homebrew"', async ({ page }) => {
-      await expect(page.locator('div, span, h3, h4').filter({ hasText: /^\s*[▾▸]?\s*Poteri\s*\(regole homebrew\)\s*$/ }).last()).toBeVisible();
-      await expect(page.getByText('(regole homebrew)')).toBeVisible();
+    test('il titolo della sezione è solo "Poteri", senza "regole homebrew" (v4.141.14)', async ({ page }) => {
+      await expect(page.getByText('(regole homebrew)')).toHaveCount(0);
+      await expect(page.getByText(/homebrew rules/)).toHaveCount(0);
     });
 
     test('l\'etichetta del bersaglio di un modificatore è visibile senza passare il mouse', async ({ page }) => {
@@ -140,7 +140,8 @@ test.describe('Poteri', () => {
     // v4.141.13: il costo vive sui tasti (-10/-1); a lato resta solo l'informazione unica del gruppo.
     await expect(pannello.getByTestId('myrdhal-gruppo')).toContainText('mettere in comune');
     await expect(pannello.getByTestId('myrdhal-gruppo')).not.toContainText('costa');
-    await expect(pannello.getByTestId('soglia-70')).toContainText('Vista Pura 9 m');
+    // v4.141.14: le Soglie vivono nella vista Privilegi.
+    await expect(page.getByTestId('soglia-70')).toContainText('Vista Pura 9 m');
   });
 
   test('pannello Araldi: "Aggiungi gli incantesimi del manuale" mette la lista ampliata fra i conosciuti, senza contare nei limiti (v4.88.0)', async ({ page }) => {
@@ -196,17 +197,21 @@ test.describe('Poteri', () => {
     await expect.poll(async () => (await stato()).debito).toBe(debito0 + 1);
 
     // Debito a 15: il +1 CA di Occhio Risvegliato scatta da solo.
-    for (let i = debito0 + 1; i < 15; i++) await pannello.getByRole('button', { name: 'Debito +1' }).click();
+    // v4.141.14: il contatore Debito sta nella vista Privilegi (box accanto alla Panoramica).
+    const boxDebito = page.getByTestId('araldi-box-debito');
+    for (let i = debito0 + 1; i < 15; i++) await boxDebito.getByRole('button', { name: 'Debito +1' }).click();
     await expect.poll(async () => (await stato()).debito).toBe(15);
-    await expect(pannello.getByTestId('soglia-15')).toHaveAttribute('data-raggiunta', 'si');
-    await expect(pannello.getByTestId('soglia-35')).toHaveAttribute('data-raggiunta', 'no');
+    await expect(page.getByTestId('soglia-15')).toHaveAttribute('data-raggiunta', 'si');
+    await expect(page.getByTestId('soglia-35')).toHaveAttribute('data-raggiunta', 'no');
     const caFinale = await page.evaluate(() => document.body.innerText.match(/CLASSE ARMATURA\s*(\d+)/i)?.[1]);
     expect(caIniziale).toBeTruthy();
     expect(Number(caFinale)).toBe(Number(caIniziale) + 1);
 
     // Segreti: spesa con Debito (Incantare costa 1 Segreto per cerchio e dà 1 Debito).
-    await pannello.getByRole('button', { name: 'Segreti +1' }).click();
-    await pannello.getByRole('button', { name: 'Segreti +1' }).click();
+    // v4.141.14: il contatore Segreti sta nella vista Privilegi.
+    const boxSegreti = page.getByTestId('araldi-box-segreti');
+    await boxSegreti.getByRole('button', { name: 'Segreti +1' }).click();
+    await boxSegreti.getByRole('button', { name: 'Segreti +1' }).click();
     await expect.poll(async () => (await stato()).segreti).toBe(2);
     await pannello.getByRole('button', { name: /^Lancia/ }).click();
     await expect.poll(async () => (await stato()).segreti).toBe(1);

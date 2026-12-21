@@ -91,7 +91,6 @@ export function AraldiPannello({ scheda, aggiorna, lingua = 'it', registra, onMo
 
   const valSegreti = segreti.attuali;
   const valDebito = debito.attuali;
-  const prossima = SOGLIE_DEBITO_ARALDI.find((s) => valDebito < s.soglia);
 
   const mancantiIncanti = incantesimiAraldiMancanti(scheda);
   const aggiungiIncanti = () => {
@@ -112,131 +111,11 @@ export function AraldiPannello({ scheda, aggiorna, lingua = 'it', registra, onMo
     </button>
   );
 
-  const imposta = (nome, attuale) => (v) => applica([{ nome, delta: v - attuale }]);
-  const precedente = [...SOGLIE_DEBITO_ARALDI].reverse().find((s) => valDebito >= s.soglia);
-  const baseBarra = precedente ? precedente.soglia : 0;
-  const percentuale = prossima ? Math.max(0, Math.min(100, ((valDebito - baseBarra) / (prossima.soglia - baseBarra)) * 100)) : 100;
-
   const cClasse = coloreClasse(scheda?.classe);
   const coloreClasseTema = cClasse?.scuro || 'var(--c-gold, #d4a017)';
 
   return (
     <div data-testid="araldi-pannello" style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 10 }}>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <Contatore
-          titolo={en ? 'Secrets' : 'Segreti'}
-          coloreTitolo={coloreClasseTema}
-          valore={valSegreti}
-          max={segreti.max}
-          sotto={en ? 'Max twice your proficiency bonus' : 'Massimo: il doppio della competenza'}
-          suggerimento={en ? 'Secrets you hold. Spend them below.' : 'I Segreti che possiedi. Spendili qui sotto.'}
-          onMeno={() => applica([{ nome: 'Segreti', delta: -1 }])}
-          onPiu={() => applica([{ nome: 'Segreti', delta: 1 }])}
-          onImposta={imposta('Segreti', valSegreti)}
-        >
-          {segreti.max > 0 && segreti.max <= 12 && (
-            <div style={{ display: 'flex', gap: 5, justifyContent: 'center', flexWrap: 'wrap', marginTop: 3 }} aria-hidden>
-              {Array.from({ length: segreti.max }, (_, i) => {
-                const attivo = i < valSegreti;
-                return (
-                  <span
-                    key={i}
-                    style={{
-                      width: 10,
-                      height: 10,
-                      borderRadius: 2,
-                      transform: 'rotate(45deg)',
-                      border: attivo ? '1.5px solid #ff9f1a' : '1.5px solid rgba(255, 159, 26, 0.45)',
-                      background: attivo ? '#ff9f1a' : 'transparent',
-                      boxShadow: attivo ? '0 0 6px rgba(255, 159, 26, 0.65)' : 'none',
-                      transition: 'all 0.15s ease',
-                    }}
-                  />
-                );
-              })}
-            </div>
-          )}
-        </Contatore>
-        <Contatore
-          titolo={en ? 'Debt' : 'Debito'}
-          coloreTitolo={coloreClasseTema}
-          valore={valDebito}
-          sotto={prossima
-            ? (en ? `Next: ${prossima.soglia} · ${prossima.nomeEn} (${prossima.soglia - valDebito} to go)` : `Prossima: ${prossima.soglia} · ${prossima.nome} (mancano ${prossima.soglia - valDebito})`)
-            : (en ? 'All thresholds reached' : 'Tutte le soglie raggiunte')}
-          suggerimento={en ? 'Debt grows when you use Secrets and some features.' : 'Il Debito cresce usando i Segreti e alcuni privilegi.'}
-          onMeno={() => applica([{ nome: 'Debito', delta: -1 }])}
-          onPiu={() => applica([{ nome: 'Debito', delta: 1 }])}
-          onImposta={imposta('Debito', valDebito)}
-        >
-          <div
-            role="progressbar"
-            aria-valuemin={baseBarra}
-            aria-valuemax={prossima ? prossima.soglia : valDebito}
-            aria-valuenow={valDebito}
-            aria-label={en ? 'Progress to the next Debt threshold' : 'Avanzamento verso la prossima soglia del Debito'}
-            style={{ height: 6, borderRadius: 3, background: C.border, overflow: 'hidden', margin: '4px 8px 0' }}
-          >
-            <div style={{ width: `${percentuale}%`, height: '100%', background: 'linear-gradient(90deg, #ff9f1a, #ff6b35)', boxShadow: '0 0 6px rgba(255, 159, 26, 0.45)', transition: 'width 0.25s ease' }} />
-          </div>
-        </Contatore>
-      </div>
-
-      <div style={scatola}>
-        <div style={{ ...etichetta, color: coloreClasseTema, marginBottom: 6 }}>{en ? 'Debt thresholds' : 'Soglie del Debito'}</div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {SOGLIE_DEBITO_ARALDI.map((s) => {
-            const raggiunta = valDebito >= s.soglia;
-            const eProssima = prossima && prossima.soglia === s.soglia;
-            const badgeSezione = s.soglia === 5 ? (en ? 'Bonus Action & Insight' : 'Azione Bonus e Intuizione')
-              : s.soglia === 15 ? (en ? '+1 AC, Perception & Investigation' : '+1 CA, Percezione e Indagare')
-              : s.soglia === 35 ? (en ? 'Save vs Frightened' : 'TS contro Spaventato')
-              : s.soglia === 70 ? (en ? 'Action, True Sight & +1 to Hit' : 'Azione, Vista Pura e +1 Colpire')
-              : (en ? 'Reaction at 0 HP' : 'Reazione a 0 PF');
-            return (
-              <div
-                key={s.soglia}
-                data-testid={`soglia-${s.soglia}`}
-                data-raggiunta={raggiunta ? 'si' : 'no'}
-                style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, opacity: raggiunta || eProssima ? 1 : 0.55, flexWrap: 'wrap' }}
-              >
-                <span style={{
-                  flexShrink: 0, minWidth: 42, textAlign: 'center', fontWeight: 800, padding: '2px 6px', borderRadius: 4,
-                  border: `1px ${raggiunta ? 'solid' : 'dashed'} ${raggiunta ? '#ff9f1a' : C.border}`,
-                  color: raggiunta ? '#ff9f1a' : C.inkDim,
-                  background: raggiunta ? 'rgba(255, 159, 26, 0.14)' : 'transparent',
-                  boxShadow: raggiunta ? '0 0 6px rgba(255, 159, 26, 0.25)' : 'none',
-                }}>{raggiunta ? '✓ ' : ''}{s.soglia}</span>
-                <span style={{ minWidth: 0, flex: 1, display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                  <IconaRunica nome={s.nome} isAraldi={true} dimensione={22} />
-                  <strong style={{ color: raggiunta ? C.ink : C.inkDim, fontSize: 13, fontWeight: 700 }}>{en ? s.nomeEn : s.nome}</strong>
-                  <span style={{ color: C.inkDim }}> — {en ? s.effettoEn : s.effetto}</span>
-                  {raggiunta && (
-                    <span style={{
-                      marginLeft: 6,
-                      fontSize: 10,
-                      fontWeight: 700,
-                      padding: '2px 6px',
-                      borderRadius: 4,
-                      background: 'rgba(255, 159, 26, 0.14)',
-                      color: '#ff9f1a',
-                      border: '1px solid rgba(255, 159, 26, 0.55)',
-                      boxShadow: '0 0 6px rgba(255, 159, 26, 0.2)',
-                      whiteSpace: 'nowrap',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 3,
-                    }}>
-                      ✓ {badgeSezione}
-                    </span>
-                  )}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
       <div className="araldi-duo">
       <div style={scatola} data-testid="araldi-come-cresce">
         <div style={{ ...etichetta, color: coloreClasseTema, marginBottom: 6 }}>{en ? 'How Debt grows' : 'Come cresce il Debito'}</div>
@@ -475,6 +354,181 @@ export function AraldiPannello({ scheda, aggiorna, lingua = 'it', registra, onMo
           </p>
         </div>
       )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Box Segreti, box Debito e lista Soglie (v4.141.14): dalla sezione Poteri
+// si spostano nella vista Privilegi — Debito accanto alla Panoramica dei
+// privilegi, sotto Segreti a sinistra e Soglie a destra. NON sono copie:
+// leggono e scrivono gli stessi contatori (patchVariaContatori), quindi un
+// click qui si riflette ovunque, come prima dal pannello Poteri.
+function usaContatoriAraldi(scheda, aggiorna, registra) {
+  const applica = (variazioni, titolo, dettaglio) => {
+    const patch = patchVariaContatori(scheda, variazioni);
+    if (!patch) return;
+    aggiorna(patch);
+    if (registra && titolo) registra({ etichetta: titolo, tipo: 'privilegio', dettaglio });
+  };
+  const imposta = (nome, attuale) => (v) => applica([{ nome, delta: v - attuale }]);
+  return { applica, imposta };
+}
+
+function coloreTemaAraldi(scheda) {
+  const cClasse = coloreClasse(scheda?.classe);
+  return cClasse?.scuro || 'var(--c-gold, #d4a017)';
+}
+
+export function AraldiBoxSegreti({ scheda, aggiorna, lingua = 'it', registra }) {
+  const en = lingua === 'en';
+  const segreti = trovaContatore(scheda, 'Segreti');
+  const debito = trovaContatore(scheda, 'Debito');
+  if (!segreti || !debito) return null;
+  const { applica, imposta } = usaContatoriAraldi(scheda, aggiorna, registra);
+  const valSegreti = segreti.attuali;
+  return (
+    <div style={{ display: 'flex' }} data-testid="araldi-box-segreti">
+      <Contatore
+        titolo={en ? 'Secrets' : 'Segreti'}
+        coloreTitolo={coloreTemaAraldi(scheda)}
+        valore={valSegreti}
+        max={segreti.max}
+        sotto={en ? 'Max twice your proficiency bonus' : 'Massimo: il doppio della competenza'}
+        suggerimento={en ? 'Secrets you hold. Spend them below.' : 'I Segreti che possiedi. Spendili qui sotto.'}
+        onMeno={() => applica([{ nome: 'Segreti', delta: -1 }])}
+        onPiu={() => applica([{ nome: 'Segreti', delta: 1 }])}
+        onImposta={imposta('Segreti', valSegreti)}
+      >
+        {segreti.max > 0 && segreti.max <= 12 && (
+          <div style={{ display: 'flex', gap: 5, justifyContent: 'center', flexWrap: 'wrap', marginTop: 3 }} aria-hidden>
+            {Array.from({ length: segreti.max }, (_, i) => {
+              const attivo = i < valSegreti;
+              return (
+                <span
+                  key={i}
+                  style={{
+                    width: 10,
+                    height: 10,
+                    borderRadius: 2,
+                    transform: 'rotate(45deg)',
+                    border: attivo ? '1.5px solid #ff9f1a' : '1.5px solid rgba(255, 159, 26, 0.45)',
+                    background: attivo ? '#ff9f1a' : 'transparent',
+                    boxShadow: attivo ? '0 0 6px rgba(255, 159, 26, 0.65)' : 'none',
+                    transition: 'all 0.15s ease',
+                  }}
+                />
+              );
+            })}
+          </div>
+        )}
+      </Contatore>
+    </div>
+  );
+}
+
+export function AraldiBoxDebito({ scheda, aggiorna, lingua = 'it', registra }) {
+  const en = lingua === 'en';
+  const segreti = trovaContatore(scheda, 'Segreti');
+  const debito = trovaContatore(scheda, 'Debito');
+  if (!segreti || !debito) return null;
+  const { applica, imposta } = usaContatoriAraldi(scheda, aggiorna, registra);
+  const valDebito = debito.attuali;
+  const prossima = SOGLIE_DEBITO_ARALDI.find((s) => valDebito < s.soglia);
+  const precedente = [...SOGLIE_DEBITO_ARALDI].reverse().find((s) => valDebito >= s.soglia);
+  const baseBarra = precedente ? precedente.soglia : 0;
+  const percentuale = prossima ? Math.max(0, Math.min(100, ((valDebito - baseBarra) / (prossima.soglia - baseBarra)) * 100)) : 100;
+  return (
+    <div style={{ display: 'flex' }} data-testid="araldi-box-debito">
+      <Contatore
+        titolo={en ? 'Debt' : 'Debito'}
+        coloreTitolo={coloreTemaAraldi(scheda)}
+        valore={valDebito}
+        sotto={prossima
+          ? (en ? `Next: ${prossima.soglia} · ${prossima.nomeEn} (${prossima.soglia - valDebito} to go)` : `Prossima: ${prossima.soglia} · ${prossima.nome} (mancano ${prossima.soglia - valDebito})`)
+          : (en ? 'All thresholds reached' : 'Tutte le soglie raggiunte')}
+        suggerimento={en ? 'Debt grows when you use Secrets and some features.' : 'Il Debito cresce usando i Segreti e alcuni privilegi.'}
+        onMeno={() => applica([{ nome: 'Debito', delta: -1 }])}
+        onPiu={() => applica([{ nome: 'Debito', delta: 1 }])}
+        onImposta={imposta('Debito', valDebito)}
+      >
+        <div
+          role="progressbar"
+          aria-valuemin={baseBarra}
+          aria-valuemax={prossima ? prossima.soglia : valDebito}
+          aria-valuenow={valDebito}
+          aria-label={en ? 'Progress to the next Debt threshold' : 'Avanzamento verso la prossima soglia del Debito'}
+          style={{ height: 6, borderRadius: 3, background: C.border, overflow: 'hidden', margin: '4px 8px 0' }}
+        >
+          <div style={{ width: `${percentuale}%`, height: '100%', background: 'linear-gradient(90deg, #ff9f1a, #ff6b35)', boxShadow: '0 0 6px rgba(255, 159, 26, 0.45)', transition: 'width 0.25s ease' }} />
+        </div>
+      </Contatore>
+    </div>
+  );
+}
+
+export function AraldiSoglie({ scheda, lingua = 'it' }) {
+  const en = lingua === 'en';
+  const segreti = trovaContatore(scheda, 'Segreti');
+  const debito = trovaContatore(scheda, 'Debito');
+  if (!segreti || !debito) return null;
+  const valDebito = debito.attuali;
+  const prossima = SOGLIE_DEBITO_ARALDI.find((s) => valDebito < s.soglia);
+  const coloreClasseTema = coloreTemaAraldi(scheda);
+  return (
+    <div style={scatola} data-testid="araldi-soglie">
+      <div style={{ ...etichetta, color: coloreClasseTema, marginBottom: 6 }}>{en ? 'Debt thresholds' : 'Soglie del Debito'}</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {SOGLIE_DEBITO_ARALDI.map((s) => {
+          const raggiunta = valDebito >= s.soglia;
+          const eProssima = prossima && prossima.soglia === s.soglia;
+          const badgeSezione = s.soglia === 5 ? (en ? 'Bonus Action & Insight' : 'Azione Bonus e Intuizione')
+            : s.soglia === 15 ? (en ? '+1 AC, Perception & Investigation' : '+1 CA, Percezione e Indagare')
+            : s.soglia === 35 ? (en ? 'Save vs Frightened' : 'TS contro Spaventato')
+            : s.soglia === 70 ? (en ? 'Action, True Sight & +1 to Hit' : 'Azione, Vista Pura e +1 Colpire')
+            : (en ? 'Reaction at 0 HP' : 'Reazione a 0 PF');
+          return (
+            <div
+              key={s.soglia}
+              data-testid={`soglia-${s.soglia}`}
+              data-raggiunta={raggiunta ? 'si' : 'no'}
+              style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, opacity: raggiunta || eProssima ? 1 : 0.55, flexWrap: 'wrap' }}
+            >
+              <span style={{
+                flexShrink: 0, minWidth: 42, textAlign: 'center', fontWeight: 800, padding: '2px 6px', borderRadius: 4,
+                border: `1px ${raggiunta ? 'solid' : 'dashed'} ${raggiunta ? '#ff9f1a' : C.border}`,
+                color: raggiunta ? '#ff9f1a' : C.inkDim,
+                background: raggiunta ? 'rgba(255, 159, 26, 0.14)' : 'transparent',
+                boxShadow: raggiunta ? '0 0 6px rgba(255, 159, 26, 0.25)' : 'none',
+              }}>{raggiunta ? '✓ ' : ''}{s.soglia}</span>
+              <span style={{ minWidth: 0, flex: 1, display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                <IconaRunica nome={s.nome} isAraldi={true} dimensione={22} />
+                <strong style={{ color: raggiunta ? C.ink : C.inkDim, fontSize: 13, fontWeight: 700 }}>{en ? s.nomeEn : s.nome}</strong>
+                <span style={{ color: C.inkDim }}> — {en ? s.effettoEn : s.effetto}</span>
+                {raggiunta && (
+                  <span style={{
+                    marginLeft: 6,
+                    fontSize: 10,
+                    fontWeight: 700,
+                    padding: '2px 6px',
+                    borderRadius: 4,
+                    background: 'rgba(255, 159, 26, 0.14)',
+                    color: '#ff9f1a',
+                    border: '1px solid rgba(255, 159, 26, 0.55)',
+                    boxShadow: '0 0 6px rgba(255, 159, 26, 0.2)',
+                    whiteSpace: 'nowrap',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 3,
+                  }}>
+                    ✓ {badgeSezione}
+                  </span>
+                )}
+              </span>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

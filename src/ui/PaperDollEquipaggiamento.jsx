@@ -6,7 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { SLOT_CORPO, SLOT_CORPO_MAPPA, slotCompatibileConOggetto } from '../rules/equipaggiamentoSlot.js';
 import { IconaOggetto, IconaUI } from './IconaFantasy.jsx';
 import { C } from './tema.js';
-import { EFFETTI_OGGETTO, EFFETTI_OGGETTO_MAGICI, EFFETTI_OGGETTO_SINTONIA, utilizziOggettoNoto } from '../rules/regole.js';
+import { EFFETTI_OGGETTO, EFFETTI_OGGETTO_SINTONIA, utilizziOggettoNoto } from '../rules/regole.js';
 import { t } from '../i18n.js';
 
 /** Sagoma umana neutra e stilizzata (manichino generico, uguale per ogni PG). */
@@ -19,71 +19,75 @@ function ManichinoGenerico() {
       role="img"
       aria-label="Manichino equipaggiamento"
     >
-      {/* Asse verticale e riferimenti anatomici leggeri da tavola tecnica */}
-      <line x1="60" y1="14" x2="60" y2="256" stroke="currentColor" strokeOpacity="0.14" strokeWidth="1" strokeDasharray="3 4" />
-      <ellipse cx="60" cy="256" rx="30" ry="6" fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" />
+      <defs>
+        <filter id="manichino-glow" x="-40%" y="-20%" width="180%" height="140%">
+          <feGaussianBlur stdDeviation="3.2" result="bagliore" />
+          <feMerge>
+            <feMergeNode in="bagliore" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
 
-      {/* Testa (ovale neutro) */}
-      <ellipse cx="60" cy="30" rx="14.5" ry="17.5" fill="currentColor" fillOpacity="0.12" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.6" />
+      {/* Pedana da esposizione */}
+      <ellipse cx="60" cy="258" rx="34" ry="6" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1" />
 
-      {/* Collo */}
-      <path d="M53.5 47 L53.5 56 L66.5 56 L66.5 47" fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeOpacity="0.48" strokeWidth="1.5" strokeLinejoin="round" />
+      <g filter="url(#manichino-glow)">
+        {/* Testa: ovale liscio, nessun volto (sagoma generica) */}
+        <ellipse cx="60" cy="28" rx="13" ry="16" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.8" />
+        {/* Gorgiera / colletto dell'armatura */}
+        <path d="M47 44 L73 44 L77 54 Q60 59 43 54 Z" fill="currentColor" fillOpacity="0.34" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.7" strokeLinejoin="round" />
 
-      {/* Spalle e busto (sagoma manichino sarto/armatura, neutra) */}
-      <path
-        d="M34 62 Q46 56 60 56 Q74 56 86 62 L92 73 L83 128 Q72 134 60 134 Q48 134 37 128 L28 73 Z"
-        fill="currentColor"
-        fillOpacity="0.12"
-        stroke="currentColor"
-        strokeOpacity="0.55"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      {/* Linea pettorale e cintura sul manichino */}
-      <path d="M36 88 Q60 94 84 88" fill="none" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1.1" />
-      <path d="M39 124 Q60 128 81 124" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.2" />
+        {/* Spallacci (pauldrons) con bordo rinforzato */}
+        <path d="M18 66 Q20 54 34 52 Q42 52 43 60 Q40 70 30 72 Q20 72 18 66 Z" fill="currentColor" fillOpacity="0.36" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.7" strokeLinejoin="round" />
+        <path d="M102 66 Q100 54 86 52 Q78 52 77 60 Q80 70 90 72 Q100 72 102 66 Z" fill="currentColor" fillOpacity="0.36" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.7" strokeLinejoin="round" />
+        <path d="M21 62 Q30 58 40 60" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.1" />
+        <path d="M99 62 Q90 58 80 60" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.1" />
 
-      {/* Braccio sinistro e mano */}
-      <path
-        d="M33 64 L22 72 L15 112 L12 142 Q12 149 17 150 Q22 150 23 143 L27 115 L34 86"
-        fill="currentColor"
-        fillOpacity="0.1"
-        stroke="currentColor"
-        strokeOpacity="0.5"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {/* Braccio destro e mano */}
-      <path
-        d="M87 64 L98 72 L105 112 L108 142 Q108 149 103 150 Q98 150 97 143 L93 115 L86 86"
-        fill="currentColor"
-        fillOpacity="0.1"
-        stroke="currentColor"
-        strokeOpacity="0.5"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+        {/* Corazza: pettorale con costola centrale, segmenti addominali, falde */}
+        <path
+          d="M41 56 Q60 51 79 56 L84 96 Q83 108 79 116 L41 116 Q37 108 36 96 Z"
+          fill="currentColor"
+          fillOpacity="0.3"
+          stroke="currentColor"
+          strokeOpacity="0.92"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        <path d="M60 58 L60 114" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.2" />
+        <path d="M40 76 Q60 83 80 76" fill="none" stroke="currentColor" strokeOpacity="0.42" strokeWidth="1.2" />
+        <path d="M39 92 Q60 98 81 92" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.1" />
+        <path d="M40 104 Q60 109 80 104" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.1" />
+        {/* Falde (faulds) a lame sovrapposte */}
+        <path d="M40 118 Q60 124 80 118 L82 126 Q60 132 38 126 Z" fill="currentColor" fillOpacity="0.32" stroke="currentColor" strokeOpacity="0.75" strokeWidth="1.3" strokeLinejoin="round" />
+        <path d="M39 128 Q60 134 81 128 L83 136 Q60 142 37 136 Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.3" strokeLinejoin="round" />
 
-      {/* Bacino e gambe */}
-      <path
-        d="M38 130 L34 152 L37 204 L34 246 Q34 253 43 253 Q50 253 51 246 L56 178 Q60 174 64 178 L69 246 Q70 253 77 253 Q86 253 86 246 L83 204 L86 152 L82 130"
-        fill="currentColor"
-        fillOpacity="0.11"
-        stroke="currentColor"
-        strokeOpacity="0.52"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
+        {/* Braccio sinistro: braccio + bracciale segmentato + guanto */}
+        <path d="M30 72 L21 76 L16 108 L20 112 L27 92 L32 82 Z" fill="currentColor" fillOpacity="0.28" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M16 108 L14 138 Q14 145 19 146 L24 146 Q27 145 26 139 L25 114 Z" fill="currentColor" fillOpacity="0.32" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M15 122 L26 122 M15 132 L26 132" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.1" />
+        <path d="M14 146 L13 158 Q13 164 18 164 Q24 164 25 158 L26 146 Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" strokeLinejoin="round" />
+        {/* Braccio destro (speculare) */}
+        <path d="M90 72 L99 76 L104 108 L100 112 L93 92 L88 82 Z" fill="currentColor" fillOpacity="0.28" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M104 108 L106 138 Q106 145 101 146 L96 146 Q93 145 94 139 L95 114 Z" fill="currentColor" fillOpacity="0.32" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M105 122 L94 122 M105 132 L94 132" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.1" />
+        <path d="M106 146 L107 158 Q107 164 102 164 Q96 164 95 158 L94 146 Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" strokeLinejoin="round" />
 
-      {/* Articolazioni stilizzate del manichino (spalle, gomiti, ginocchia) */}
-      <circle cx="31" cy="70" r="2.2" fill="currentColor" fillOpacity="0.35" />
-      <circle cx="89" cy="70" r="2.2" fill="currentColor" fillOpacity="0.35" />
-      <circle cx="21" cy="108" r="2" fill="currentColor" fillOpacity="0.3" />
-      <circle cx="99" cy="108" r="2" fill="currentColor" fillOpacity="0.3" />
-      <circle cx="44" cy="198" r="2" fill="currentColor" fillOpacity="0.3" />
-      <circle cx="76" cy="198" r="2" fill="currentColor" fillOpacity="0.3" />
+        {/* Cintura con fibbia a rombo */}
+        <path d="M40 138 L80 138 L80 146 L40 146 Z" fill="currentColor" fillOpacity="0.36" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.3" />
+        <path d="M60 137 L65 142 L60 147 L55 142 Z" fill="currentColor" fillOpacity="0.5" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.2" strokeLinejoin="round" />
+
+        {/* Gambe: cosciali, ginocchiere, schinieri con costola, sabaton */}
+        <path d="M41 146 L38 196 L40 200 L54 200 L57 168 L58 146 Z" fill="currentColor" fillOpacity="0.28" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M79 146 L82 196 L80 200 L66 200 L63 168 L62 146 Z" fill="currentColor" fillOpacity="0.28" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
+        <circle cx="47" cy="203" r="6.5" fill="currentColor" fillOpacity="0.34" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.5" />
+        <circle cx="73" cy="203" r="6.5" fill="currentColor" fillOpacity="0.34" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.5" />
+        <path d="M40 210 L39 240 Q39 246 45 246 L52 246 Q55 246 55 240 L54 210 Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M80 210 L81 240 Q81 246 75 246 L68 246 Q65 246 65 240 L66 210 Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M47 212 L47 244 M73 212 L73 244" stroke="currentColor" strokeOpacity="0.38" strokeWidth="1.1" />
+        <path d="M39 246 L55 246 L58 254 Q47 257 38 254 Z" fill="currentColor" fillOpacity="0.32" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.4" strokeLinejoin="round" />
+        <path d="M81 246 L65 246 L62 254 Q73 257 82 254 Z" fill="currentColor" fillOpacity="0.32" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.4" strokeLinejoin="round" />
+      </g>
     </svg>
   );
 }
@@ -276,12 +280,10 @@ export function PaperDollEquipaggiamento({
 
     const isSintonizzato = indiceSintonia(o.nome) >= 0;
     const effettoAttivo = Boolean(o.effettoMeccanico && (!o.richiedeSintonia || isSintonizzato));
-    const eMagico = Boolean(
-      EFFETTI_OGGETTO_MAGICI.has(o.effettoMeccanico)
-      || o.richiedeSintonia
-      || isSintonizzato
-      || o.categoria === 'Oggetto Magico',
-    );
+    // Azzurro = sintonia attiva (v4.141.14): la classe .magico (sfondo blu)
+    // si applica SOLO agli oggetti sintonizzati, come nelle righe zaino.
+    // Prima scattava per qualsiasi oggetto magico/effetto (es. gli Stivali
+    // Elfici, che NON richiedono sintonia, risultavano azzurri).
     const caLabel = etichettaCaOggetto(o);
     const nomeVis = nomeSenzaCa(traduciDato(o.nome) || o.nome);
     const matchRicerca = Boolean(qFiltro && (o.nome || '').toLowerCase().includes(qFiltro));
@@ -291,7 +293,7 @@ export function PaperDollEquipaggiamento({
         key={slotDef.id}
         data-testid={`paperdoll-slot-${slotDef.id}`}
         data-slot-stato="pieno"
-        className={`paperdoll-slot pieno${eMagico ? ' magico' : ''}${selezionato ? ' selezionato' : ''}${matchRicerca ? ' evidenziato' : ''}`}
+        className={`paperdoll-slot pieno${isSintonizzato ? ' magico' : ''}${selezionato ? ' selezionato' : ''}${matchRicerca ? ' evidenziato' : ''}`}
         style={stileCella}
       >
         <button
@@ -304,9 +306,6 @@ export function PaperDollEquipaggiamento({
           <span className="paperdoll-slot-meta">
             <span className="paperdoll-slot-etichetta">{labelSlot}</span>
             <span className="paperdoll-slot-indicatori">
-              {isSintonizzato && (
-                <span className="paperdoll-badge-sintonia" title={t('inv.sintonizzato')}>✦</span>
-              )}
               {Boolean(o.effettoMeccanico) && Boolean(o.richiedeSintonia) && (
                 <span
                   className="paperdoll-badge-attivo"

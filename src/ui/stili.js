@@ -861,7 +861,11 @@ details.sezione[open] > *:not(summary) {
 :root:not([data-animazioni="statico"]):not([data-animazioni="hover"]):not([data-animazioni="brillante"]) .sezione,
 :root:not([data-animazioni="statico"]):not([data-animazioni="hover"]):not([data-animazioni="brillante"]) .profilo-sezione,
 [data-animazioni="respiro"] .sezione,
-[data-animazioni="respiro"] .profilo-sezione {
+[data-animazioni="respiro"] .profilo-sezione,
+:root:not([data-animazioni="statico"]):not([data-animazioni="hover"]):not([data-animazioni="brillante"]) .barra-superiore-fissa.barra-con-tiro,
+:root:not([data-animazioni="statico"]):not([data-animazioni="hover"]):not([data-animazioni="brillante"]) .barra-superiore-fissa:has(.barra-tiro),
+[data-animazioni="respiro"] .barra-superiore-fissa.barra-con-tiro,
+[data-animazioni="respiro"] .barra-superiore-fissa:has(.barra-tiro) {
   animation: aura-respiro-magico 6.5s ease-in-out infinite alternate;
 }
 
@@ -872,7 +876,9 @@ details.sezione[open] > *:not(summary) {
 
 /* Modalità Animazione: 2. Luminescenza Intensa */
 [data-animazioni="brillante"] .sezione,
-[data-animazioni="brillante"] .profilo-sezione {
+[data-animazioni="brillante"] .profilo-sezione,
+[data-animazioni="brillante"] .barra-superiore-fissa.barra-con-tiro,
+[data-animazioni="brillante"] .barra-superiore-fissa:has(.barra-tiro) {
   animation: aura-brillante 4s ease-in-out infinite alternate !important;
 }
 
@@ -886,7 +892,11 @@ details.sezione[open] > *:not(summary) {
 [data-animazioni="statico"] .angolo-ornamento,
 [data-animazioni="hover"] .sezione,
 [data-animazioni="hover"] .profilo-sezione,
-[data-animazioni="hover"] .angolo-ornamento {
+[data-animazioni="hover"] .angolo-ornamento,
+[data-animazioni="statico"] .barra-superiore-fissa.barra-con-tiro,
+[data-animazioni="statico"] .barra-superiore-fissa:has(.barra-tiro),
+[data-animazioni="hover"] .barra-superiore-fissa.barra-con-tiro,
+[data-animazioni="hover"] .barra-superiore-fissa:has(.barra-tiro) {
   animation: none !important;
 }
 
@@ -2264,7 +2274,7 @@ tbody tr:hover, .riga-azione:hover {
 /* Etichette e valori si leggono SEMPRE per intero: se lo spazio è poco vanno a capo (e le
    etichette si rimpiccioliscono con la larghezza del blocco), non si tagliano con "…". */
 .profilo-anagrafica-campi { container-type: inline-size; }
-.campi-anagrafica .campo-modulo-label { font-size: 11px !important; margin-top: 2px; font-weight: 700 !important; letter-spacing: 0.1px !important; white-space: nowrap; overflow: visible; text-overflow: clip; overflow-wrap: normal; word-break: normal; line-height: 1.15; padding: 0 !important; }
+.campi-anagrafica .campo-modulo-label { font-size: 11px !important; margin-top: 0; margin-bottom: 2px; font-weight: 700 !important; letter-spacing: 0.1px !important; white-space: nowrap; overflow: visible; text-overflow: clip; overflow-wrap: normal; word-break: normal; line-height: 1.15; padding: 0 !important; }
 .campi-anagrafica .campo-modulo-box > div { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: break-word; word-break: normal; line-height: 1.2; }
 /* Sottoclasse con più classi (multiclasse): una riga per classe, l'altezza fissa
     da campo singolo taglierebbe via le righe in più. */
@@ -2382,7 +2392,8 @@ tbody tr:hover, .riga-azione:hover {
   :root[data-barra-a-scomparsa="si"] .barra-superiore-fissa:has(.barra-tiro) {
     transform: translateY(0);
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0s, box-shadow 0.3s ease 0s !important;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.12) !important;
+    /* Bordo/ombra da sezione standard anche in discesa (v4.141.14). */
+    box-shadow: var(--c-shadow-aura, 0 1px 3px rgba(60,50,30,0.06), 0 4px 12px rgba(60,50,30,0.04)) !important;
   }
   :root[data-barra-a-scomparsa="si"] .barra-superiore-fissa:has(.barra-tiro) > .barra-tiro {
     opacity: 1;
@@ -2533,6 +2544,18 @@ tbody tr:hover, .riga-azione:hover {
 .barra-superiore-fissa.barra-con-tiro,
 .barra-superiore-fissa:has(.barra-tiro) {
   overflow: hidden !important;
+}
+/* Pannello del tiro (v4.141.14): quando mostra il risultato, la barra usa
+   il bordo standard delle sezioni (styles.panel) — stesso colore/spessore
+   (1.5px solid var(--c-bordo-barra)), stesso raggio (14) e stessa ombra
+   (--c-shadow-aura) — anche agli angoli di aggancio alla barra. Prima
+   aveva raggio 12 e ombra propri. La .barra-tiro eredita il raggio
+   (border-radius: inherit), quindi segue in apertura e in chiusura. */
+.barra-superiore-fissa.barra-con-tiro,
+.barra-superiore-fissa:has(.barra-tiro) {
+  border: 1.5px solid var(--c-bordo-barra, var(--c-border)) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--c-shadow-aura, 0 1px 3px rgba(60,50,30,0.06), 0 4px 12px rgba(60,50,30,0.04)) !important;
 }
 .barra-superiore-fissa.barra-con-tiro > .selettore-personaggio-desktop,
 .barra-superiore-fissa.barra-con-tiro > .selettore-personaggio-mobile,
@@ -2989,6 +3012,28 @@ tbody tr:hover, .riga-azione:hover {
 @media (max-width: 900px) {
   .araldi-duo { grid-template-columns: minmax(0, 1fr); }
 }
+/* Vista Privilegi (v4.141.14): riga Araldi con Segreti a sinistra e Soglie
+   a destra, pari larghezza; su mobile impilate in ordine. */
+.araldi-vista-griglia {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+@media (max-width: 700px) {
+  .araldi-vista-griglia { grid-template-columns: minmax(0, 1fr); }
+  /* Ordine mobile Riga 1 Privilegi: Panoramica (Card Classe), Debito,
+     poi Sottoclasse; sotto: Segreti, Soglie. */
+  .riga-privilegi-1 { grid-template-columns: minmax(0, 1fr); }
+  .riga-privilegi-1 .cella-classe { order: 1; }
+  .riga-privilegi-1 [data-testid="araldi-box-debito"] { order: 2; }
+  .riga-privilegi-1 .cella-sottoclasse { order: 3; }
+}
+/* Icona-oggetto azionabile (v4.141.14): l'icona È l'azione (usa/equipaggia);
+   deve leggersi cliccabile: anello oro e leggero sollevamento. */
+.icona-oggetto-azione { transition: transform 0.12s ease, box-shadow 0.12s ease; }
+.icona-oggetto-azione:hover { box-shadow: 0 0 0 2px var(--c-gold, #c9a227); transform: translateY(-1px); }
+.icona-oggetto-azione:focus-visible { outline: 2px solid var(--c-gold, #c9a227); outline-offset: 1px; }
 /* Voci cliccabili di «Come cresce il Debito»: un click = un uso = il
    Debito indicato. Aspetto da riga di elenco, evidenziazione al passaggio
    e al focus da tastiera. */
