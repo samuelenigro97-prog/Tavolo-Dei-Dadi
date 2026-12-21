@@ -1931,7 +1931,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.141.8';
+const APP_VERSION = '4.141.9';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -15216,6 +15216,7 @@ export default function App() {
                       nome={s.nome}
                       isSpell={true}
                       livello={s.livello}
+                      scuola={scuola}
                       tipoDanno={s.tipoDanno || s.dannoTipo}
                       tipoFonte={isAraldiSpell ? 'araldi' : ''}
                       dimensione={22}
@@ -15299,7 +15300,7 @@ export default function App() {
                             setAnteprimaInc(null);
                             setInfo({
                               titolo: titoloInc,
-                              iconaProps: { nome: s.nome, isSpell: true, livello: s.livello, tipoDanno: s.tipoDanno || s.dannoTipo, tipoFonte: isAraldiSpell ? 'araldi' : '', dimensione: 22 },
+                              iconaProps: { nome: s.nome, isSpell: true, livello: s.livello, scuola, tipoDanno: s.tipoDanno || s.dannoTipo, tipoFonte: isAraldiSpell ? 'araldi' : '', dimensione: 22 },
                               testo: testoInc
                             });
                           }}

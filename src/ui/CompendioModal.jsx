@@ -4,6 +4,7 @@ import { C } from './tema.js';
 import { coloreCategoria } from '../rules/scheda.js';
 import { ePozioneOConsumabile } from '../rules/regole.js';
 import { styles } from './stili.js';
+import { IconaAzione } from './IconaFantasy.jsx';
 import { INCANTESIMI_DB, VARIANTI_EDIZIONE_INCANTESIMI } from '../data/incantesimi.js';
 import { INCANTESIMI_XANATHAR } from '../dati/incantesimi-xanathar.js';
 import { INCANTESIMI_TASHA } from '../dati/incantesimi-tasha.js';
@@ -914,7 +915,11 @@ export function CompendioModal({
                     >
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          <span style={{ fontSize: 13 }}>{icona}</span>
+                          {v.tipo === 'incantesimo' ? (
+                            <IconaAzione nome={v.nome} isSpell={true} livello={v.livello} scuola={v.scuola} dimensione={20} />
+                          ) : (
+                            <span style={{ fontSize: 13 }}>{icona}</span>
+                          )}
                           <strong style={{ fontSize: 13, color: C.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             {traduciDato(v.nome)}
                           </strong>

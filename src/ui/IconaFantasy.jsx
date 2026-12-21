@@ -4,6 +4,7 @@
 
 import React from 'react';
 import { datiIncantesimo } from '../data/incantesimi.js';
+import { iconaPerIncantesimo } from '../data/iconeIncantesimi.js';
 import { ePozioneOConsumabile } from '../rules/regole.js';
 
 // --- GAME-ICONS.NET SVG DEFINITIONS (viewBox 0 0 24 24) ---
@@ -275,6 +276,394 @@ const SVG_GAME_ICONS = {
   stella: (
     <path d="M12 2L14.4 7.6L20.5 8.2L15.8 12.3L17.2 18.2L12 15.1L6.8 18.2L8.2 12.3L3.5 8.2L9.6 7.6L12 2Z" />
   ),
+
+  // --- ICONE TEMATICHE INCANTESIMI (effetto / tema reale, nitide a 16px) ---
+
+  // Guarigione (famiglia Cuore: tutte inconfondibilmente cuori, ma distinte tra loro)
+  curaParola: (
+    <>
+      <path d="M9.5 19.5L8.4 18.5C4.5 15 2 12.7 2 9.8C2 7.4 3.9 5.5 6.2 5.5C7.6 5.5 8.8 6.1 9.5 7.1C10.2 6.1 11.4 5.5 12.8 5.5C15.1 5.5 17 7.4 17 9.8C17 12.7 14.5 15 10.6 18.5L9.5 19.5Z" />
+      <path d="M18.2 7.8C19.6 9.1 19.6 11.7 18.2 13" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+      <path d="M20.6 5.6C22.8 8 22.8 12.8 20.6 15.2" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    </>
+  ),
+  curaMassa: (
+    <>
+      <path d="M12 21L10.8 19.9C6.8 16.3 4.5 14.2 4.5 11.5C4.5 9.3 6.2 7.6 8.3 7.6C9.6 7.6 10.8 8.2 12 9.4C13.2 8.2 14.4 7.6 15.7 7.6C17.8 7.6 19.5 9.3 19.5 11.5C19.5 14.2 17.2 16.3 13.2 19.9L12 21Z" />
+      <path d="M5.5 6.8L4.9 6.2C3.1 4.6 2 3.6 2 2.5C2 1.6 2.7 1 3.6 1C4.3 1 4.9 1.4 5.5 2C6.1 1.4 6.7 1 7.4 1C8.3 1 9 1.6 9 2.5C9 3.6 7.9 4.6 6.1 6.2L5.5 6.8Z" opacity="0.82" />
+      <path d="M18.5 6.8L17.9 6.2C16.1 4.6 15 3.6 15 2.5C15 1.6 15.7 1 16.6 1C17.3 1 17.9 1.4 18.5 2C19.1 1.4 19.7 1 20.4 1C21.3 1 22 1.6 22 2.5C22 3.6 20.9 4.6 19.1 6.2L18.5 6.8Z" opacity="0.82" />
+    </>
+  ),
+  curaPreghiera: (
+    <>
+      <path d="M12 21.5L10.9 20.5C7 17 4.5 14.8 4.5 12C4.5 9.8 6.2 8 8.4 8C9.7 8 11 8.6 12 9.7C13 8.6 14.3 8 15.6 8C17.8 8 19.5 9.8 19.5 12C19.5 14.8 17 17 13.1 20.5L12 21.5Z" />
+      <path d="M12 2V5M6.5 3.5L8 5.5M17.5 3.5L16 5.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    </>
+  ),
+  curaSuprema: (
+    <>
+      <path d="M12 21.5L10.55 20.15C5.4 15.5 2 12.4 2 8.6C2 5.5 4.4 3.1 7.5 3.1C9.24 3.1 10.9 3.9 12 5.2C13.1 3.9 14.76 3.1 16.5 3.1C19.6 3.1 22 5.5 22 8.6C22 12.4 18.6 15.5 13.45 20.15L12 21.5Z" fill="none" stroke="currentColor" strokeWidth="2.1" />
+      <path d="M12 7.5V15.5M8 11.5H16" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+    </>
+  ),
+  curaRigenera: (
+    <>
+      <path d="M12 17.5L11.1 16.7C8.2 14.1 6.5 12.5 6.5 10.4C6.5 8.8 7.7 7.5 9.3 7.5C10.3 7.5 11.3 8 12 8.9C12.7 8 13.7 7.5 14.7 7.5C16.3 7.5 17.5 8.8 17.5 10.4C17.5 12.5 15.8 14.1 12.9 16.7L12 17.5Z" />
+      <path d="M4.5 7.5A9 9 0 0 1 19 5.5M19.5 16.5A9 9 0 0 1 5 18.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <polygon points="19.8,2.8 20.5,7 16.5,6.2" />
+      <polygon points="4.2,21.2 3.5,17 7.5,17.8" />
+    </>
+  ),
+  curaAura: (
+    <>
+      <circle cx="12" cy="12" r="9.8" fill="none" stroke="currentColor" strokeWidth="1.7" strokeDasharray="3.5 2" />
+      <path d="M12 17.8L11.1 17C8.1 14.3 6.2 12.5 6.2 10.3C6.2 8.5 7.6 7.2 9.3 7.2C10.3 7.2 11.3 7.7 12 8.6C12.7 7.7 13.7 7.2 14.7 7.2C16.4 7.2 17.8 8.5 17.8 10.3C17.8 12.5 15.9 14.3 12.9 17L12 17.8Z" />
+    </>
+  ),
+
+  // Ristoro, bacche, rinascita, natura
+  bacche: (
+    <>
+      <path d="M12 3C15.5 3 18 5 18.5 8C15.5 8.5 13 7 12 4.5V9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 4.5C9.2 4.5 7.5 5.8 7 8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="8" cy="13.5" r="3.4" />
+      <circle cx="16" cy="13.5" r="3.4" />
+      <circle cx="12" cy="18.2" r="3.4" />
+    </>
+  ),
+  croceRistoro: (
+    <>
+      <rect x="9.5" y="3" width="5" height="18" rx="1.8" />
+      <rect x="3" y="9.5" width="18" height="5" rx="1.8" />
+      <circle cx="19" cy="5" r="1.5" />
+    </>
+  ),
+  caliceSupremo: (
+    <>
+      <path d="M7 6H17V10.5C17 13.3 14.8 15.5 12 15.5C9.2 15.5 7 13.3 7 10.5V6Z" />
+      <path d="M12 15.5V20M8 20H16" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+      <path d="M12 1.2L12.8 3.2L14.8 4L12.8 4.8L12 6.5L11.2 4.8L9.2 4L11.2 3.2Z" />
+      <path d="M4.5 8.5C4.5 10.8 5.6 12 7 12M19.5 8.5C19.5 10.8 18.4 12 17 12" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </>
+  ),
+  caliceBanchetto: (
+    <>
+      <path d="M5 7H19L17.5 12.5C16.8 14.6 14.6 16 12 16C9.4 16 7.2 14.6 6.5 12.5L5 7Z" />
+      <path d="M12 16V20.5M7.5 20.5H16.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path d="M8.5 4.5C8.5 3.2 9.5 2.8 9.5 1.8M12 4.5C12 3.2 13 2.8 13 1.8M15.5 4.5C15.5 3.2 16.5 2.8 16.5 1.8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </>
+  ),
+  gocciaPura: (
+    <>
+      <path d="M12 2.5C12 2.5 5.5 10.2 5.5 14.8C5.5 18.4 8.4 21.3 12 21.3C15.6 21.3 18.5 18.4 18.5 14.8C18.5 10.2 12 2.5 12 2.5Z" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M12 10L13.1 12.9L16 14L13.1 15.1L12 18L10.9 15.1L8 14L10.9 12.9Z" />
+    </>
+  ),
+  fenice: (
+    <>
+      <circle cx="12" cy="6.5" r="3.5" fill="none" stroke="currentColor" strokeWidth="2.1" />
+      <path d="M12 10V21.5M7 14H17" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M3 10.5C5 10.5 6.5 12 7.5 14M21 10.5C19 10.5 17.5 12 16.5 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </>
+  ),
+  frustaSpine: (
+    <>
+      <path d="M4 19.5C5.5 14 9 13.5 12 11.5C15 9.5 15.5 5.5 19.5 4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <polygon points="7.5,14.5 5,11.8 9.2,12.5" />
+      <polygon points="11.5,12 14.5,14 13,10.2" />
+      <polygon points="15.2,7.8 13,5 16.8,6" />
+      <circle cx="4" cy="19.5" r="1.8" />
+    </>
+  ),
+  fogliaNatura: (
+    <>
+      <path d="M20 4C11.5 4 5.5 8.5 5 17.5C5 18.3 5.7 19 6.5 19C15.5 18.5 20 12.5 20 4Z" />
+      <path d="M4 20L14.5 9.5" stroke="var(--c-panel, #18141c)" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M3.5 20.5L7.5 16.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </>
+  ),
+  randelloMagico: (
+    <>
+      <path d="M4.5 19.5L14.5 9.5" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M13 11L17.5 6.5" stroke="currentColor" strokeWidth="4.4" strokeLinecap="round" />
+      <path d="M18.5 2L19.4 4.4L21.8 5.3L19.4 6.2L18.5 8.6L17.6 6.2L15.2 5.3L17.6 4.4Z" />
+      <circle cx="9.5" cy="6.5" r="1.3" />
+    </>
+  ),
+  spiritoBoschivo: (
+    <>
+      <path d="M12 11.5C10 6.5 5.5 4.5 3.2 6.8C1.5 8.5 3.5 12.8 8.8 13.5C5 14.5 4.2 17.5 6.2 19C8 20.3 10.5 18.2 12 14.8C13.5 18.2 16 20.3 17.8 19C19.8 17.5 19 14.5 15.2 13.5C20.5 12.8 22.5 8.5 20.8 6.8C18.5 4.5 14 6.5 12 11.5Z" />
+      <circle cx="12" cy="6" r="1.8" />
+    </>
+  ),
+  insetto: (
+    <>
+      <ellipse cx="12" cy="14" rx="4.5" ry="6" />
+      <circle cx="12" cy="6.5" r="2.5" />
+      <path d="M9.5 4.5L7 2.5M14.5 4.5L17 2.5M7.5 11L3.5 9.5M7.5 14.5L3 15M8 18L4.5 20M16.5 11L20.5 9.5M16.5 14.5L21 15M16 18L19.5 20" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </>
+  ),
+  ragnatela: (
+    <>
+      <path d="M12 2V22M2 12H22M4.5 4.5L19.5 19.5M19.5 4.5L4.5 19.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <polygon points="12,5 17,7 19,12 17,17 12,19 7,17 5,12 7,7" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <polygon points="12,8.5 14.5,9.5 15.5,12 14.5,14.5 12,15.5 9.5,14.5 8.5,12 9.5,9.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+    </>
+  ),
+
+  // Luce, scintille, oscurità, elementi
+  scintille: (
+    <>
+      <path d="M10 2.5L11.7 8.3L17.5 10L11.7 11.7L10 17.5L8.3 11.7L2.5 10L8.3 8.3Z" />
+      <path d="M18.5 13L19.4 15.6L22 16.5L19.4 17.4L18.5 20L17.6 17.4L15 16.5L17.6 15.6Z" />
+      <path d="M18 3.5L18.6 5.4L20.5 6L18.6 6.6L18 8.5L17.4 6.6L15.5 6L17.4 5.4Z" />
+    </>
+  ),
+  soleDiurno: (
+    <>
+      <circle cx="12" cy="12" r="5.2" />
+      <path d="M12 1.5V4.5M12 19.5V22.5M1.5 12H4.5M19.5 12H22.5M4.6 4.6L6.8 6.8M17.2 17.2L19.4 19.4M4.6 19.4L6.8 17.2M17.2 6.8L19.4 4.6" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+    </>
+  ),
+  oscurita: (
+    <>
+      <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M12 3.5A8.5 8.5 0 1 1 6 18C9.5 17 12 14.8 12 12C12 9.2 9.5 7 6 6A8.4 8.4 0 0 1 12 3.5Z" />
+    </>
+  ),
+  vorticeVento: (
+    <>
+      <path d="M3 8.5H15.5C17.5 8.5 19 7 19 5.3C19 3.6 17.5 2.5 16 2.5C14.7 2.5 13.8 3.3 13.5 4.3" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+      <path d="M2 13H19C20.8 13 22 14.2 22 15.8C22 17.4 20.8 18.6 19.2 18.6C17.8 18.6 16.9 17.8 16.6 16.8" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+      <path d="M4.5 17.5H12C13.4 17.5 14.5 18.5 14.5 19.8C14.5 21 13.4 22 12.1 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </>
+  ),
+  ondaAcqua: (
+    <>
+      <path d="M2 14.5C4.5 14.5 6 8 10.5 7C13.5 6.3 15.5 8.5 14 10.5C12.8 12 14.5 14 17.5 14C19.5 14 21 13.2 22 12.2V17.5H2V14.5Z" />
+      <path d="M2 20C5 18.5 7.5 21.5 11.5 20C15 18.5 18 21.5 22 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </>
+  ),
+  rocciaTerra: (
+    <>
+      <polygon points="2,20 9.5,5.5 14.5,14 17,10.5 22,20" />
+      <polyline points="9.5,5.5 11,11.5 7.5,14" fill="none" stroke="var(--c-panel, #18141c)" strokeWidth="1.5" strokeLinejoin="round" />
+    </>
+  ),
+  silenzio: (
+    <>
+      <polygon points="10,6 5.5,9.5 2.5,9.5 2.5,14.5 5.5,14.5 10,18" />
+      <path d="M14.5 9.5L20.5 15.5M20.5 9.5L14.5 15.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+    </>
+  ),
+  lamaFuoco: (
+    <>
+      <path d="M19.5 3.5L11 12L12.8 13.8L21.3 5.3L19.5 3.5Z" />
+      <path d="M9.5 10.5L14 15L12.5 16.5L10.8 14.8L5.5 20.2L3.8 18.5L9.2 13.2L7.5 11.5Z" />
+      <path d="M8.5 3C7.5 5.2 5.5 6 5.5 8.5C5.5 10.2 6.8 11.5 8.5 11.5C10.2 11.5 11.5 10.2 11.5 8.5C11.5 6.8 10 5.5 8.5 3Z" />
+    </>
+  ),
+
+  // Protezione, antimagia, furtività, movimento, portali
+  scudoElementale: (
+    <>
+      <path d="M12 1.8L3.5 5.5V11.2C3.5 16.4 7.1 21.1 12 22.4C16.9 21.1 20.5 16.4 20.5 11.2V5.5L12 1.8Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      <polygon points="12,6.5 16,12 12,17.5 8,12" />
+    </>
+  ),
+  runaSpezzata: (
+    <>
+      <path d="M11 2.5L4.5 10.5L9.5 12.2L11 2.5Z" />
+      <path d="M13 21.5L19.5 13.5L14.5 11.8L13 21.5Z" />
+      <path d="M3.5 18.5L20.5 5.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="5.5" cy="5.5" r="1.4" />
+      <circle cx="18.5" cy="18.5" r="1.4" />
+    </>
+  ),
+  ormeFurtive: (
+    <>
+      <ellipse cx="7.5" cy="14.5" rx="2.7" ry="4.5" transform="rotate(-12 7.5 14.5)" />
+      <circle cx="6.2" cy="8.2" r="1.5" />
+      <ellipse cx="16.2" cy="10.2" rx="2.7" ry="4.5" transform="rotate(-12 16.2 10.2)" />
+      <circle cx="14.9" cy="4" r="1.5" />
+      <path d="M3 21H21" stroke="currentColor" strokeWidth="1.6" strokeDasharray="2.5 2.5" strokeLinecap="round" />
+    </>
+  ),
+  cateneSpezzate: (
+    <>
+      <path d="M9.5 14.5L6.7 17.3C5.3 18.7 3.1 18.7 1.8 17.3C0.5 16 0.5 13.8 1.8 12.5L4.6 9.7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M14.5 9.5L17.3 6.7C18.7 5.3 20.9 5.3 22.2 6.7C23.5 8 23.5 10.2 22.2 11.5L19.4 14.3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M9.5 4.5L10.8 7.8M14.5 19.5L13.2 16.2M4.5 4.5L7.5 7.5M16.5 16.5L19.5 19.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    </>
+  ),
+  aliVolo: (
+    <path d="M21 4C14.5 4 9 7.2 6.2 12.2C5 14.3 4.5 16.8 3 19.5L5.2 20.5C6.5 18.2 8.2 16.8 10.8 16.5C14.5 16.1 17.8 14 19.2 10.8H14.5C17.2 9.4 19.8 7.2 21 4Z" />
+  ),
+  stivaleRapido: (
+    <>
+      <path d="M9 4H14.5V12.5L19.5 14.5C20.5 15 21 16 21 17.2V19.5H6.5V14L9 11.5V4Z" />
+      <path d="M2 7.5H6.5M1.5 11H5.5M3 14.5H5.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </>
+  ),
+  portale: (
+    <>
+      <ellipse cx="12" cy="12" rx="7.5" ry="9.8" fill="none" stroke="currentColor" strokeWidth="2" />
+      <ellipse cx="12" cy="12" rx="4.2" ry="6.2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeDasharray="3 1.8" />
+      <circle cx="12" cy="12" r="2" />
+    </>
+  ),
+
+  // Trasmutazione, tempo, ingranaggi, gravità, forza
+  farfalla: (
+    <>
+      <path d="M12 10.5C10.2 5.8 5.2 3.2 3 5.8C1.2 8 3.2 12.2 8.5 12.8C4.8 13.6 3.8 17.2 6 19C8.2 20.8 10.8 18 12 14.2C13.2 18 15.8 20.8 18 19C20.2 17.2 19.2 13.6 15.5 12.8C20.8 12.2 22.8 8 21 5.8C18.8 3.2 13.8 5.8 12 10.5Z" />
+      <path d="M12 6.5V18M10.5 4.2L12 6.5L13.5 4.2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </>
+  ),
+  clessidra: (
+    <>
+      <path d="M5.5 3H18.5M5.5 21H18.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M7 3V6.5C7 9.2 9.8 11 12 12C9.8 13 7 14.8 7 17.5V21H17V17.5C17 14.8 14.2 13 12 12C14.2 11 17 9.2 17 6.5V3" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+      <polygon points="9,6 15,6 12,9.8" />
+      <polygon points="9,19.5 15,19.5 12,15.5" />
+    </>
+  ),
+  ingranaggio: (
+    <>
+      <circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M12 2.5L13.6 5.2L16.7 4.4L16.9 7.5L19.8 8.8L18.5 11.7L20.5 14.1L17.9 15.8L18.2 19L15.1 19.2L13.8 21.8L12 19.8L10.2 21.8L8.9 19.2L5.8 19L6.1 15.8L3.5 14.1L5.5 11.7L4.2 8.8L7.1 7.5L7.3 4.4L10.4 5.2Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+    </>
+  ),
+  gravita: (
+    <>
+      <circle cx="12" cy="12" r="3.2" />
+      <path d="M12 2.5V6.5M9.2 5L12 2.2L14.8 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 21.5V17.5M9.2 19L12 21.8L14.8 19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <ellipse cx="12" cy="12" rx="9" ry="3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </>
+  ),
+  lamaSpirituale: (
+    <>
+      <path d="M12 2L14.8 6.5L13.6 15.5H10.4L9.2 6.5L12 2Z" />
+      <rect x="7" y="15.5" width="10" height="2.4" rx="1" />
+      <rect x="10.7" y="17.8" width="2.6" height="4" rx="1" />
+      <circle cx="5" cy="7" r="1.2" />
+      <circle cx="19" cy="7" r="1.2" />
+    </>
+  ),
+
+  // Divinazione e sensi
+  bussola: (
+    <>
+      <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" strokeWidth="2" />
+      <polygon points="12,5 14.6,12 12,11 9.4,12" />
+      <polygon points="12,19 14.6,12 12,13 9.4,12" opacity="0.45" />
+      <circle cx="12" cy="12" r="1.3" />
+    </>
+  ),
+  stellaGuida: (
+    <>
+      <path d="M12 1.8L14.3 9.7L22.2 12L14.3 14.3L12 22.2L9.7 14.3L1.8 12L9.7 9.7Z" />
+      <circle cx="12" cy="12" r="5.8" fill="none" stroke="currentColor" strokeWidth="1.4" opacity="0.7" />
+    </>
+  ),
+  sferaCristallo: (
+    <>
+      <circle cx="12" cy="10" r="7.2" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M8.5 7.5A4.2 4.2 0 0 1 12.5 5.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M7.5 18.2H16.5L18 21H6L7.5 18.2Z" />
+    </>
+  ),
+  occhioArcano: (
+    <>
+      <path d="M1.8 12.8C4 8.5 7.8 6.2 12 6.2C16.2 6.2 20 8.5 22.2 12.8C20 17.1 16.2 19.4 12 19.4C7.8 19.4 4 17.1 1.8 12.8Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      <circle cx="12" cy="12.8" r="3.4" />
+      <path d="M12 2.2V4.5M6.5 3.6L7.8 5.5M17.5 3.6L16.2 5.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </>
+  ),
+  bersaglioTraccia: (
+    <>
+      <circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" strokeWidth="2" />
+      <circle cx="12" cy="12" r="2.4" />
+      <path d="M12 2V5.5M12 18.5V22M2 12H5.5M18.5 12H22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </>
+  ),
+  pergamenaAntica: (
+    <>
+      <path d="M6 3.5H18C19.4 3.5 20.5 4.6 20.5 6C20.5 7.4 19.4 8.5 18 8.5H17.5V16.5C17.5 18.7 15.7 20.5 13.5 20.5H5.5C4.1 20.5 3 19.4 3 18C3 16.6 4.1 15.5 5.5 15.5H6V3.5Z" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+      <path d="M9 8H14.5M9 11.5H14.5M9 15H12.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </>
+  ),
+  telepatia: (
+    <>
+      <circle cx="9.5" cy="12" r="4.5" fill="none" stroke="currentColor" strokeWidth="2" />
+      <circle cx="9.5" cy="12" r="1.6" />
+      <path d="M15.8 8.2C17.6 10.2 17.6 13.8 15.8 15.8M18.6 5.5C21.6 8.9 21.6 15.1 18.6 18.5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    </>
+  ),
+
+  // Ammaliamento, controllo, illusione, necromanzia
+  fascino: (
+    <>
+      <path d="M12 12C12 10.3 13.4 9 15 9C17.2 9 18.8 10.8 18.8 13C18.8 16.2 16 18.8 12.5 18.8C8.2 18.8 5 15.4 5 11.2C5 6.4 8.8 3 13.5 3C16.8 3 19.5 4.8 20.8 7.4" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="1.7" />
+    </>
+  ),
+  coronaMentale: (
+    <>
+      <path d="M3 17.5L5.2 7.5L9.8 12L12 5.5L14.2 12L18.8 7.5L21 17.5H3Z" />
+      <rect x="4" y="19" width="16" height="2.2" rx="1" />
+    </>
+  ),
+  catenaMente: (
+    <>
+      <rect x="5.5" y="10.5" width="13" height="10" rx="2.2" />
+      <path d="M8.5 10.5V7.5A3.5 3.5 0 0 1 15.5 7.5V10.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="12" cy="15.2" r="1.5" fill="var(--c-panel, #18141c)" />
+    </>
+  ),
+  sonno: (
+    <>
+      <path d="M13.5 4.2A8 8 0 1 0 19.8 16.5A6.5 6.5 0 1 1 13.5 4.2Z" />
+      <path d="M15.5 5H20L15.5 9.5H20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  maschera: (
+    <>
+      <path d="M3.5 5.5C7 4.2 17 4.2 20.5 5.5V12C20.5 16.8 16.8 20.2 12 21.5C7.2 20.2 3.5 16.8 3.5 12V5.5Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      <ellipse cx="8.8" cy="11" rx="1.8" ry="1.3" />
+      <ellipse cx="15.2" cy="11" rx="1.8" ry="1.3" />
+      <path d="M9 15.6C10.5 17 13.5 17 15 15.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </>
+  ),
+  invisibilita: (
+    <>
+      <path d="M12 3.5C8 3.5 5.5 6.5 5.5 10.5V20L8.2 18L10.5 20L12 18.5L13.5 20L15.8 18L18.5 20V10.5C18.5 6.5 16 3.5 12 3.5Z" fill="none" stroke="currentColor" strokeWidth="1.9" strokeDasharray="3.2 2" strokeLinejoin="round" />
+      <circle cx="9.8" cy="10.5" r="1.2" />
+      <circle cx="14.2" cy="10.5" r="1.2" />
+    </>
+  ),
+  paura: (
+    <>
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
+      <circle cx="8.8" cy="9.8" r="1.5" />
+      <circle cx="15.2" cy="9.8" r="1.5" />
+      <ellipse cx="12" cy="16" rx="2.6" ry="3.2" />
+    </>
+  ),
+  occhioBarrato: (
+    <>
+      <path d="M2 12C4.2 8 7.8 5.8 12 5.8C16.2 5.8 19.8 8 22 12C19.8 16 16.2 18.2 12 18.2C7.8 18.2 4.2 16 2 12Z" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+      <circle cx="12" cy="12" r="2.6" />
+      <path d="M3.5 20.5L20.5 3.5" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
+    </>
+  ),
+  teschioVoce: (
+    <>
+      <path d="M9.5 4.2C6.4 4.2 4 6.6 4 9.8C4 12 5.2 13.8 7 14.8V17.8H12V14.8C13.8 13.8 15 12 15 9.8C15 6.6 12.6 4.2 9.5 4.2ZM7.4 10.6A1.3 1.3 0 1 1 7.4 8A1.3 1.3 0 0 1 7.4 10.6ZM11.6 10.6A1.3 1.3 0 1 1 11.6 8A1.3 1.3 0 0 1 11.6 10.6Z" />
+      <path d="M17.5 8C19 9.5 19 12.5 17.5 14M20.2 5.8C22.4 8.5 22.4 13.5 20.2 16.2" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    </>
+  ),
 };
 
 // --- RUNIC GLYPHS SVG (Glifi Esoterici per Patrono, Debito e Araldi del Segreto) ---
@@ -385,6 +774,138 @@ export const PALETTE_ELEMENTI = {
     border: 'rgba(56, 239, 125, 0.42)',
     glow: 'rgba(56, 239, 125, 0.45)',
   },
+  ristoro: {
+    color: '#2ed573',
+    bg: 'rgba(46, 213, 115, 0.14)',
+    border: 'rgba(46, 213, 115, 0.42)',
+    glow: 'rgba(46, 213, 115, 0.45)',
+  },
+  natura: {
+    color: '#4cd137',
+    bg: 'rgba(76, 209, 55, 0.14)',
+    border: 'rgba(76, 209, 55, 0.42)',
+    glow: 'rgba(76, 209, 55, 0.45)',
+  },
+  fata: {
+    color: '#7bed9f',
+    bg: 'rgba(123, 237, 159, 0.14)',
+    border: 'rgba(123, 237, 159, 0.44)',
+    glow: 'rgba(123, 237, 159, 0.45)',
+  },
+  evocazione: {
+    color: '#ffa502',
+    bg: 'rgba(255, 165, 2, 0.14)',
+    border: 'rgba(255, 165, 2, 0.42)',
+    glow: 'rgba(255, 165, 2, 0.45)',
+  },
+  sole: {
+    color: '#ffd32a',
+    bg: 'rgba(255, 211, 42, 0.15)',
+    border: 'rgba(255, 211, 42, 0.45)',
+    glow: 'rgba(255, 211, 42, 0.48)',
+  },
+  divino: {
+    color: '#f6b93b',
+    bg: 'rgba(246, 185, 59, 0.14)',
+    border: 'rgba(246, 185, 59, 0.42)',
+    glow: 'rgba(246, 185, 59, 0.45)',
+  },
+  lunare: {
+    color: '#c8d6e5',
+    bg: 'rgba(200, 214, 229, 0.14)',
+    border: 'rgba(200, 214, 229, 0.42)',
+    glow: 'rgba(200, 214, 229, 0.4)',
+  },
+  acqua: {
+    color: '#00cec9',
+    bg: 'rgba(0, 206, 201, 0.14)',
+    border: 'rgba(0, 206, 201, 0.42)',
+    glow: 'rgba(0, 206, 201, 0.45)',
+  },
+  vento: {
+    color: '#70a1ff',
+    bg: 'rgba(112, 161, 255, 0.14)',
+    border: 'rgba(112, 161, 255, 0.42)',
+    glow: 'rgba(112, 161, 255, 0.45)',
+  },
+  terra: {
+    color: '#e1b12c',
+    bg: 'rgba(225, 177, 44, 0.14)',
+    border: 'rgba(225, 177, 44, 0.42)',
+    glow: 'rgba(225, 177, 44, 0.42)',
+  },
+  protezione: {
+    color: '#4bcffa',
+    bg: 'rgba(75, 207, 250, 0.14)',
+    border: 'rgba(75, 207, 250, 0.42)',
+    glow: 'rgba(75, 207, 250, 0.45)',
+  },
+  antimagia: {
+    color: '#e056fd',
+    bg: 'rgba(224, 86, 253, 0.14)',
+    border: 'rgba(224, 86, 253, 0.44)',
+    glow: 'rgba(224, 86, 253, 0.48)',
+  },
+  furtivo: {
+    color: '#55efc4',
+    bg: 'rgba(85, 239, 196, 0.14)',
+    border: 'rgba(85, 239, 196, 0.42)',
+    glow: 'rgba(85, 239, 196, 0.42)',
+  },
+  movimento: {
+    color: '#1e90ff',
+    bg: 'rgba(30, 144, 255, 0.14)',
+    border: 'rgba(30, 144, 255, 0.42)',
+    glow: 'rgba(30, 144, 255, 0.45)',
+  },
+  trasmutazione: {
+    color: '#c56cf0',
+    bg: 'rgba(197, 108, 240, 0.14)',
+    border: 'rgba(197, 108, 240, 0.42)',
+    glow: 'rgba(197, 108, 240, 0.45)',
+  },
+  divinazione: {
+    color: '#18dcff',
+    bg: 'rgba(24, 220, 255, 0.14)',
+    border: 'rgba(24, 220, 255, 0.42)',
+    glow: 'rgba(24, 220, 255, 0.45)',
+  },
+  caccia: {
+    color: '#0fb9b1',
+    bg: 'rgba(15, 185, 177, 0.14)',
+    border: 'rgba(15, 185, 177, 0.42)',
+    glow: 'rgba(15, 185, 177, 0.45)',
+  },
+  ammaliamento: {
+    color: '#fd79a8',
+    bg: 'rgba(253, 121, 168, 0.14)',
+    border: 'rgba(253, 121, 168, 0.42)',
+    glow: 'rgba(253, 121, 168, 0.45)',
+  },
+  controllo: {
+    color: '#eb3b5a',
+    bg: 'rgba(235, 59, 90, 0.14)',
+    border: 'rgba(235, 59, 90, 0.42)',
+    glow: 'rgba(235, 59, 90, 0.45)',
+  },
+  illusione: {
+    color: '#a29bfe',
+    bg: 'rgba(162, 155, 254, 0.14)',
+    border: 'rgba(162, 155, 254, 0.42)',
+    glow: 'rgba(162, 155, 254, 0.45)',
+  },
+  ombra: {
+    color: '#778beb',
+    bg: 'rgba(119, 139, 235, 0.14)',
+    border: 'rgba(119, 139, 235, 0.42)',
+    glow: 'rgba(119, 139, 235, 0.42)',
+  },
+  portale: {
+    color: '#be2edd',
+    bg: 'rgba(190, 46, 221, 0.14)',
+    border: 'rgba(190, 46, 221, 0.42)',
+    glow: 'rgba(190, 46, 221, 0.45)',
+  },
   arcanoTrucchetto: {
     color: '#70a1ff',
     bg: 'rgba(112, 161, 255, 0.14)',
@@ -406,100 +927,26 @@ export const PALETTE_ELEMENTI = {
 };
 
 /**
- * Determina se un incantesimo è un trucchetto o un incantesimo di livello,
- * e calcola l'elemento associato e i colori della palette.
+ * Determina icona e palette cromatica di un incantesimo delegando alla mappa
+ * dati per-spell `iconaPerIncantesimo` (override per effetto reale della singola
+ * spell, con fallback a tipo di danno/cura e scuola di magia).
  */
 export function determinaInfoMagica(nome = '', opzioni = {}) {
-  const { tipo = '', isSpell = false, isCantrip: isCantripProp, livello, tipoDanno = '', cat = '' } = opzioni;
-  const n = String(nome || '').toLowerCase();
-  const clean = n.replace(/\s*\(.*$/, '').trim();
+  const { tipo = '', isCantrip: isCantripProp, livello, tipoDanno = '', scuola = '', cat = '' } = opzioni;
+  const { chiave, tema, isCantrip } = iconaPerIncantesimo(nome, {
+    tipo,
+    isCantrip: isCantripProp,
+    livello,
+    tipoDanno,
+    scuola,
+    cat,
+  });
 
-  // Dati da database se disponibili
-  const dbData = datiIncantesimo(nome) || datiIncantesimo(clean);
-
-  // 1. Determina se è Trucchetto (Livello 0) o Incantesimo di livello
-  let isCantrip = false;
-  if (isCantripProp !== undefined) {
-    isCantrip = !!isCantripProp;
-  } else if (livello !== undefined) {
-    isCantrip = Number(livello) === 0;
-  } else if (/trucchetto|cantrip|livello 0|lv 0|liv\. 0/i.test(tipo || cat || '')) {
-    isCantrip = true;
-  } else if (dbData && dbData.livello !== undefined) {
-    isCantrip = dbData.livello === 0;
-  } else if (/trucchetto|cantrip/i.test(n)) {
-    isCantrip = true;
-  }
-
-  // 2. Determina l'elemento o tipo di danno
-  const rawTipoDanno = String(tipoDanno || dbData?.tipoDanno || '').toLowerCase();
-  let elemento = 'arcano';
-
-  if (/cura|ferite|guarig|healing|heal|vitalit|riposo|second.*wind|ripresa.*fiato|imposizione.*mani|lay.*on.*hands|elisir.*vita|pozione.*guarig/i.test(n) || rawTipoDanno.includes('cura') || rawTipoDanno.includes('guarig')) {
-    elemento = 'cura';
-  } else if (/fuoco|fiamma|infuoc|combust|braci|fire|flame|igni|ardente/i.test(n) || rawTipoDanno.includes('fuoco') || rawTipoDanno.includes('fire')) {
-    elemento = 'fuoco';
-  } else if (/gelo|freddo|ghiaccio|neve|brina|frost|cold|ice|agathys/i.test(n) || rawTipoDanno.includes('freddo') || rawTipoDanno.includes('gelo') || rawTipoDanno.includes('cold')) {
-    elemento = 'freddo';
-  } else if (/fulmine|elettr|saetta|shock|lightning/i.test(n) || rawTipoDanno.includes('fulmine') || rawTipoDanno.includes('lightning')) {
-    elemento = 'fulmine';
-  } else if (/tuono|thunder|tonante|onda tonante/i.test(n) || rawTipoDanno.includes('tuono') || rawTipoDanno.includes('thunder')) {
-    elemento = 'tuono';
-  } else if (/acido|acid/i.test(n) || rawTipoDanno.includes('acido') || rawTipoDanno.includes('acid')) {
-    elemento = 'acido';
-  } else if (/veleno|poison|tossic/i.test(n) || rawTipoDanno.includes('veleno') || rawTipoDanno.includes('poison')) {
-    elemento = 'veleno';
-  } else if (/necrot|morte|tomba|death|decompos|morbid|hadar|rintocco|tocco gelido/i.test(n) || rawTipoDanno.includes('necrot')) {
-    elemento = 'necrotico';
-  } else if (/radios|radiant|luce|guida|sacr|sun|sole|aurora|divin|fiamma sacra/i.test(n) || rawTipoDanno.includes('radiante') || rawTipoDanno.includes('radioso')) {
-    elemento = 'radioso';
-  } else if (/forza|force|dardo.*incant|magic.*missile|spada spirit|deflagrazione|spade/i.test(n) || rawTipoDanno.includes('forza')) {
-    elemento = 'forza';
-  } else if (/psichic|psychic|mente|mental|beffa|sussurri|scheggia/i.test(n) || rawTipoDanno.includes('psichic')) {
-    elemento = 'psichico';
-  }
-
-  // 3. Seleziona icona differenziata: Trucchetto vs Incantesimo di livello
-  let chiave = 'arcano';
-  if (elemento === 'cura') {
-    chiave = 'cura';
-  } else if (isCantrip) {
-    if (elemento === 'fuoco') chiave = 'trucchettoFuoco';
-    else if (elemento === 'freddo') chiave = 'trucchettoGelo';
-    else if (elemento === 'fulmine') chiave = 'trucchettoFulmine';
-    else if (elemento === 'tuono') chiave = 'trucchettoTuono';
-    else if (elemento === 'acido') chiave = 'trucchettoVeleno';
-    else if (elemento === 'veleno') chiave = 'trucchettoVeleno';
-    else if (elemento === 'necrotico') chiave = 'trucchettoNecrotico';
-    else if (elemento === 'radioso') chiave = 'trucchettoRadioso';
-    else if (elemento === 'forza') chiave = 'trucchettoForza';
-    else if (elemento === 'psichico') chiave = 'trucchettoPsichico';
-    else chiave = 'trucchettoArcano';
-  } else {
-    // Incantesimo di livello (1° - 9°)
-    if (elemento === 'fuoco') chiave = 'incantesimoFuoco';
-    else if (elemento === 'freddo') chiave = 'incantesimoGelo';
-    else if (elemento === 'fulmine') chiave = 'incantesimoFulmine';
-    else if (elemento === 'tuono') chiave = 'incantesimoTuono';
-    else if (elemento === 'acido') chiave = 'incantesimoVeleno';
-    else if (elemento === 'veleno') chiave = 'incantesimoVeleno';
-    else if (elemento === 'necrotico') chiave = 'incantesimoNecrotico';
-    else if (elemento === 'radioso') chiave = 'incantesimoRadioso';
-    else if (elemento === 'forza') chiave = 'incantesimoForza';
-    else if (elemento === 'psichico') chiave = 'incantesimoPsichico';
-    else chiave = 'libro';
-  }
-
-  // 4. Stile cromatico in base all'elemento
-  let paletteKey = elemento;
-  if (elemento === 'arcano') {
-    paletteKey = isCantrip ? 'arcanoTrucchetto' : 'arcanoIncantesimo';
-  }
-  const stile = PALETTE_ELEMENTI[paletteKey] || PALETTE_ELEMENTI.base;
+  const stile = PALETTE_ELEMENTI[tema] || PALETTE_ELEMENTI.base;
 
   return {
     isCantrip,
-    elemento,
+    elemento: tema,
     chiave,
     colore: stile.color,
     bg: stile.bg,
@@ -511,10 +958,11 @@ export function determinaInfoMagica(nome = '', opzioni = {}) {
 /**
  * Seleziona la chiave dell'icona corretta per un attacco, incantesimo, potere o azione.
  * Segue la logica gerarchica:
- * 1. Cure / Guarigione / Ripristino PF (Cuore)
- * 2. Reazioni e Difese (Scudo)
- * 3. Elementi e Scuole Magiche (Fuoco, Gelo, Fulmine, Necrotico, Radioso, Veleno, Dardi)
- * 4. Categoria base (Trucchetti -> Scintilla Arcana, Incantesimi -> Grimorio, Tratti -> Stella/Emblema)
+ * 0. Pozioni e consumabili analoghi (Ampolla)
+ * 1. Incantesimi e trucchetti (mappa dati per-spell in `iconeIncantesimi.js`)
+ * 2. Cure / Guarigione non-magiche (Cuore)
+ * 3. Reazioni e Difese non-magiche (Scudo)
+ * 4. Tratti di Classe / Privilegi
  * 5. Armi e Attacchi marziali
  */
 export function getChiaveIcona(nome = '', tipo = '', isSpell = false, cat = '', opzioni = {}) {
@@ -527,21 +975,22 @@ export function getChiaveIcona(nome = '', tipo = '', isSpell = false, cat = '', 
     return 'pozione';
   }
 
-  // 1. Priorità Assoluta: Cure e Ripristino Vita -> Cuore
-  if (/cura|ferite|guarig|healing|heal|vitalit|riposo|second.*wind|ripresa.*fiato|imposizione.*mani|lay.*on.*hands|elisir.*vita|pozione.*guarig/i.test(n)) {
-    return 'cura';
-  }
-
-  // 2. Reazioni e difese
-  if (cat === 'Reazione' || c === 'reazione' || /scudo|parata|schivata|difesa|reazione|intercetta|protezione|bastione/i.test(n)) {
-    return 'scudo';
-  }
-
-  // 3. Spells (incantesimi o trucchetti) o elementi offensivi
+  // 1. Incantesimi e trucchetti: usa la mappa dati per-spell prima delle euristiche generiche
+  // (evita falsi positivi come "Colpo Accurato" che contiene "cura" o reazioni magiche tutte uguali).
   const isMagia = isSpell || /incantesimo|trucchetto|cantrip|magia/i.test(t) || /magia/i.test(c) || !!datiIncantesimo(nome);
   if (isMagia) {
     const infoM = determinaInfoMagica(nome, { tipo, isSpell: true, cat, ...opzioni });
     return infoM.chiave;
+  }
+
+  // 2. Cure e Ripristino Vita non-magiche -> Cuore
+  if (/cura|ferite|guarig|healing|heal|vitalit|riposo|second.*wind|ripresa.*fiato|imposizione.*mani|lay.*on.*hands|elisir.*vita|pozione.*guarig/i.test(n)) {
+    return 'cura';
+  }
+
+  // 3. Reazioni e difese non-magiche
+  if (cat === 'Reazione' || c === 'reazione' || /scudo|parata|schivata|difesa|reazione|intercetta|protezione|bastione/i.test(n)) {
+    return 'scudo';
   }
 
   // 4. Tratti di Classe / Privilegi
@@ -584,6 +1033,7 @@ export function IconaAzione({
   isCantrip: isCantripProp,
   livello,
   tipoDanno = '',
+  scuola = '',
   tipoFonte = '',
   cat = '',
   dimensione = DIMENSIONE_ICONA_SEZIONE,
@@ -592,11 +1042,20 @@ export function IconaAzione({
   style = {},
   className = '',
 }) {
-  // Se è un privilegio o potere Araldi / Debito / Patrono / Invocazione, usa il Glifo Runico (Occhio/Patto/Debito)
+  // Determina se è una pozione/consumabile (non va mai scambiata per incantesimo o arma)
+  const isPozione = !isSpell && (String(tipo || '').toLowerCase() === 'pozione' || ePozioneOConsumabile(nome, cat));
+  // Determina se è magia (incantesimo o trucchetto)
+  const isMagia = !isPozione && (isSpell || /incantesimo|trucchetto|cantrip|magia/i.test(tipo) || /magia/i.test(cat) || !!datiIncantesimo(nome));
+
+  // Poteri NON-incantesimo Araldi / Debito / Patrono / Invocazione: usa il Glifo Runico.
+  // Le spell della Lista ampliata Araldi usano invece la propria icona spell dedicata
+  // (con bordo/bagliore ambra Araldi) così non condividono tutte lo stesso occhio.
   if (
-    tipoFonte === 'araldi' ||
-    /debito|patrono|araldi|maschera|invocaz|supplica|patto|eldritch|fattucchiere|warlock|visione|occhio|lama.*iettatrice|maledizione/i.test(nome) ||
-    /patrono|warlock|invocaz/i.test(tipo)
+    !isMagia && (
+      tipoFonte === 'araldi' ||
+      /debito|patrono|araldi|maschera|invocaz|supplica|patto|eldritch|fattucchiere|warlock|visione|occhio|lama.*iettatrice|maledizione/i.test(nome) ||
+      /patrono|warlock|invocaz/i.test(tipo)
+    )
   ) {
     return (
       <IconaRunica
@@ -611,15 +1070,11 @@ export function IconaAzione({
     );
   }
 
-  // Determina se è una pozione/consumabile (non va mai scambiata per incantesimo o arma)
-  const isPozione = !isSpell && (String(tipo || '').toLowerCase() === 'pozione' || ePozioneOConsumabile(nome, cat));
-  // Determina se è magia (incantesimo o trucchetto)
-  const isMagia = !isPozione && (isSpell || /incantesimo|trucchetto|cantrip|magia/i.test(tipo) || /magia/i.test(cat) || !!datiIncantesimo(nome));
-
   let chiave = 'spadeIncrociate';
   let coloreIcona = 'var(--c-gold, #d4a017)';
   let bgBadge = 'rgba(212, 160, 23, 0.12)';
   let borderBadge = 'rgba(212, 160, 23, 0.35)';
+  let usaGlow = glow;
 
   if (isPozione) {
     chiave = 'pozione';
@@ -636,11 +1091,12 @@ export function IconaAzione({
       borderBadge = p.border;
     }
   } else if (isMagia) {
-    const infoM = determinaInfoMagica(nome, { tipo, isSpell: true, isCantrip: isCantripProp, livello, tipoDanno, cat });
+    const infoM = determinaInfoMagica(nome, { tipo, isSpell: true, isCantrip: isCantripProp, livello, tipoDanno, scuola, cat });
     chiave = infoM.chiave;
     coloreIcona = infoM.colore;
     bgBadge = infoM.bg;
-    borderBadge = infoM.border;
+    borderBadge = tipoFonte === 'araldi' ? 'rgba(255, 159, 26, 0.72)' : infoM.border;
+    if (tipoFonte === 'araldi') usaGlow = true;
   } else {
     chiave = getChiaveIcona(nome, tipo, false, cat, { tipoDanno });
     const rawTD = String(tipoDanno || '').toLowerCase();
@@ -718,7 +1174,7 @@ export function IconaAzione({
         borderRadius: 6,
         background: bgBadge,
         border: `1px solid ${borderBadge}`,
-        boxShadow: glow ? `0 0 8px ${borderBadge}` : '0 1px 3px rgba(0,0,0,0.25)',
+        boxShadow: usaGlow ? `0 0 8px ${borderBadge}` : '0 1px 3px rgba(0,0,0,0.25)',
         flexShrink: 0,
         verticalAlign: 'middle',
         ...style,

@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.9',
+    voci: {
+      it: [
+        'Icone delle spell più varie: un simbolo per effetto, preparati di Vaelion tutti distinti.',
+      ],
+      en: [
+        'More varied spell icons: one symbol per effect, all of Vaelion\u2019s prepared spells distinct.',
+      ],
+    },
+  },
+  {
     versione: '4.141.8',
     voci: {
       it: [

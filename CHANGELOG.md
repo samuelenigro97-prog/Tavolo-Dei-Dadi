@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.141.9] – 2026-12-21
+
+### Cambiato
+- **Icone delle spell più varie per effetto reale (327/327 incantesimi mappati)** (richiesta di Samuele: «riesci a fare icone più varie per le spell?»): introdotta la mappa dati centrale `ICONE_INCANTESIMI` in `src/data/iconeIncantesimi.js` con override per-spell per l'intero catalogo (`INCANTESIMI_DB`, 327/327 voci) e fallback per tipo di danno/cura e scuola di magia per eventuali incantesimi personalizzati, integrata in `src/ui/IconaFantasy.jsx` (`IconaAzione`, `determinaInfoMagica`, `getChiaveIcona`, lista preparati, trucchetti, catalogo, combattimento, reazioni e dettagli) e in `src/ui/CompendioModal.jsx`. Aggiunte 54 nuove icone SVG vettoriali nitide e relative palette cromatiche nello stesso linguaggio visivo dei micro-badge 22px dell'app.
+  - **Priorità 1**: tutti i **16 preparati di Vaelion**, i **4 trucchetti** e le **10 spell della Lista ampliata Araldi** hanno ora **30 icone completamente distinte** (evocazioni bestie = zampa, Evoca Creature Boschive = ali fatate, Metamorfosi = farfalla, Luminescenza = scintille, Dissolvi Magie = runa spezzata, Camminare nel Vento = vortice di vento, Scopri il Percorso = bussola, Libertà di Movimento = catene spezzate, Assorbire Elementi = scudo elementale, Passare Senza Tracce = orme furtive, Bacche Benefiche = grappolo di bacche, Ristorare Inferiore/Superiore = croce/calice sacro, Luce Diurna = sole pieno, Frusta di Spine = frusta spinata, Guida = stella polare, Morsa del Gelo = cristallo di ghiaccio, Randello Incantato = randello runico; le spell Araldi mantengono il bordo/bagliore ambra ma mostrano ciascuna la propria icona tematica invece dello stesso occhio).
+  - **Coerenza cure/danni**: tutte le spell di guarigione (`tipoDanno: "Guarigione"`) usano icone della famiglia Cuore (`ICONE_CUORE` in verde guarigione, distinte fra Parola Guaritrice, Cura Ferite di Massa, Cura Ferite, Guarigione, Rigenerazione, ecc.) e nessuna spell di danno usa il cuore (corretto anche il vecchio falso positivo su *Colpo Accurato*).
+  - **Test unitari**: aggiunta la suite permanente `test/icone-incantesimi.test.mjs` (unicità dei 16 preparati + 4 trucchetti + 10 Araldi, coerenza cuori/danni, copertura 327/327, integrità SVG e palette, alias e fallback).
+
 ## [4.141.8] – 2026-12-21
 
 ### Cambiato
