@@ -14,6 +14,8 @@ export const NOVITA = [
         'Livello di Vaelion corretto (Druido 11) e Punti Ferita massimi a 73; con l\u2019Underdark attivo la scheda resta in notte perenne anche dopo un riposo lungo.',
         'Nel catalogo incantesimi ora si aggiunge una spell toccando la sua icona (niente più tasto Aggiungi); il dettaglio mostra anche la riga Componenti quando la spell la prevede.',
         'Titolo «Poteri» grande come gli altri titoli di sezione, e simbolo dei compagni commutabile al tocco: zampa (animale) o persona (umanoide), salvato per ciascun compagno.',
+        'Via il tasto «Prep.» dalle magie già in lista: se una spell è caricata si vede dalla lista stessa; il tasto resta solo su quelle da preparare.',
+        'Randello Incantato è di nuovo un trucchetto fisso di Vaelion: non viene più rimosso al caricamento della scheda.',
       ],
       en: [
         'Cleaned up spell descriptions: removed leftover SRD/Foundry import fragments (such as stray duration words before Freedom of Movement and Magic Weapon) across 34 spells in the catalog.',
@@ -22,6 +24,8 @@ export const NOVITA = [
         'Vaelion\u2019s level fixed (Druid 11) and maximum Hit Points set to 73; with the Underdark preset active the sheet stays in perpetual night even after a long rest.',
         'In the spell catalogue you now add a spell by tapping its icon (no more Add button); the detail also shows a Components line when the spell has one.',
         'The «Powers» heading is now as large as the other section titles, and companion symbols switch on tap: paw (animal) or person (humanoid), saved per companion.',
+        'Removed the «Prep.» button from spells already in the list: a loaded spell is visible from the list itself; the button remains only on spells still to prepare.',
+        'Shillelagh is once again a fixed Vaelion cantrip: it is no longer removed when the sheet loads.',
       ],
     },
   },

@@ -293,7 +293,7 @@ test('VAELION_JSON: il modello nasce già con le cinque competenze decise da Sam
   assert.ok(Object.values(VAELION_JSON.abilita).every((v) => v === 0 || v === 1), 'nessuna stella (2) né maestria (3) nel modello');
 });
 
-test('Vaelion: Randello Incantato sparisce del tutto (trucchetto e attacco) e non torna', () => {
+test('Vaelion: Randello Incantato resta preparato e fisso (decisione Samuele 2026-12-21)', () => {
   // Scheda "vecchia" di Vaelion: trucchetto presente e preparato, attacco incantato salvato.
   const pg = personaggioBase({
     incantesimiLista: [
@@ -311,13 +311,18 @@ test('Vaelion: Randello Incantato sparisce del tutto (trucchetto e attacco) e no
   migrazioneRegoleVaelion(roster);
   autoIdratazionePersonaggioPredefinito(pg, 'pg-vaelion');
   const nomi = pg.incantesimiLista.map((i) => i.nome);
-  assert.ok(!nomi.some((n) => /randello incantato|shillelagh/i.test(n)), "il trucchetto non deve restare in lista");
+  // Revoca 2026-12-21 della rimozione forzata del 2026-12-18: Randello
+  // Incantato è preparato e non si può cambiare — resta in lista, da
+  // preparato, e resta anche l'attacco incantato salvato.
+  assert.ok(nomi.some((n) => /randello incantato/i.test(n)), 'il trucchetto deve restare in lista');
+  const randello = pg.incantesimiLista.find((i) => /randello incantato/i.test(i.nome));
+  assert.equal(randello.preparato, true, 'resta preparato');
   const trucchi = pg.incantesimiLista.filter((i) => i.livello === 0).map((i) => i.nome).sort();
-  assert.deepEqual(trucchi, ['Frusta di Spine', 'Guida', 'Morsa del Gelo']);
-  assert.ok(!pg.attacchi.some((a) => /randello incantato|shillelagh/i.test(a.nome)), "l'attacco incantato non deve restare");
-  assert.ok(pg.attacchi.some((a) => a.nome === 'Randello'), "l'attacco con l'arma resta (non e' l'incantesimo)");
-  // Secondo giro: l'idratazione non deve rimetterlo (regressione v4.140.5-10).
+  assert.deepEqual(trucchi, ['Frusta di Spine', 'Guida', 'Morsa del Gelo', 'Randello Incantato']);
+  assert.ok(pg.attacchi.some((a) => /randello incantato/i.test(a.nome)), "l'attacco incantato resta");
+  assert.ok(pg.attacchi.some((a) => a.nome === 'Randello'), "l'attacco con l'arma resta");
+  // Secondo giro: la migrazione non deve comunque toccarlo.
   autoIdratazionePersonaggioPredefinito(pg, 'pg-vaelion');
   migrazioneRegoleVaelion(roster);
-  assert.ok(!pg.incantesimiLista.some((i) => /randello incantato/i.test(i.nome)), 'non deve tornare ai giri successivi');
+  assert.ok(pg.incantesimiLista.some((i) => /randello incantato/i.test(i.nome) && i.preparato === true), 'resta preparato anche ai giri successivi');
 });

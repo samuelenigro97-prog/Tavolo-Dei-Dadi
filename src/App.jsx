@@ -15529,21 +15529,27 @@ export default function App() {
                           )}
                           {s.catalogo ? null : (
                             <>
-                              {classePreparata && s.livello >= 1 && (
+                              {/* v4.141.3 (richiesta Samuele): niente più tasto «Prep.» sulle spell
+                                  già preparate — si vede dalla lista stessa (riga piena tra i
+                                  preparati). Il tasto resta solo sulle righe NON preparate
+                                  («Prepara»/«Non prep.» nella sezione Da preparare). Lo stato
+                                  di preparazione non cambia: per togliere una spell dai
+                                  preparati restano l'icona cliccabile ed «Elimina». */}
+                              {classePreparata && s.livello >= 1 && s.preparato === false && (
                                 <button
                                   type="button"
                                   style={{
                                     ...styles.buttonRiga,
-                                    color: isRowInEccesso ? '#fff' : (s.preparato !== false ? C.goldDark : C.inkDim),
-                                    background: isRowInEccesso ? '#ef4444' : (s.preparato !== false ? 'rgba(201,162,39,0.12)' : 'transparent'),
-                                    borderColor: isRowInEccesso ? C.red : (s.preparato !== false ? C.goldDark : C.border),
+                                    color: isRowInEccesso ? '#fff' : C.inkDim,
+                                    background: isRowInEccesso ? '#ef4444' : 'transparent',
+                                    borderColor: isRowInEccesso ? C.red : C.border,
                                     boxShadow: isRowInEccesso ? '0 0 6px rgba(239,68,68,0.4)' : 'none',
                                   }}
-                                  title={s.preparato === false && preparatiPieni && !s.bonus ? t('spell.max_tooltip') : (s.preparato !== false ? t('spell.preparato_si') : t('spell.preparato_no'))}
-                                  disabled={s.preparato === false && preparatiPieni && !s.bonus}
+                                  title={preparatiPieni && !s.bonus ? t('spell.max_tooltip') : t('spell.preparato_no')}
+                                  disabled={preparatiPieni && !s.bonus}
                                   onClick={() => cambiaPreparazione(s)}
                                 >
-                                  {s.preparato !== false ? (lingua === 'en' ? 'Prep.' : 'Prep.') : (isRowUnpreparedMancante ? (lingua === 'en' ? 'Prepare' : 'Prepara') : (lingua === 'en' ? 'Not prep.' : 'Non prep.'))}
+                                  {isRowUnpreparedMancante ? (lingua === 'en' ? 'Prepare' : 'Prepara') : (lingua === 'en' ? 'Not prep.' : 'Non prep.')}
                                 </button>
                               )}
                               <button

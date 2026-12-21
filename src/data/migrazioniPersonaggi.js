@@ -161,16 +161,12 @@ export function migrazioneRegoleVaelion(roster) {
     if (Array.isArray(s.incantesimiLista)) {
       // Rimuovi 'Folata' se presente nei trucchetti di Vaelion (i canonici sono Frusta di Spine, Guida, Morsa del Gelo)
       s.incantesimiLista = s.incantesimiLista.filter((inc) => !(inc.livello === 0 && /^folata$/i.test(String(inc.nome || '').trim())));
-      // Randello Incantato DISATTIVATO per Vaelion (decisione di Samuele,
-      // ribadita 2026-12-18): non ha randello ne' bastone ferrato, quindi
-      // il trucchetto esce del tutto dalla sua lista — non preparabile,
-      // non lanciabile, non visibile tra trucchi e azioni — e con lui
-      // l'attacco incantato salvato. Forzatura a ogni caricamento, come
-      // competenze e preparati qui intorno.
-      s.incantesimiLista = s.incantesimiLista.filter((inc) => !/randello incantato|shillelagh/i.test(String(inc.nome || '')));
-      if (Array.isArray(s.attacchi)) {
-        s.attacchi = s.attacchi.filter((a) => !/randello incantato|shillelagh/i.test(a.nome || ''));
-      }
+      // Randello Incantato: la rimozione forzata decisa il 2026-12-18 è
+      // REVOCATA da Samuele il 2026-12-21 («Randello Incantato è preparato
+      // e non si può cambiare»): il trucchetto è parte fissa della scheda
+      // di Vaelion e NON va più tolto né dalla lista incantesimi né dagli
+      // attacchi salvati. Non toccare questa riga senza una sua nuova
+      // decisione esplicita.
       for (const inc of s.incantesimiLista) {
         if (typeof inc.note === 'string' && /lista ampliata araldi/i.test(inc.note)) {
           inc.note = 'Lista ampliata Araldi: 1 Segreto/liv (+1 Debito)';
@@ -406,18 +402,12 @@ export function autoIdratazionePersonaggioPredefinito(s, id) {
     if (s.addestramento && (!s.addestramento.armi || !s.addestramento.armi.includes('scimitarre')) && VAELION_JSON.addestramento) {
       s.addestramento = { ...s.addestramento, armi: VAELION_JSON.addestramento.armi };
     }
-    // Randello Incantato NON e' attivo per Vaelion (decisione di Samuele,
-    // 17/12/2026): non ha randello/bastone nell'inventario, quindi l'attacco
-    // salvato «Randello Incantato» (+9 con SAG) va tolto dalla scheda e NON
-    // deve piu' essere ripristinato in automatico a ogni caricamento (prima
-    // questa migrazione lo reimponeva). Dalla v4.140.11 esce del tutto
-    // anche il trucchetto dalla lista: non preparabile ne' lanciabile.
-    if (Array.isArray(s.attacchi)) {
-      s.attacchi = s.attacchi.filter((a) => !/randello incantato|shillelagh/i.test(a.nome || ''));
-    }
-    if (Array.isArray(s.incantesimiLista)) {
-      s.incantesimiLista = s.incantesimiLista.filter((x) => !/randello incantato|shillelagh/i.test(x.nome || ''));
-    }
+    // Randello Incantato: anche qui vale la revoca di Samuele del
+    // 2026-12-21 (vedi migrazioneRegoleVaelion): il trucchetto è
+    // preparato e fisso nella scheda di Vaelion — questa idratazione
+    // NON lo toglie più né dagli attacchi salvati né dalla lista
+    // incantesimi. Non reintrodurre filtri su questo nome senza una
+    // sua nuova decisione esplicita.
   } else if (/wendell/i.test(s.nome) || id === 'pg-wendell') {
     if (!s.note && WENDELL_JSON.note) s.note = WENDELL_JSON.note;
     if (!s.trattiCaratteriali && WENDELL_JSON.trattiCaratteriali) s.trattiCaratteriali = WENDELL_JSON.trattiCaratteriali;
