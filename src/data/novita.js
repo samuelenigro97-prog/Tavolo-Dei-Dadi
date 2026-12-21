@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.4',
+    voci: {
+      it: [
+        'Funghi dell\u2019Underdark un po\u2019 meno luminosi: il bagliore bioluminescente dello sfondo e stato attenuato (sia a riposo sia al picco del respiro lento), su richiesta di Samuele. Colori, posizioni e ritmo del respiro invariati; con «riduci movimento» il bagliore resta statico al nuovo livello base.',
+      ],
+      en: [
+        'Softer Underdark mushrooms: the bioluminescent glow of the backdrop has been toned down (both at rest and at the peak of the slow breathing cycle), at Samuele\u2019s request. Colours, positions and breathing rhythm unchanged; with reduced motion the glow stays static at the new base level.',
+      ],
+    },
+  },
+  {
     versione: '4.141.3',
     voci: {
       it: [

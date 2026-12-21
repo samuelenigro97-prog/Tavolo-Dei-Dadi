@@ -123,7 +123,8 @@ test('Underdark: bagliore respirante sui funghi dello sfondo e rispetto di prefe
   );
   for (const a of animazioniRidotte) {
     expect(a.name).toBe('none');
-    expect(a.opacity).toBeGreaterThan(0.5);
+    expect(a.opacity).toBeGreaterThan(0.3);
+    expect(a.opacity).toBeLessThan(0.5);
   }
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 

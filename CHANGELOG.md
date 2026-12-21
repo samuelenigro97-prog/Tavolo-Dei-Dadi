@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.141.4] – 2026-12-21
+
+### Cambiato
+- **Bagliore dei funghi Underdark attenuato** (feedback di Samuele sulla v4.141.3: «un po' meno luminosità nei funghi dello sfondo»): ridotta di circa un terzo l'intensità degli overlay radiali in `src/ui/stili.js` — opacità base da 0.58 a **0.38** e picco del respiro da 1 a **0.65** (gruppo riva: base 0.55 → **0.36**, picco 0.96 → **0.62**); con `prefers-reduced-motion` il bagliore statico segue il nuovo livello base (0.38). Invariati ciclo (16s / 18s / 20s sfalsati), colori, posizioni, blend screen e immagini di sfondo (non toccate). Aggiornata l'asserzione e2e sull'opacità statica in `e2e/underdark.spec.js`.
+
 ## [4.141.3] – 2026-12-21
 
 ### Corretto

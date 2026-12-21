@@ -3755,7 +3755,8 @@ tbody tr:hover, .riga-azione:hover {
    cengia/lago/riva. Restano dentro #ambient-bg-layer (z-index: -1), sempre
    dietro i pannelli della scheda. Livello base gia piu luminoso dello sfondo
    nudo; respiro lento (16s / 18s / 20s) che aumenta gradualmente e poi torna
-   stabile al livello base. Con prefers-reduced-motion (o animazioni statiche)
+   stabile al livello base. Intensita ridotta in v4.141.4 su richiesta di Samuele
+   («un po' meno luminosita»): base 0.38, picco 0.65 (riva 0.36/0.62). Con prefers-reduced-motion (o animazioni statiche)
    il bagliore resta statico al livello base. */
 .underdark-funghi-overlay {
   position: absolute;
@@ -3772,7 +3773,7 @@ tbody tr:hover, .riga-azione:hover {
   inset: 0;
   pointer-events: none;
   mix-blend-mode: screen;
-  opacity: 0.58;
+  opacity: 0.38;
   will-change: opacity;
 }
 .underdark-funghi-sx {
@@ -3811,19 +3812,19 @@ tbody tr:hover, .riga-azione:hover {
   animation: underdark-funghi-respiro-riva 20s cubic-bezier(0.37, 0, 0.63, 1) -11s infinite;
 }
 @keyframes underdark-funghi-respiro {
-  0%, 24% { opacity: 0.58; }
-  50% { opacity: 1; }
-  76%, 100% { opacity: 0.58; }
+  0%, 24% { opacity: 0.38; }
+  50% { opacity: 0.65; }
+  76%, 100% { opacity: 0.38; }
 }
 @keyframes underdark-funghi-respiro-riva {
-  0%, 26% { opacity: 0.55; }
-  52% { opacity: 0.96; }
-  78%, 100% { opacity: 0.55; }
+  0%, 26% { opacity: 0.36; }
+  52% { opacity: 0.62; }
+  78%, 100% { opacity: 0.36; }
 }
 @media (prefers-reduced-motion: reduce) {
   .underdark-funghi-gruppo {
     animation: none !important;
-    opacity: 0.58;
+    opacity: 0.38;
   }
 }
 
