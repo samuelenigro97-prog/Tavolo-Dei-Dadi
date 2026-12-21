@@ -182,36 +182,6 @@ export function AraldiPannello({ scheda, aggiorna, lingua = 'it', registra, onMo
         </Contatore>
       </div>
 
-      <div style={scatola} data-testid="araldi-progressione">
-        <div style={{ ...etichetta, color: coloreClasseTema, marginBottom: 4 }}>{en ? 'Debt progression' : 'Progressione del Debito'}</div>
-        {prossima ? (
-          <>
-            <div style={{ fontSize: 13, color: C.ink }}>
-              {en
-                ? <>Debt <strong>{valDebito}</strong> — next threshold: <strong>{prossima.soglia} · {prossima.nomeEn}</strong> ({prossima.effettoEn}) — <strong>{prossima.soglia - valDebito} to go</strong>.</>
-                : <>Debito <strong>{valDebito}</strong> — prossima soglia: <strong>{prossima.soglia} · {prossima.nome}</strong> ({prossima.effetto}) — <strong>mancano {prossima.soglia - valDebito}</strong>.</>}
-            </div>
-            <div style={{ fontSize: 12, color: C.inkDim, marginTop: 2 }}>
-              {en
-                ? 'Debt grows only by using the Heralds powers (see «How Debt grows»): each threshold reached unlocks its feature.'
-                : 'Il Debito sale solo usando i poteri degli Araldi (vedi «Come cresce il Debito»): a ogni soglia raggiunta si sblocca il suo privilegio.'}
-            </div>
-            <div
-              role="progressbar"
-              aria-valuemin={baseBarra}
-              aria-valuemax={prossima.soglia}
-              aria-valuenow={valDebito}
-              aria-label={en ? 'Progress to the next Debt threshold' : 'Avanzamento verso la prossima soglia del Debito'}
-              style={{ height: 8, borderRadius: 4, background: C.border, overflow: 'hidden', marginTop: 6 }}
-            >
-              <div style={{ width: `${percentuale}%`, height: '100%', background: 'linear-gradient(90deg, #ff9f1a, #ff6b35)', boxShadow: '0 0 6px rgba(255, 159, 26, 0.45)', transition: 'width 0.25s ease' }} />
-            </div>
-          </>
-        ) : (
-          <div style={{ fontSize: 13, color: C.ink }}>{en ? `Debt ${valDebito} — all thresholds reached.` : `Debito ${valDebito} — tutte le soglie raggiunte.`}</div>
-        )}
-      </div>
-
       <div style={scatola}>
         <div style={{ ...etichetta, color: coloreClasseTema, marginBottom: 6 }}>{en ? 'Debt thresholds' : 'Soglie del Debito'}</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -260,21 +230,6 @@ export function AraldiPannello({ scheda, aggiorna, lingua = 'it', registra, onMo
                       ✓ {badgeSezione}
                     </span>
                   )}
-                  {eProssima && !raggiunta && (
-                    <span style={{
-                      marginLeft: 6,
-                      fontSize: 10,
-                      fontWeight: 700,
-                      padding: '2px 6px',
-                      borderRadius: 4,
-                      background: 'transparent',
-                      color: '#ff9f1a',
-                      border: '1px dashed rgba(255, 159, 26, 0.7)',
-                      whiteSpace: 'nowrap',
-                    }}>
-                      {en ? `Next · ${s.soglia - valDebito} to go` : `Prossima · mancano ${s.soglia - valDebito}`}
-                    </span>
-                  )}
                 </span>
               </div>
             );
@@ -282,14 +237,23 @@ export function AraldiPannello({ scheda, aggiorna, lingua = 'it', registra, onMo
         </div>
       </div>
 
+      <div className="araldi-duo">
       <div style={scatola} data-testid="araldi-come-cresce">
         <div style={{ ...etichetta, color: coloreClasseTema, marginBottom: 6 }}>{en ? 'How Debt grows' : 'Come cresce il Debito'}</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 12 }}>
-          <div>• <strong>{en ? 'Enchant with secrets' : 'Incantare con i segreti'}</strong> — {en ? 'cast a spell from the expanded list paying Secrets (1 per spell level)' : 'lanci una spell della lista ampliata pagando Segreti (1 per livello della spell)'}: <strong>+1 {en ? 'Debt per cast' : 'Debito a lancio'}</strong></div>
           {Object.entries(DEBITO_PER_USO).map(([nome, n]) => (
-            <div key={nome}>• <strong>{nome}</strong> — {en ? 'each use' : 'ogni uso'}: <strong>+{n} {en ? 'Debt' : 'Debito'}</strong></div>
+            <button
+              key={nome}
+              type="button"
+              className="araldi-voce-debito"
+              data-testid={`araldi-debito-${nome}`}
+              onClick={() => applica([{ nome: 'Debito', delta: n }], nome, en ? `Used: +${n} Debt` : `Usato: +${n} Debito`)}
+              title={en ? `Click: record one use (+${n} Debt)` : `Clic: registra un uso (+${n} Debito)`}
+            >
+              • <strong>{nome}</strong> — {en ? 'each use' : 'ogni uso'}: <strong>+{n} {en ? 'Debt' : 'Debito'}</strong>
+            </button>
           ))}
-          <div style={{ color: C.inkDim }}>{en ? 'No Debt from Open, Lever, Market or Myrdhal: the handbook assigns them none.' : 'Nessun Debito da Aprire, Leva, Mercato o Myrdhal: il manuale non ne assegna.'}</div>
+          <div style={{ color: C.inkDim, padding: '2px 0' }}>{en ? 'No Debt from Open, Lever, Market or Myrdhal: the handbook assigns them none.' : 'Nessun Debito da Aprire, Leva, Mercato o Myrdhal: il manuale non ne assegna.'}</div>
         </div>
       </div>
 
@@ -341,7 +305,7 @@ export function AraldiPannello({ scheda, aggiorna, lingua = 'it', registra, onMo
           </button>
           {spesa(1, en ? 'Secret for Myrdhal' : 'Segreto per Myrdhal', en ? 'Put 1 Secret into the group pool to summon Myrdhal (10 in total).' : 'Metti 1 Segreto nel fondo comune del gruppo per evocare Myrdhal (10 in tutto).')}
           <span style={{ ...styles.detail, fontSize: 11 }} data-testid="myrdhal-gruppo">
-            {en ? 'Myrdhal costs 10 Secrets: the group can pool them.' : 'Myrdhal costa 10 Segreti: si possono mettere in comune nel gruppo.'}
+            {en ? 'The group can pool them.' : 'Si possono mettere in comune nel gruppo.'}
           </span>
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
@@ -367,9 +331,7 @@ export function AraldiPannello({ scheda, aggiorna, lingua = 'it', registra, onMo
           </button>
         </div>
         <div style={{ fontSize: 12, color: C.inkDim, marginTop: 6 }} data-testid="araldi-anteprima-incanto">
-          {prossima
-            ? (en ? `Debt after the cast: ${valDebito + 1} of ${prossima.soglia} for ${prossima.nomeEn}` : `Debito dopo il lancio: ${valDebito + 1} su ${prossima.soglia} per ${prossima.nome}`)
-            : (en ? `Debt after the cast: ${valDebito + 1} (all thresholds reached)` : `Debito dopo il lancio: ${valDebito + 1} (tutte le soglie raggiunte)`)}
+          {en ? `Debt after the cast: ${valDebito + 1}` : `Debito dopo il lancio: ${valDebito + 1}`}
         </div>
         {mancantiIncanti.length > 0 && (
           <div style={{ marginTop: 8 }}>
@@ -391,6 +353,7 @@ export function AraldiPannello({ scheda, aggiorna, lingua = 'it', registra, onMo
               : 'Nessun Segreto: li ottieni con Inquisire (Cervello), uccidendo con Trasferire Empatico o dal DM.'}
           </p>
         )}
+      </div>
       </div>
 
       {privilegi.length > 0 && (

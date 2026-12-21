@@ -72,28 +72,32 @@ test.describe('Inventario', () => {
   test('un oggetto senza contenitore/effetto/utilizzi attivi mostra solo "⋯" e cestino, non 4 icone', async ({ page }) => {
     const riga = page.locator('tr.inventario-riga').filter({ hasText: 'Antitossina' });
     await expect(riga.getByRole('button', { name: '⋯' })).toBeVisible();
-    const contenitore = riga.getByTitle('Inserisci sotto-oggetti (rendi contenitore)');
-    const effetti = riga.getByTitle('Configura gli effetti dell’oggetto');
+    // Il gestore tooltip dell'app sposta title in data-app-tooltip mentre il
+    // puntatore è sopra il tasto: il selettore accetta entrambi gli attributi.
+    const contenitore = riga.locator('[title="Inserisci sotto-oggetti (rendi contenitore)"], [data-app-tooltip="Inserisci sotto-oggetti (rendi contenitore)"]');
+    const effetti = riga.locator('[title="Configura gli effetti dell’oggetto"], [data-app-tooltip="Configura gli effetti dell’oggetto"]');
     await expect(contenitore).toHaveCount(0);
     await expect(effetti).toHaveCount(0);
 
     await riga.getByRole('button', { name: '⋯' }).click();
     await expect(contenitore).toBeVisible();
     await expect(effetti).toBeVisible();
-    await expect(riga.getByTitle('Elimina')).toBeVisible();
+    await expect(riga.locator('[title="Elimina"], [data-app-tooltip="Elimina"]')).toBeVisible();
   });
 
   test('anche un oggetto con un effetto attivo apre e chiude le icone dal "⋯" (v4.98.0)', async ({ page }) => {
     const riga = page.locator('tr.inventario-riga').filter({ hasText: 'Perla del Potere' });
     const altro = riga.getByRole('button', { name: '⋯' });
     await expect(altro).toBeVisible();
-    const contenitore = riga.getByTitle('Inserisci sotto-oggetti (rendi contenitore)');
-    const effetti = riga.getByTitle('Configura gli effetti dell’oggetto');
+    // Il gestore tooltip dell'app sposta title in data-app-tooltip mentre il
+    // puntatore è sopra il tasto: il selettore accetta entrambi gli attributi.
+    const contenitore = riga.locator('[title="Inserisci sotto-oggetti (rendi contenitore)"], [data-app-tooltip="Inserisci sotto-oggetti (rendi contenitore)"]');
+    const effetti = riga.locator('[title="Configura gli effetti dell’oggetto"], [data-app-tooltip="Configura gli effetti dell’oggetto"]');
     await expect(contenitore).toHaveCount(0);
     await altro.click();
     await expect(contenitore).toBeVisible();
     await expect(effetti).toBeVisible();
-    await expect(riga.getByTitle('Elimina')).toBeVisible();
+    await expect(riga.locator('[title="Elimina"], [data-app-tooltip="Elimina"]')).toBeVisible();
     await altro.click();
     await expect(contenitore).toHaveCount(0);
   });

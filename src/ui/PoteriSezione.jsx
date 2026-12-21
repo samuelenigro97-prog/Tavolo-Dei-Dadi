@@ -551,7 +551,16 @@ export function SezionePoteri({ scheda, aggiorna, lingua = 'it', manualiAttivi =
   return (
     <div style={{ background: C.panelLight, border: `1px solid ${C.border}`, borderRadius: 8, padding: '10px 12px' }}>
       <div className="poteri-intestazione" style={{ display: 'grid', gridTemplateColumns: 'minmax(28px, 1fr) auto minmax(28px, 1fr)', alignItems: 'center', columnGap: 6, marginBottom: chiusa ? 0 : 8 }}>
-        <div />
+        <button
+          type="button"
+          data-testid="poteri-freccia"
+          aria-expanded={!chiusa}
+          aria-label={chiusa ? (lingua === 'en' ? 'Expand the Powers' : 'Espandi i Poteri') : (lingua === 'en' ? 'Collapse the Powers' : 'Rimpicciolisci i Poteri')}
+          onClick={alternaChiusa}
+          style={{ justifySelf: 'start', background: 'transparent', border: 0, padding: '2px 4px', cursor: 'pointer', color: C.inkDim, fontSize: 11, lineHeight: 1 }}
+        >
+          <span aria-hidden>{chiusa ? '▸' : '▾'}</span>
+        </button>
         <div
           role="button"
           data-testid="poteri-titolo"
@@ -559,27 +568,25 @@ export function SezionePoteri({ scheda, aggiorna, lingua = 'it', manualiAttivi =
           aria-expanded={!chiusa}
           onClick={alternaChiusa}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternaChiusa(); } }}
-          style={{ ...styles.titoloSottosezione, color: C.goldDark, cursor: 'pointer', userSelect: 'none' }}
+          style={{ cursor: 'pointer', userSelect: 'none', textAlign: 'center' }}
           title={chiusa
             ? (lingua === 'en' ? 'Click to expand the Powers' : 'Clicca per espandere i Poteri')
             : (lingua === 'en' ? 'Click to collapse the Powers. For rules invented at the table (not in the official books): pacts, blessings, curses, magic items with custom effects...' : 'Clicca per rimpicciolire i Poteri. Per le regole inventate al tavolo (non nei manuali ufficiali): patti, benedizioni, maledizioni, oggetti magici con effetti custom...')}
         >
-          <span aria-hidden style={{ fontSize: 10, marginRight: 4 }}>{chiusa ? '▸' : '▾'}</span>
-          {lingua === 'en' ? 'Powers' : 'Poteri'} <span style={{ textTransform: 'none', fontWeight: 500, letterSpacing: 'normal', color: C.inkDim, fontSize: 11 }}>({lingua === 'en' ? 'homebrew rules' : 'regole homebrew'})</span>
+          <span className="sezione-titolo-testo">{lingua === 'en' ? 'Powers' : 'Poteri'}</span>{' '}
+          <span style={{ fontWeight: 500, color: C.inkDim, fontSize: 11 }}>({lingua === 'en' ? 'homebrew rules' : 'regole homebrew'})</span>
           {chiusa && poteri.length > 0 && <span style={{ fontWeight: 500, color: C.inkDim, fontSize: 11 }}> · {poteri.length}</span>}
         </div>
-        {chiusa ? <div /> : (
-          <div style={{ display: 'flex', gap: 6, justifySelf: 'end' }}>
-            {modelliDisponibili.length > 0 && (
-              <button type="button" style={{ ...styles.buttonMini, borderStyle: 'dashed' }} onClick={() => setMostraModelli((v) => !v)} aria-expanded={mostraModelli}>
-                {lingua === 'en' ? 'From template' : 'Da modello'}
-              </button>
-            )}
-            <button type="button" style={{ ...styles.buttonMini, borderStyle: 'dashed' }} onClick={aggiungiPotere}>
-              {lingua === 'en' ? 'Add power' : 'Aggiungi potere'}
+        <div style={{ display: 'flex', gap: 6, justifySelf: 'end' }}>
+          {modelliDisponibili.length > 0 && (
+            <button type="button" style={{ ...styles.buttonMini, borderStyle: 'dashed' }} onClick={() => setMostraModelli((v) => !v)} aria-expanded={mostraModelli}>
+              {lingua === 'en' ? 'From template' : 'Da modello'}
             </button>
-          </div>
-        )}
+          )}
+          <button type="button" style={{ ...styles.buttonMini, borderStyle: 'dashed' }} onClick={aggiungiPotere}>
+            {lingua === 'en' ? 'Add power' : 'Aggiungi potere'}
+          </button>
+        </div>
       </div>
 
       {!chiusa && mostraModelli && (

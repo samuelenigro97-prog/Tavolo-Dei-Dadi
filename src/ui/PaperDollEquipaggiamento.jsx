@@ -218,6 +218,7 @@ export function PaperDollEquipaggiamento({
   nomeSenzaCa,
   traduciDato,
   spiegaIncantesimo,
+  sottoContenuto = null,
 }) {
   const [slotSelezionato, setSlotSelezionato] = useState(null);
   const isEn = lingua === 'en';
@@ -238,7 +239,7 @@ export function PaperDollEquipaggiamento({
   const occupatiCount = SLOT_CORPO.reduce((acc, s) => acc + (perSlot[s.id] ? 1 : 0), 0);
   const qFiltro = String(filtroTesto || '').trim().toLowerCase();
 
-  const renderSlot = (slotDef) => {
+  const renderSlot = (slotDef, stileCella) => {
     const o = perSlot[slotDef.id] || null;
     const labelSlot = isEn ? slotDef.en : slotDef.it;
     const selezionato = slotSelezionato === slotDef.id;
@@ -254,6 +255,7 @@ export function PaperDollEquipaggiamento({
           aria-expanded={selezionato}
           aria-label={`${labelSlot}: ${tr('vuoto', 'empty')}`}
           className={`paperdoll-slot vuoto${selezionato ? ' selezionato' : ''}${compatibiliInZaino.length > 0 ? ' disponibile' : ''}`}
+          style={stileCella}
           onClick={() => setSlotSelezionato((prev) => (prev === slotDef.id ? null : slotDef.id))}
           title={
             compatibiliInZaino.length > 0
@@ -290,6 +292,7 @@ export function PaperDollEquipaggiamento({
         data-testid={`paperdoll-slot-${slotDef.id}`}
         data-slot-stato="pieno"
         className={`paperdoll-slot pieno${eMagico ? ' magico' : ''}${selezionato ? ' selezionato' : ''}${matchRicerca ? ' evidenziato' : ''}`}
+        style={stileCella}
       >
         <button
           type="button"
@@ -361,22 +364,18 @@ export function PaperDollEquipaggiamento({
 
       {/* Griglia Paper Doll stile BG3: 5 slot sinistra | Manichino generico | 5 slot destra */}
       <div className="paperdoll-griglia">
-        <div className="paperdoll-colonna paperdoll-colonna-sx">
-          {slotSinistra.map(renderSlot)}
-        </div>
+        {slotSinistra.map((s, i) => renderSlot(s, { gridColumn: 1, gridRow: i + 1 }))}
 
-        <div className="paperdoll-centro">
+        <div className="paperdoll-centro" style={{ gridColumn: 2, gridRow: '1 / -1' }}>
           <ManichinoGenerico />
         </div>
 
-        <div className="paperdoll-colonna paperdoll-colonna-dx">
-          {slotDestra.map(renderSlot)}
-        </div>
+        {slotDestra.map((s, i) => renderSlot(s, { gridColumn: 3, gridRow: i + 1 }))}
       </div>
 
       {/* Fascia inferiore: Mano principale, Mano secondaria, A distanza */}
       <div className="paperdoll-mani">
-        {slotMani.map(renderSlot)}
+        {slotMani.map((s) => renderSlot(s))}
       </div>
 
       {/* Pannello dettaglio / selezione rapida per lo slot toccato */}
@@ -634,6 +633,8 @@ export function PaperDollEquipaggiamento({
           )}
         </div>
       )}
+
+      {sottoContenuto}
     </div>
   );
 }

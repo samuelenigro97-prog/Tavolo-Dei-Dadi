@@ -3825,7 +3825,6 @@ export default function App() {
   const [mostraModalRitrattoBestia, setMostraModalRitrattoBestia] = useState(false);
   const [urlRitrattoBestiaInput, setUrlRitrattoBestiaInput] = useState('');
   const [tabTrasformazione, setTabTrasformazione] = useState(null); // null (popup chiuso) | 'animale' | 'metamorfosi'
-  const [azioniAltreAperte, setAzioniAltreAperte] = useState(false); // pannello "Altre opzioni" (Tattiche/Copertura/Poteri) nella sezione Azioni
   const [mostraModalAggiungiCompagno, setMostraModalAggiungiCompagno] = useState(false);
   const [filtroCompagnoCat, setFiltroCompagnoCat] = useState('tutti');
   const [cercaCompagnoText, setCercaCompagnoText] = useState('');
@@ -8005,6 +8004,56 @@ export default function App() {
     setMostraNotifiche((v) => !v);
   }
 
+  // Sfondi a layer (v4.141.13): parallasse leggero. Mouse (solo puntatore
+  // fine) e scroll scrivono le variabili CSS --par-mx/--par-my/--par-sy; i
+  // layer in stili.js le usano nei transform con ampiezze diverse per
+  // profondita'. Loop rAF solo mentre il puntatore si muove (si ferma a
+  // valori assestati); a tab nascosta le animazioni vanno in pausa via
+  // data-pagina-nascosta. Spento con animazioni statiche o reduced motion.
+  useEffect(() => {
+    const root = document.documentElement;
+    const fermo = () => root.dataset.animazioni === 'statico'
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, attivo = false, ultimoTs = 0;
+    const fine = window.matchMedia('(pointer: fine)').matches;
+    const avvia = () => { if (!attivo) { attivo = true; ultimoTs = 0; raf = requestAnimationFrame(loop); } };
+    const loop = (ts) => {
+      if (fermo()) { tx = 0; ty = 0; }
+      // Smorzamento esponenziale sul tempo (non sui frame): converge in
+      // ~150ms anche su macchine lente, resta morbido a 60fps.
+      const dt = ultimoTs ? Math.min(ts - ultimoTs, 100) : 16;
+      ultimoTs = ts;
+      const k = Math.min(1, dt / 110);
+      cx += (tx - cx) * k;
+      cy += (ty - cy) * k;
+      root.style.setProperty('--par-mx', `${(cx * 10).toFixed(2)}px`);
+      root.style.setProperty('--par-my', `${(cy * 7).toFixed(2)}px`);
+      if (Math.abs(tx - cx) > 0.0005 || Math.abs(ty - cy) > 0.0005) {
+        raf = requestAnimationFrame(loop);
+      } else { attivo = false; }
+    };
+    const onMouse = (e) => {
+      tx = (e.clientX / window.innerWidth - 0.5) * 2;
+      ty = (e.clientY / window.innerHeight - 0.5) * 2;
+      avvia();
+    };
+    const onScroll = () => {
+      root.style.setProperty('--par-sy', `${Math.min(window.scrollY * 0.02, 14).toFixed(1)}px`);
+    };
+    const onVis = () => { root.dataset.paginaNascosta = document.hidden ? 'si' : ''; };
+    if (fine) window.addEventListener('mousemove', onMouse, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('visibilitychange', onVis);
+    onScroll();
+    onVis();
+    return () => {
+      cancelAnimationFrame(raf);
+      if (fine) window.removeEventListener('mousemove', onMouse);
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
+
   return (
     <div className="app-shell" style={styles.app}>
       <div
@@ -8020,9 +8069,23 @@ export default function App() {
           </div>
         )}
       </div>
+      {(PRESET_COLORI.find((p) => p.id === presetColori) || PRESET_COLORI[0]).sfondo && (
+        <div className="sfondo-glow" aria-hidden="true" style={{ background: (PRESET_COLORI.find((p) => p.id === presetColori) || PRESET_COLORI[0]).sfondo }} />
+      )}
       {presetColori === 'hellfire' && <div className="hellfire-braci" aria-hidden="true" />}
+      {presetColori === 'hellfire' && <div className="hellfire-braci hellfire-braci-vicine" aria-hidden="true" />}
       
-      {PARTICELLE_AMBIENTAZIONI[presetColori] && <div className={`sfondo-particelle particelle-${PARTICELLE_AMBIENTAZIONI[presetColori]}`} aria-hidden="true" />}
+      {PARTICELLE_AMBIENTAZIONI[presetColori] && (
+        <div className="sfondo-particelle" aria-hidden="true">
+          <div className={`particelle-interno particelle-${PARTICELLE_AMBIENTAZIONI[presetColori]}`} />
+        </div>
+      )}
+      {PARTICELLE_AMBIENTAZIONI[presetColori] && (
+        <div className="sfondo-particelle particelle-vicine" aria-hidden="true">
+          <div className={`particelle-interno particelle-${PARTICELLE_AMBIENTAZIONI[presetColori]}`} />
+        </div>
+      )}
+      <div className="sfondo-vignetta" aria-hidden="true" />
       <style>{GLOBAL_CSS}</style>
 
 
@@ -11071,7 +11134,7 @@ export default function App() {
               {/* Tier 1: Anagrafica & Punti Ferita */}
               <div className="pm-tier-1">
                 {/* Riga 1 — Anagrafica (con Nome PG in cima) */}
-              <div className="pm-anagrafica">
+              <div className="pm-anagrafica pm-anagrafica-pannello">
                 {/* Barra selettore personaggio (v4.139.0): un'unica barra in
                     testa alla scheda — medaglione con l'emblema di classe
                     (dal v4.140.7 senza la scritta della classe: si legge nei
@@ -12880,11 +12943,6 @@ export default function App() {
                   }
                 };
 
-                const azioniAvanzateAttive = turno.interazioneUsata
-                  || turno.tatticaAttiva
-                  || (scheda.copertura && scheda.copertura !== 'nessuna')
-                  || scheda.applicaFurtivo || scheda.inIra || scheda.smiteAttivo || scheda.ispirazioneEroica;
-
                 return (
                   <div
                     style={{
@@ -12990,8 +13048,11 @@ export default function App() {
                       </button>
                     </div>
 
-                    {/* Riga Movimento Residuo (sempre visibile) */}
-                    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, background: C.panel, padding: '6px 10px', borderRadius: 8, border: `1px solid ${C.border}` }}>
+                    {/* Riga unica Azioni (v4.141.13): Movimento, tattiche e
+                        Copertura affiancati in un solo contenitore — niente
+                        piu' pannello «Altre opzioni» da espandere. */}
+                    <div className="azioni-riga-unica">
+                    <div className="azioni-gruppo" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
                       <span style={{ fontSize: 12, fontWeight: 700, color: C.ink }}>
                         {lingua === 'en' ? 'Move:' : 'Movimento:'}{' '}
                         <strong style={{ color: turno.movimentoRimanente > 0 ? C.green : C.red, fontSize: 13 }}>
@@ -13029,29 +13090,8 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Interruttore "Altre opzioni": Interazione Oggetto, Tattiche, Copertura, Poteri di Classe */}
-                    <div role="button" tabIndex={0}
-                      onClick={() => setAzioniAltreAperte((v) => !v)}
-                      style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', userSelect: 'none', padding: '2px 2px' }}
-                      title={azioniAltreAperte
-                        ? (lingua === 'en' ? 'Click to collapse' : 'Clicca per comprimere')
-                        : (lingua === 'en' ? 'Click to expand' : 'Clicca per espandere')}
-                    >
-                      <span style={{ color: C.goldDark, fontSize: 12, fontWeight: 800 }}>{azioniAltreAperte ? '▾' : '▸'}</span>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: C.inkDim }}>
-                        {lingua === 'en' ? 'More options (Tactics, Cover, Class Powers)' : 'Altre opzioni (Tattiche, Copertura, Poteri)'}
-                      </span>
-                      {azioniAvanzateAttive && !azioniAltreAperte && (
-                        <span style={{ fontSize: 11, fontWeight: 700, color: C.goldDark, background: 'rgba(201,162,39,0.18)', border: `1px solid ${C.gold}`, borderRadius: 999, padding: '1px 7px' }}>
-                          {lingua === 'en' ? 'active' : 'attive'}
-                        </span>
-                      )}
-                    </div>
-
-                    {azioniAltreAperte && (
-                      <>
                         {/* Riga Interazione Oggetto & Tattiche Rapide 5e */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', background: C.panel, padding: '6px 10px', borderRadius: 8, border: `1px solid ${C.border}` }}>
+                        <div className="azioni-gruppo" style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
                           <button
                             type="button"
                             onClick={() => setTurno({ interazione: !turno.interazioneUsata })}
@@ -13132,7 +13172,7 @@ export default function App() {
                         </div>
 
                         {/* Riga Copertura & Difesa Tattica 5e */}
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, background: C.panel, padding: '6px 10px', borderRadius: 8, border: `1px solid ${C.border}` }}>
+                        <div className="azioni-gruppo" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                             <strong style={{ fontSize: 11, color: C.ink }}>
                               {lingua === 'en' ? 'Cover:' : 'Copertura:'}
@@ -13175,6 +13215,8 @@ export default function App() {
                             })}
                           </div>
                         </div>
+                    </div>
+
                         {/* Riga Meccaniche di Classe Speciali (Furtivo, Ira, Smite, Ispirazione) */}
                         {(() => {
                           const furtivo = calcolaAttaccoFurtivo(scheda);
@@ -13363,8 +13405,6 @@ export default function App() {
                             </div>
                           );
                         })()}
-                      </>
-                    )}
                   </div>
                 );
               })()}
@@ -16751,7 +16791,8 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Schede Compagni Attivi */}
+                    {/* Schede Compagni Attivi + Catalogo affiancati (v4.141.13) */}
+                    <div className={alleati.length > 0 ? 'compagni-layout' : undefined}>
                     {alleati.length > 0 && (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                         {alleati.map((all, idx) => {
@@ -17102,12 +17143,12 @@ export default function App() {
                     {(() => {
                       const creatureRapide = ottieniCreatureRapide(scheda, manualiAttivi);
                       return (
-                        <div style={{ marginTop: 4 }}>
+                        <div>
                           <div style={{ fontSize: 12, fontWeight: 700, color: C.goldDark, marginBottom: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <span>{lingua === 'en' ? 'Bestiary and summons catalog' : 'Catalogo di bestie ed evocazioni'}</span>
                             <span style={{ fontSize: 11, color: C.inkDim, fontWeight: 400 }}>{creatureRapide.length} creature</span>
                           </div>
-                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 6 }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 6 }}>
                             {creatureRapide.map((c) => (
                               <div role="button" tabIndex={0}
                                 key={c.nome}
@@ -17137,6 +17178,7 @@ export default function App() {
                         </div>
                       );
                     })()}
+                    </div>
                   </div>
                 );
               })()}
@@ -17376,6 +17418,88 @@ export default function App() {
                   const base = completaUtilizziOggetto({ id: `inv-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`, nome: nome || '', qta: 1, peso: 0, equip: false, categoria: '' });
                   aggiorna({ inventario: [...inv, { ...base, peso: pesoStimato(base.nome) }] });
                 };
+                // Monete sotto l'Equipaggiamento (v4.141.13): il box vive nella
+                // colonna destra, sotto la paper doll (prop sottoContenuto).
+                // La vecchia riga in basso con la sezione «Oggetti magici
+                // sintonizzati» non esiste piu': la sezione e' stata rimossa
+                // (gli oggetti in sintonia sono gia' segnati in azzurro nelle
+                // righe e negli slot) e le Monete stanno qui.
+                const nodoMonete = (
+                  <div data-testid="monete-sotto-equip" style={{ background: C.panelLight, padding: '12px 14px', borderRadius: 8, border: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', marginTop: 12 }}>
+                    <div style={{ ...styles.titoloSottosezione, marginBottom: 8 }}>{t('monete.titolo')}</div>
+                    {(() => {
+                      const d = scheda.denari || {};
+                      const numMonete = (d.mr || 0) + (d.ma || 0) + (d.me || 0) + (d.mo || 0) + (d.mp || 0);
+                      const pesoMonete = numMonete * 0.01; // 50 monete = 0.5 kg (0.01 kg a moneta)
+                      return (
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 10, minWidth: 0, flexWrap: 'wrap' }}>
+                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                            <button
+                              style={{
+                                ...styles.buttonMini,
+                                fontSize: 11,
+                                padding: '3px 8px',
+                                borderRadius: 6,
+                                color: C.goldDark,
+                                borderColor: C.goldDark,
+                                background: 'rgba(201,162,39,0.08)',
+                                fontWeight: 600,
+                                whiteSpace: 'nowrap',
+                                cursor: 'pointer',
+                              }}
+                              title={t('monete.converti_tip')}
+                              onClick={() => {
+                                const mr = d.mr || 0;
+                                const ma = d.ma || 0;
+                                const addMo = Math.floor(mr / 100) + Math.floor(ma / 10);
+                                if (addMo > 0) aggiorna({ denari: { ...d, mr: mr % 100, ma: ma % 10, mo: (d.mo || 0) + addMo } });
+                                else alert(t('monete.insufficienti'));
+                              }}
+                            >{t('monete.converti')}</button>
+                            <button
+                              style={{
+                                ...styles.buttonMini,
+                                fontSize: 11,
+                                padding: '3px 8px',
+                                borderRadius: 6,
+                                color: C.goldDark,
+                                borderColor: C.goldDark,
+                                background: 'rgba(201,162,39,0.08)',
+                                fontWeight: 600,
+                                whiteSpace: 'nowrap',
+                                cursor: 'pointer',
+                              }}
+                              title={t('monete.converti_mp_tip')}
+                              onClick={() => {
+                                const mo = d.mo || 0;
+                                const addMp = Math.floor(mo / 10);
+                                if (addMp > 0) {
+                                  aggiorna({ denari: { ...d, mo: mo % 10, mp: (d.mp || 0) + addMp } });
+                                } else {
+                                  alert(lingua === 'en' ? 'Not enough GP (minimum 10 GP needed for 1 PP).' : 'Servono almeno 10 MO per ottenere 1 MP.');
+                                }
+                              }}
+                            >{t('monete.converti_mp')}</button>
+                          </div>
+                          <div title={t('monete.totale_tip', { n: numMonete })} style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 7, minWidth: 0, fontSize: 12, color: C.goldDark, fontWeight: 700, textAlign: 'right', whiteSpace: 'nowrap' }}>
+                            <IconaMonetaOro size={18} />
+                            <span>{pesoMonete.toFixed(2)} kg</span>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                    <div className="griglia-monete" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 8, marginTop: 'auto' }}>
+                      {DENARI.map(({ key, label, abbr, labelEn, abbrEn }) => (
+                        <div key={key} style={{ ...styles.vitalBox, minHeight: 'auto', padding: '26px 4px 6px' }} title={tr(label, labelEn)}>
+                          <div style={{ ...styles.vitalLabel, fontSize: 11, height: 'auto', whiteSpace: 'nowrap' }}>{tr(abbr, abbrEn)}</div>
+                          <div style={{ ...styles.vitalValue, fontSize: 18 }}>
+                            <Editable value={scheda.denari[key]} tipo="numero" width={44} onChange={(v) => aggiorna({ denari: { ...scheda.denari, [key]: Math.max(0, v) } })} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
                 return (
                   <div>
                     {/* Riepilogo ingombro automatico */}
@@ -17455,18 +17579,6 @@ export default function App() {
                         ))}
                       </div>
 
-                      <button
-                        style={{ ...styles.buttonMini, color: C.red, borderColor: C.red, fontSize: 11, padding: '4px 7px', display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                        title={t('inv.pulisci_esauriti_tip')}
-                        onClick={() => {
-                          if (window.confirm(t('inv.pulisci_conferma'))) {
-                            aggiorna({ inventario: inv.filter((x) => (Number(x.qta) || 0) > 0) });
-                          }
-                        }}
-                      >
-                        <IconaUI nome="cestino" dimensione={13} color={C.red} />
-                        <span>{lingua === 'en' ? 'Clean empty' : 'Pulisci esauriti'}</span>
-                      </button>
                     </div>
                     {/* Suggerimenti rapidi di aggiunta dal compendio se si cerca un oggetto non presente */}
                     {filtroInventario.trim().length >= 2 && (() => {
@@ -17528,7 +17640,7 @@ export default function App() {
                       }
 
                       return (
-                      <div className="inventario-wrap" style={{ overflowX: 'auto' }}>
+                      <div className="inventario-wrap" style={{ overflowX: 'auto', border: `1px solid ${C.border}`, borderRadius: 10 }}>
                         <table className="inventario-table" style={styles.table}>
                           <thead><tr>
                             <th style={styles.th} title={t('inv.equip_tooltip')}>{t('inv.equip')}</th>
@@ -17557,10 +17669,11 @@ export default function App() {
                               // divisoria fra il nome e le sue righe di dettaglio, che restano
                               // "attaccate" come un unico blocco (bordo solo dopo l'ultima).
                               const mostraEffetto = effettoInventarioAperto === o.id || o.effettoMeccanico;
-                              // Oggetto magico: ha un effetto magico, richiede sintonia, è sintonizzato o ha categoria Oggetto Magico.
-                              // Sfondo blu (--c-magico) sulla riga, sulla sua riga dell'effetto e negli slot di sintonia.
-                              const eMagico = Boolean(EFFETTI_OGGETTO_MAGICI.has(o.effettoMeccanico) || o.richiedeSintonia || isSintonizzato || o.categoria === 'Oggetto Magico');
-                              const sfondoMagico = 'color-mix(in srgb, var(--c-magico) 16%, transparent)';
+                              // Righe uniformi (v4.141.13): niente piu' tinte di sfondo
+                              // differenziate per gli oggetti magici — tutte le righe hanno
+                              // lo stesso fondo neutro. La sintonia resta segnalata dalla
+                              // stella azzurra nella colonna SINT. e dai bordi azzurri
+                              // degli slot nell'Equipaggiamento.
                               const mostraUtilizzi = o.usiMax > 0;
                               const senzaBordo = { borderBottom: 'none' };
 
@@ -17631,7 +17744,7 @@ export default function App() {
 
                               return (
                                 <Fragment key={o.id}>
-                                <tr className={eMagico ? 'inventario-riga inventario-magico' : 'inventario-riga'} style={{ opacity: isEquip ? 1 : 0.92, ...(eMagico ? { background: sfondoMagico } : {}) }}>
+                                <tr className="inventario-riga" style={{ opacity: isEquip ? 1 : 0.92 }}>
                                   <td data-label={t('inv.equip')} style={{ ...styles.td, textAlign: 'center', ...((mostraEffetto || mostraUtilizzi || mostraContenuto) && senzaBordo) }}>
                                     <input
                                       type="checkbox"
@@ -17741,7 +17854,7 @@ export default function App() {
                                       aria-label={isSintonizzato ? t('inv.sintonizzato') : t('inv.non_sintonizzato')}
                                       title={isSintonizzato ? t('inv.sintonizzato') : t('inv.non_sintonizzato')}
                                       onClick={() => toggleSintonia(o)}
-                                      style={{ border: 0, background: 'transparent', padding: '1px 5px', fontSize: 18, lineHeight: 1, color: isSintonizzato ? C.goldDark : C.inkDim, cursor: 'pointer' }}
+                                      style={{ border: 0, background: 'transparent', padding: '1px 5px', fontSize: 18, lineHeight: 1, color: isSintonizzato ? 'var(--c-magico)' : C.inkDim, cursor: 'pointer' }}
                                     >{isSintonizzato ? '✦' : '◇'}</button>
                                   </td>
                                   <td data-label={t('inv.peso')} style={{ ...styles.td, color: C.inkDim, whiteSpace: 'nowrap', ...((mostraEffetto || mostraUtilizzi || mostraContenuto) && senzaBordo) }}>
@@ -17964,9 +18077,9 @@ export default function App() {
                                   </tr>
                                 )}
                                 {(mostraEffetto || mostraUtilizzi) && (
-                                  <tr className={eMagico ? 'inventario-magico' : undefined} style={{ background: eMagico ? sfondoMagico : (effettoAttivo || mostraUtilizzi) ? 'rgba(201,162,39,0.08)' : 'rgba(0,0,0,0.025)' }}>
+                                  <tr>
                                     <td style={{ ...styles.td, borderTop: 'none' }} />
-                                    <td colSpan={5} style={{ ...styles.td, borderTop: 'none', paddingTop: 4, paddingBottom: 6 }}>
+                                    <td colSpan={5} style={{ ...styles.td, borderTop: 'none', paddingTop: 2, paddingBottom: 4 }}>
                                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: 12 }}>
                                         {mostraEffetto && (
                                           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -18257,6 +18370,7 @@ export default function App() {
                       </div>
 
                       <PaperDollEquipaggiamento
+                        sottoContenuto={nodoMonete}
                         perSlot={perSlot}
                         inZaino={inZaino}
                         lingua={lingua}
@@ -18279,117 +18393,6 @@ export default function App() {
                         traduciDato={traduciDato}
                         spiegaIncantesimo={spiegaIncantesimo}
                       />
-                    </div>
-                  </div>
-                );
-              })()}
-              {(() => {
-                // Oggetti magici sintonizzati: massimo 3 (regola 5e) → 3 slot compilabili.
-                const attunatiEquipaggiati = (Array.isArray(scheda.inventario) ? scheda.inventario : []).filter((o) => o?.equip && o?.richiedeSintonia).map((o) => o.nome).slice(0, 3);
-                const arrBase = Array.isArray(scheda.sintonia) ? scheda.sintonia : (scheda.sintonia ? [scheda.sintonia] : []);
-                const slots = [String(arrBase[0] || ''), String(arrBase[1] || ''), String(arrBase[2] || '')];
-                const setSlot = (i, v) => { const n = [...slots]; n[i] = v; aggiorna({ sintonia: n }); };
-                return (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20, alignItems: 'stretch', marginTop: 24, paddingTop: 16, borderTop: `1px solid ${C.border}` }}>
-                    <div style={{ background: C.panelLight, padding: '12px 14px', borderRadius: 8, border: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column' }}>
-                      <div style={{ ...styles.titoloSottosezione, marginBottom: 8 }}>{t("equip.sintonia")}</div>
-                      {[0, 1, 2].map((i) => {
-                        const isAttivo = attunatiEquipaggiati.some((n) => {
-                          const a = String(n).toLowerCase().trim();
-                          const b = String(slots[i] || '').toLowerCase().trim();
-                          return a && b && (a.includes(b) || b.includes(a));
-                        });
-                        return (
-                          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                            <span style={{ ...styles.detail, minWidth: 16, fontWeight: 600 }}>{i + 1}.</span>
-                            <input
-                              value={slots[i]}
-                              onChange={(e) => setSlot(i, e.target.value)}
-                              placeholder={t("equip.sintonia_ph")}
-                              data-testid={`sintonia-slot-${i}`}
-                              style={{ ...styles.inlineInput, flex: 1, minWidth: 0, padding: '6px 10px', fontSize: 13, background: String(slots[i] || '').trim() ? 'color-mix(in srgb, var(--c-magico) 16%, transparent)' : undefined, borderColor: String(slots[i] || '').trim() ? 'var(--c-magico)' : (isAttivo ? C.green : undefined) }}
-                            />
-                          </div>
-                        );
-                      })}
-                    </div>
-                    
-                    <div style={{ background: C.panelLight, padding: '12px 14px', borderRadius: 8, border: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column' }}>
-                      <div style={{ ...styles.titoloSottosezione, marginBottom: 8 }}>{t('monete.titolo')}</div>
-                      {(() => {
-                        const d = scheda.denari || {};
-                        const totMo = ((d.mr || 0) / 100) + ((d.ma || 0) / 10) + ((d.me || 0) / 2) + (d.mo || 0) + ((d.mp || 0) * 10);
-                        const numMonete = (d.mr || 0) + (d.ma || 0) + (d.me || 0) + (d.mo || 0) + (d.mp || 0);
-                        const pesoMonete = numMonete * 0.01; // 50 monete = 0.5 kg (0.01 kg a moneta)
-                        return (
-                          <>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 10, minWidth: 0, flexWrap: 'wrap' }}>
-                            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                              <button
-                                style={{
-                                  ...styles.buttonMini,
-                                  fontSize: 11,
-                                  padding: '3px 8px',
-                                  borderRadius: 6,
-                                  color: C.goldDark,
-                                  borderColor: C.goldDark,
-                                  background: 'rgba(201,162,39,0.08)',
-                                  fontWeight: 600,
-                                  whiteSpace: 'nowrap',
-                                  cursor: 'pointer',
-                                }}
-                                title={t('monete.converti_tip')}
-                                onClick={() => {
-                                  const mr = d.mr || 0;
-                                  const ma = d.ma || 0;
-                                  const addMo = Math.floor(mr / 100) + Math.floor(ma / 10);
-                                  if (addMo > 0) aggiorna({ denari: { ...d, mr: mr % 100, ma: ma % 10, mo: (d.mo || 0) + addMo } });
-                                  else alert(t('monete.insufficienti'));
-                                }}
-                              >{t('monete.converti')}</button>
-                              <button
-                                style={{
-                                  ...styles.buttonMini,
-                                  fontSize: 11,
-                                  padding: '3px 8px',
-                                  borderRadius: 6,
-                                  color: C.goldDark,
-                                  borderColor: C.goldDark,
-                                  background: 'rgba(201,162,39,0.08)',
-                                  fontWeight: 600,
-                                  whiteSpace: 'nowrap',
-                                  cursor: 'pointer',
-                                }}
-                                title={t('monete.converti_mp_tip')}
-                                onClick={() => {
-                                  const mo = d.mo || 0;
-                                  const addMp = Math.floor(mo / 10);
-                                  if (addMp > 0) {
-                                    aggiorna({ denari: { ...d, mo: mo % 10, mp: (d.mp || 0) + addMp } });
-                                  } else {
-                                    alert(lingua === 'en' ? 'Not enough GP (minimum 10 GP needed for 1 PP).' : 'Servono almeno 10 MO per ottenere 1 MP.');
-                                  }
-                                }}
-                              >{t('monete.converti_mp')}</button>
-                            </div>
-                            <div title={t('monete.totale_tip', { n: numMonete })} style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 7, minWidth: 0, fontSize: 12, color: C.goldDark, fontWeight: 700, textAlign: 'right', whiteSpace: 'nowrap' }}>
-                              <IconaMonetaOro size={18} />
-                              <span>{pesoMonete.toFixed(2)} kg</span>
-                            </div>
-                          </div>
-                          </>
-                        );
-                      })()}
-                      <div className="griglia-monete" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 8, marginTop: 'auto' }}>
-                        {DENARI.map(({ key, label, abbr, labelEn, abbrEn }) => (
-                          <div key={key} style={{ ...styles.vitalBox, minHeight: 'auto', padding: '26px 4px 6px' }} title={tr(label, labelEn)}>
-                            <div style={{ ...styles.vitalLabel, fontSize: 11, height: 'auto', whiteSpace: 'nowrap' }}>{tr(abbr, abbrEn)}</div>
-                            <div style={{ ...styles.vitalValue, fontSize: 18 }}>
-                              <Editable value={scheda.denari[key]} tipo="numero" width={44} onChange={(v) => aggiorna({ denari: { ...scheda.denari, [key]: Math.max(0, v) } })} />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
                     </div>
                   </div>
                 );

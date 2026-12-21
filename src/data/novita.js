@@ -9,9 +9,19 @@ export const NOVITA = [
     voci: {
       it: [
         'Competenze: corretto il popup delle tendine (Lingue, Strumenti, Armi, Armature) che usciva coperto dalle sezioni sotto; ora si apre sopra a tutto, leggibile.',
+        'La sezione nome è ora un pannello come le altre sezioni, con lo stesso sollevamento al passaggio del cursore.',
+        'Poteri: intestazione standard come le altre sezioni; Araldi senza doppioni — voci del Debito cliccabili (+1/+2 al contatore) e pannelli «Come cresce»/«Spendere» affiancati.',
+        'Inventario: righe uniformi in un unico blocco più compatto, Zaino ed Equipaggiamento a pari larghezza, paper doll con i lati allineati riga per riga; via «Pulisci esauriti» e la sezione Sintonizzati, Monete sotto l\'Equipaggiamento.',
+        'Compagni: attivi a sinistra e catalogo a destra in due colonne. Azioni: Movimento, tattiche e Copertura in una sola riga, senza «Altre opzioni».',
+        'Sfondi a layer in tutte le ambientazioni: glow pulsante, secondo piano di particelle vicino e vignettatura, con parallasse leggero da mouse e scroll (immagine di base intatta). Risvegliate anche le particelle storiche: un refuso CSS le teneva spente dalla v4.140.5.',
       ],
       en: [
         'Proficiencies: fixed the dropdown popups (Languages, Tools, Weapons, Armor) being covered by the sections below; they now open on top, readable.',
+        'The name section is now a panel like the other sections, with the same hover lift.',
+        'Powers: standard section header; Heralds deduplicated — clickable Debt entries (+1/+2 to the counter) and the «How Debt grows»/«Spend Secrets» panels side by side.',
+        'Inventory: uniform rows in one compact block, Backpack and Equipment at equal width, paper doll sides aligned row by row; removed «Clean empty» and the Attuned section, Coins moved under Equipment.',
+        'Companions: active companions on the left, catalog on the right in two columns. Actions: Movement, tactics and Cover in a single row, no «More options».',
+        'Layered animated backgrounds in every environment: pulsing glow, a nearer second particle plane and a vignette, with light mouse/scroll parallax (base image untouched). Also revived the historical particles: a CSS typo had kept them off since v4.140.5.',
       ],
     },
   },

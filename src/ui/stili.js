@@ -1737,7 +1737,7 @@ tbody tr:hover, .riga-azione:hover {
 /* Intestazione dei Poteri: su schermi stretti il titolo resta centrato e i pulsanti vanno a capo. */
 @media (max-width: 560px) {
   .poteri-intestazione { grid-template-columns: 1fr !important; row-gap: 6px; }
-  .poteri-intestazione > div:first-child { display: none; }
+  .poteri-intestazione > button:first-child { justify-self: center !important; }
   .poteri-intestazione > div:last-child { justify-self: center !important; }
 }
 /* Profilo: caratteristiche (colonna sinistra) e riquadri vitali (colonna
@@ -1894,6 +1894,38 @@ tbody tr:hover, .riga-azione:hover {
   min-width: 0;
 }
 .pm-anagrafica, .pm-pf, .pm-gruppo { min-width: 0; }
+/* Sezione nome come pannello (v4.141.13): la sezione centrale in alto
+   (barra del nome + campi anagrafica) non e' piu' testo piatto sullo
+   sfondo: e' un pannello come le altre sezioni della scheda — fondo
+   proprio, bordo, stesso raggio (--raggio-l) e stessa ombra della
+   regola .sezione — e al passaggio del cursore si solleva come i
+   riquadri vicini (ritratto, Punti Ferita, caratteristiche):
+   translateY(-2px) con ombra piena e bordo luminoso, stessa
+   transizione delle sezioni. Valori copiati dalle regole esistenti
+   (.sezione e .vital-box/.riquadro-pf:hover), nessun token nuovo. */
+.pm-anagrafica-pannello {
+  border: 1px solid var(--c-border-glow-min, var(--c-border));
+  border-radius: var(--raggio-l, 6px);
+  background: var(--c-panel);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.55),
+              inset 0 1px 0 rgba(255, 226, 150, 0.14),
+              inset 0 0 0 1px rgba(229, 179, 56, 0.12),
+              0 0 1px 1px var(--c-border);
+  padding: 10px 12px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+}
+:root[data-tema="scuro"] .pm-anagrafica-pannello {
+  background: radial-gradient(ellipse 85% 45% at 50% 0%, rgba(229, 179, 56, 0.08) 0%, rgba(17, 15, 19, 0.98) 72%), var(--c-panel);
+}
+.pm-anagrafica-pannello:hover {
+  transform: translateY(-2px);
+  border-color: var(--c-border-glow-max, var(--c-gold));
+  box-shadow: 0 8px 28px -2px rgba(0, 0, 0, 0.72),
+              inset 0 1px 0 rgba(255, 230, 165, 0.28),
+              inset 0 0 0 1px rgba(229, 179, 56, 0.24),
+              0 0 18px 2px var(--c-aura-glow-min, rgba(229, 179, 56, 0.35));
+}
+
 .pm-anagrafica { display: flex; flex-direction: column; }
 .pm-anagrafica > .campi-anagrafica { flex: 1 1 auto; align-content: space-between; }
 .pm-pf { display: flex; flex-direction: column; flex: 1 1 auto; }
@@ -2909,9 +2941,82 @@ tbody tr:hover, .riga-azione:hover {
    Desktop: Zaino a SINISTRA, Equipaggiamento (paper doll + manichino generico) a DESTRA.
    Mobile / stretto: Equipaggiamento SOPRA, Zaino SOTTO.
    ============================================================================ */
+/* Azioni (v4.141.13): Movimento, tattiche e Copertura in UNA riga —
+   contenitore unico con divisori sobri fra i gruppi; sotto i 900px i
+   gruppi si impilano in ordine. */
+.azioni-riga-unica {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  background: var(--c-panel);
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.azioni-riga-unica .azioni-gruppo + .azioni-gruppo {
+  border-left: 1px solid color-mix(in srgb, var(--c-border) 80%, transparent);
+  padding-left: 10px;
+}
+@media (max-width: 900px) {
+  .azioni-riga-unica { flex-direction: column; align-items: stretch; }
+  .azioni-riga-unica .azioni-gruppo + .azioni-gruppo {
+    border-left: none;
+    border-top: 1px solid color-mix(in srgb, var(--c-border) 80%, transparent);
+    padding-left: 0;
+    padding-top: 6px;
+  }
+}
+/* Compagni (v4.141.13): attivi a sinistra, catalogo a destra, pari
+   larghezza; sotto i 900px tornano impilati (compagni sopra). */
+.compagni-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .compagni-layout { grid-template-columns: minmax(0, 1fr); }
+}
+/* Araldi (v4.141.13): «Come cresce il Debito» e «Spendere i Segreti»
+   affiancati a pari larghezza; sotto i 900px tornano impilati. */
+.araldi-duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .araldi-duo { grid-template-columns: minmax(0, 1fr); }
+}
+/* Voci cliccabili di «Come cresce il Debito»: un click = un uso = il
+   Debito indicato. Aspetto da riga di elenco, evidenziazione al passaggio
+   e al focus da tastiera. */
+.araldi-voce-debito {
+  display: block;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 4px 6px;
+  margin: 0 -6px;
+  width: calc(100% + 12px);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.araldi-voce-debito:hover {
+  background: rgba(255, 159, 26, 0.10);
+  border-color: rgba(255, 159, 26, 0.45);
+}
+.araldi-voce-debito:focus-visible {
+  outline: 2px solid rgba(255, 159, 26, 0.8);
+  outline-offset: 1px;
+}
 .inventario-bg3-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.52fr) minmax(370px, 0.96fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
@@ -2943,7 +3048,7 @@ tbody tr:hover, .riga-azione:hover {
 }
 .inventario-pannello-zaino .inventario-table th,
 .inventario-pannello-zaino .inventario-table td {
-  padding: 5px 4px;
+  padding: 3px 4px;
 }
 .inventario-pannello-zaino .inventario-table select[aria-label="Effetto"],
 .inventario-pannello-zaino .inventario-table select[aria-label="Effect"] {
@@ -2982,14 +3087,17 @@ tbody tr:hover, .riga-azione:hover {
 .paperdoll-griglia {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 92px minmax(0, 1fr);
-  gap: 8px;
+  grid-template-rows: repeat(5, 1fr);
+  gap: 7px 8px;
   align-items: stretch;
 }
-.paperdoll-colonna {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  min-width: 0;
+/* Riga condivisa fra i due lati (v4.141.13): gli slot sono figli diretti
+   della griglia con riga esplicita, cosi' la riga N a sinistra e la riga N
+   a destra hanno SEMPRE la stessa altezza — slot vuoto e slot pieno non
+   possono piu' sfasare le due colonne. */
+.paperdoll-griglia > .paperdoll-slot {
+  height: 100%;
+  min-height: 52px;
 }
 .paperdoll-centro {
   display: flex;
@@ -4070,7 +4178,8 @@ tbody tr:hover, .riga-azione:hover {
    maggiore e restano invariate; i pannelli con fondo inline pieno
    vengono coperti dal !important, come gia' per l'Underdark. */
 :root[data-tema="scuro"] .sezione,
-:root[data-tema="scuro"] .profilo-sezione {
+:root[data-tema="scuro"] .profilo-sezione,
+:root[data-tema="scuro"] .pm-anagrafica-pannello {
   background: color-mix(in srgb, var(--c-panel) 46%, transparent) !important;
   -webkit-backdrop-filter: blur(14px) saturate(1.3);
   backdrop-filter: blur(14px) saturate(1.3);
@@ -4083,7 +4192,8 @@ tbody tr:hover, .riga-azione:hover {
   backdrop-filter: blur(14px) saturate(1.3);
 }
 :root[data-tema="chiaro"] .sezione,
-:root[data-tema="chiaro"] .profilo-sezione {
+:root[data-tema="chiaro"] .profilo-sezione,
+:root[data-tema="chiaro"] .pm-anagrafica-pannello {
   background: color-mix(in srgb, var(--c-panel) 62%, transparent) !important;
   -webkit-backdrop-filter: blur(14px) saturate(1.15);
   backdrop-filter: blur(14px) saturate(1.15);
@@ -4283,7 +4393,8 @@ tbody tr:hover, .riga-azione:hover {
 :root:not([data-animazioni="statico"]) .hellfire-braci {
   animation: braci-salgono 8s linear infinite, braci-luce 3.4s ease-in-out infinite alternate;
 }
-@keyframes braci-salgono { from { background-position: 0 300px; } to { background-position: 0 0; } }
+@keyframes braci-salgono { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -220px, 0); } }
+@keyframes braci-salgono-vicine { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -300px, 0); } }
 @keyframes braci-luce { from { opacity: 0.35; } to { opacity: 0.6; } }
 @media (prefers-reduced-motion: reduce) {
   .hellfire-braci { animation: none !important; }
@@ -4304,7 +4415,7 @@ tbody tr:hover, .riga-azione:hover {
     radial-gradient(1.6px 1.6px at 140px 110px, rgba(255, 110, 45, 0.8) 50%, rgba(255, 110, 45, 0) 52%),
     radial-gradient(2.4px 2.4px at 80px 190px, rgba(255, 185, 95, 0.7) 50%, rgba(255, 185, 95, 0) 52%),
     radial-gradient(1.6px 1.6px at 210px 230px, rgba(255, 125, 55, 0.8) 50%, rgba(255, 125, 55, 0) 52%),
-    radial-gradient(2px 2px at 255px 70px, rgba(255, 165, 75, 0.7) 50%, rgba(255, 165, 75, 0) 52%,
+    radial-gradient(2px 2px at 255px 70px, rgba(255, 165, 75, 0.7) 50%, rgba(255, 165, 75, 0) 52%),
     radial-gradient(1.7px 1.7px at 60px 30px, rgba(255, 150, 60, 0.8) 50%, rgba(255, 150, 60, 0) 52%),
     radial-gradient(1.7px 1.7px at 155px 205px, rgba(255, 150, 60, 0.8) 50%, rgba(255, 150, 60, 0) 52%),
     radial-gradient(1.7px 1.7px at 205px 150px, rgba(255, 150, 60, 0.8) 50%, rgba(255, 150, 60, 0) 52%),
@@ -4317,7 +4428,7 @@ tbody tr:hover, .riga-azione:hover {
     radial-gradient(1.2px 1.2px at 120px 150px, rgba(235, 215, 175, 0.7) 50%, rgba(235, 215, 175, 0) 52%),
     radial-gradient(1.8px 1.8px at 200px 90px, rgba(235, 215, 175, 0.75) 50%, rgba(235, 215, 175, 0) 52%),
     radial-gradient(1.2px 1.2px at 260px 210px, rgba(235, 215, 175, 0.7) 50%, rgba(235, 215, 175, 0) 52%),
-    radial-gradient(1.5px 1.5px at 90px 250px, rgba(235, 215, 175, 0.75) 50%, rgba(235, 215, 175, 0) 52%,
+    radial-gradient(1.5px 1.5px at 90px 250px, rgba(235, 215, 175, 0.75) 50%, rgba(235, 215, 175, 0) 52%),
     radial-gradient(1.7px 1.7px at 60px 30px, rgba(235, 215, 175, 0.8) 50%, rgba(235, 215, 175, 0) 52%),
     radial-gradient(1.7px 1.7px at 155px 205px, rgba(235, 215, 175, 0.8) 50%, rgba(235, 215, 175, 0) 52%),
     radial-gradient(1.7px 1.7px at 205px 150px, rgba(235, 215, 175, 0.8) 50%, rgba(235, 215, 175, 0) 52%),
@@ -4330,7 +4441,7 @@ tbody tr:hover, .riga-azione:hover {
     radial-gradient(1.6px 1.6px at 150px 200px, rgba(255, 240, 150, 0.85) 50%, rgba(255, 240, 150, 0) 52%),
     radial-gradient(2.2px 2.2px at 230px 120px, rgba(170, 255, 120, 0.8) 50%, rgba(170, 255, 120, 0) 52%),
     radial-gradient(1.6px 1.6px at 90px 260px, rgba(255, 240, 150, 0.8) 50%, rgba(255, 240, 150, 0) 52%),
-    radial-gradient(2px 2px at 275px 40px, rgba(190, 255, 130, 0.85) 50%, rgba(190, 255, 130, 0) 52%,
+    radial-gradient(2px 2px at 275px 40px, rgba(190, 255, 130, 0.85) 50%, rgba(190, 255, 130, 0) 52%),
     radial-gradient(1.7px 1.7px at 60px 30px, rgba(190, 255, 130, 0.8) 50%, rgba(190, 255, 130, 0) 52%),
     radial-gradient(1.7px 1.7px at 155px 205px, rgba(190, 255, 130, 0.8) 50%, rgba(190, 255, 130, 0) 52%),
     radial-gradient(1.7px 1.7px at 205px 150px, rgba(190, 255, 130, 0.8) 50%, rgba(190, 255, 130, 0) 52%),
@@ -4343,7 +4454,7 @@ tbody tr:hover, .riga-azione:hover {
     radial-gradient(1.6px 1.6px at 170px 60px, rgba(190, 230, 150, 0.75) 50%, rgba(190, 230, 150, 0) 52%),
     radial-gradient(2.4px 2.4px at 240px 180px, rgba(150, 210, 120, 0.7) 50%, rgba(150, 210, 120, 0) 52%),
     radial-gradient(1.6px 1.6px at 110px 230px, rgba(190, 230, 150, 0.75) 50%, rgba(190, 230, 150, 0) 52%),
-    radial-gradient(2px 2px at 285px 270px, rgba(160, 220, 130, 0.8) 50%, rgba(160, 220, 130, 0) 52%,
+    radial-gradient(2px 2px at 285px 270px, rgba(160, 220, 130, 0.8) 50%, rgba(160, 220, 130, 0) 52%),
     radial-gradient(1.7px 1.7px at 60px 30px, rgba(160, 220, 130, 0.8) 50%, rgba(160, 220, 130, 0) 52%),
     radial-gradient(1.7px 1.7px at 155px 205px, rgba(160, 220, 130, 0.8) 50%, rgba(160, 220, 130, 0) 52%),
     radial-gradient(1.7px 1.7px at 205px 150px, rgba(160, 220, 130, 0.8) 50%, rgba(160, 220, 130, 0) 52%),
@@ -4356,7 +4467,7 @@ tbody tr:hover, .riga-azione:hover {
     radial-gradient(1.6px 1.6px at 130px 40px, rgba(200, 245, 255, 0.8) 50%, rgba(200, 245, 255, 0) 52%),
     radial-gradient(2.6px 2.6px at 215px 200px, rgba(170, 235, 255, 0.75) 50%, rgba(170, 235, 255, 0) 52%),
     radial-gradient(1.6px 1.6px at 265px 90px, rgba(200, 245, 255, 0.8) 50%, rgba(200, 245, 255, 0) 52%),
-    radial-gradient(2px 2px at 95px 275px, rgba(170, 235, 255, 0.8) 50%, rgba(170, 235, 255, 0) 52%,
+    radial-gradient(2px 2px at 95px 275px, rgba(170, 235, 255, 0.8) 50%, rgba(170, 235, 255, 0) 52%),
     radial-gradient(1.7px 1.7px at 60px 30px, rgba(170, 235, 255, 0.8) 50%, rgba(170, 235, 255, 0) 52%),
     radial-gradient(1.7px 1.7px at 155px 205px, rgba(170, 235, 255, 0.8) 50%, rgba(170, 235, 255, 0) 52%),
     radial-gradient(1.7px 1.7px at 205px 150px, rgba(170, 235, 255, 0.8) 50%, rgba(170, 235, 255, 0) 52%),
@@ -4370,7 +4481,7 @@ tbody tr:hover, .riga-azione:hover {
     radial-gradient(2.6px 2.6px at 190px 70px, rgba(255, 255, 255, 0.9) 50%, rgba(255, 255, 255, 0) 52%),
     radial-gradient(1.6px 1.6px at 250px 190px, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0) 52%),
     radial-gradient(2px 2px at 70px 240px, rgba(255, 255, 255, 0.9) 50%, rgba(255, 255, 255, 0) 52%),
-    radial-gradient(1.8px 1.8px at 285px 285px, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0) 52%,
+    radial-gradient(1.8px 1.8px at 285px 285px, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0) 52%),
     radial-gradient(1.7px 1.7px at 60px 30px, rgba(255, 255, 255, 0.8) 50%, rgba(255, 255, 255, 0) 52%),
     radial-gradient(1.7px 1.7px at 155px 205px, rgba(255, 255, 255, 0.8) 50%, rgba(255, 255, 255, 0) 52%),
     radial-gradient(1.7px 1.7px at 205px 150px, rgba(255, 255, 255, 0.8) 50%, rgba(255, 255, 255, 0) 52%),
@@ -4383,7 +4494,7 @@ tbody tr:hover, .riga-azione:hover {
     radial-gradient(1.3px 1.3px at 100px 170px, rgba(230, 195, 110, 0.8) 50%, rgba(230, 195, 110, 0) 52%),
     radial-gradient(2px 2px at 180px 50px, rgba(240, 210, 130, 0.8) 50%, rgba(240, 210, 130, 0) 52%),
     radial-gradient(1.3px 1.3px at 240px 230px, rgba(230, 195, 110, 0.8) 50%, rgba(230, 195, 110, 0) 52%),
-    radial-gradient(1.6px 1.6px at 285px 140px, rgba(240, 210, 130, 0.85) 50%, rgba(240, 210, 130, 0) 52%,
+    radial-gradient(1.6px 1.6px at 285px 140px, rgba(240, 210, 130, 0.85) 50%, rgba(240, 210, 130, 0) 52%),
     radial-gradient(1.7px 1.7px at 60px 30px, rgba(230, 195, 110, 0.8) 50%, rgba(230, 195, 110, 0) 52%),
     radial-gradient(1.7px 1.7px at 155px 205px, rgba(230, 195, 110, 0.8) 50%, rgba(230, 195, 110, 0) 52%),
     radial-gradient(1.7px 1.7px at 205px 150px, rgba(230, 195, 110, 0.8) 50%, rgba(230, 195, 110, 0) 52%),
@@ -4396,7 +4507,7 @@ tbody tr:hover, .riga-azione:hover {
     radial-gradient(1px 6px at 55px 150px, rgba(190, 215, 245, 0.8) 50%, rgba(190, 215, 245, 0) 52%),
     radial-gradient(1px 7px at 95px 90px, rgba(190, 215, 245, 0.85) 50%, rgba(190, 215, 245, 0) 52%),
     radial-gradient(1px 6px at 35px 230px, rgba(190, 215, 245, 0.8) 50%, rgba(190, 215, 245, 0) 52%),
-    radial-gradient(1px 7px at 110px 265px, rgba(190, 215, 245, 0.85) 50%, rgba(190, 215, 245, 0) 52%,
+    radial-gradient(1px 7px at 110px 265px, rgba(190, 215, 245, 0.85) 50%, rgba(190, 215, 245, 0) 52%),
     radial-gradient(1.7px 1.7px at 60px 30px, rgba(190, 215, 245, 0.8) 50%, rgba(190, 215, 245, 0) 52%),
     radial-gradient(1.7px 1.7px at 155px 205px, rgba(190, 215, 245, 0.8) 50%, rgba(190, 215, 245, 0) 52%),
     radial-gradient(1.7px 1.7px at 205px 150px, rgba(190, 215, 245, 0.8) 50%, rgba(190, 215, 245, 0) 52%),
@@ -4409,7 +4520,7 @@ tbody tr:hover, .riga-azione:hover {
     radial-gradient(1.6px 1.6px at 145px 170px, rgba(170, 110, 255, 0.85) 50%, rgba(170, 110, 255, 0) 52%),
     radial-gradient(2.4px 2.4px at 225px 100px, rgba(215, 170, 255, 0.8) 50%, rgba(215, 170, 255, 0) 52%),
     radial-gradient(1.6px 1.6px at 105px 255px, rgba(170, 110, 255, 0.85) 50%, rgba(170, 110, 255, 0) 52%),
-    radial-gradient(2px 2px at 270px 215px, rgba(200, 150, 255, 0.9) 50%, rgba(200, 150, 255, 0) 52%,
+    radial-gradient(2px 2px at 270px 215px, rgba(200, 150, 255, 0.9) 50%, rgba(200, 150, 255, 0) 52%),
     radial-gradient(1.7px 1.7px at 60px 30px, rgba(200, 150, 255, 0.8) 50%, rgba(200, 150, 255, 0) 52%),
     radial-gradient(1.7px 1.7px at 155px 205px, rgba(200, 150, 255, 0.8) 50%, rgba(200, 150, 255, 0) 52%),
     radial-gradient(1.7px 1.7px at 205px 150px, rgba(200, 150, 255, 0.8) 50%, rgba(200, 150, 255, 0) 52%),
@@ -4443,13 +4554,88 @@ tbody tr:hover, .riga-azione:hover {
 :root:not([data-animazioni="statico"]) .particelle-sabbia { animation: particelle-vento 7s linear infinite; }
 :root:not([data-animazioni="statico"]) .particelle-pioggia { animation: particelle-pioggia 0.9s linear infinite; }
 :root:not([data-animazioni="statico"]) .particelle-arcane { animation: particelle-sali 16s linear infinite, particelle-luce 3.8s ease-in-out infinite alternate; }
-@keyframes particelle-sali { from { background-position: 0 220px; } to { background-position: 0 0; } }
-@keyframes particelle-scendi { from { background-position: 0 0; } to { background-position: 0 220px; } }
-@keyframes particelle-vento { from { background-position: 0 0; } to { background-position: 220px 0; } }
-@keyframes particelle-pioggia { from { background-position: 0 0; } to { background-position: 100px 220px; } }
+@keyframes particelle-sali { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -220px, 0); } }
+@keyframes particelle-scendi { from { transform: translate3d(0, -220px, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes particelle-vento { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(220px, 0, 0); } }
+@keyframes particelle-pioggia { from { transform: translate3d(-100px, -220px, 0); } to { transform: translate3d(0, 0, 0); } }
 @keyframes particelle-luce { from { opacity: 0.3; } to { opacity: 0.6; } }
 @media (prefers-reduced-motion: reduce) {
   .sfondo-particelle { animation: none !important; }
+}
+
+/* Sfondi a layer (v4.141.13, richiesta di Samuele: «in tutti gli sfondi
+   dove possibile»): sopra l'immagine di base — che resta INTATTA come
+   piano lontano — stanno tre piani animati indipendenti: il glow
+   dell'ambientazione che pulsa lento (fonti di luce/magia), un secondo
+   piano di particelle piu' vicino (stesso tipo del lontano, piastrelle
+   ingrandite con transform: scale e animazione piu' veloce) e la
+   vignettatura di primo piano con deriva lentissima. Parallasse leggero:
+   le variabili --par-mx/--par-my (mouse) e --par-sy (scroll), scritte da
+   App.jsx, entrano nei transform con ampiezze diverse per piano (lontano
+   quasi fermo, vicino piu' mobile). Solo transform/opacity (GPU),
+   pointer-events: none, nessun impatto su layout e interazioni. Pausa a
+   tab nascosta (data-pagina-nascosta); con animazioni statiche restano
+   solo i piani fermi; con prefers-reduced-motion tutto spento. */
+.sfondo-glow {
+  position: fixed; inset: -30px; z-index: -1; pointer-events: none; opacity: 0.55;
+  translate: calc(var(--par-mx, 0px) * 0.5) calc(var(--par-my, 0px) * 0.5);
+}
+:root:not([data-animazioni="statico"]) .sfondo-glow { animation: sfondo-glow-pulsa 7s ease-in-out infinite alternate; }
+@keyframes sfondo-glow-pulsa { from { opacity: 0.36; } to { opacity: 0.74; } }
+.sfondo-particelle {
+  inset: -30px;
+  translate: calc(var(--par-mx, 0px) * 0.3) calc(var(--par-my, 0px) * 0.3 + var(--par-sy, 0px));
+}
+.sfondo-particelle.particelle-vicine {
+  translate: var(--par-mx, 0px) var(--par-my, 0px);
+  scale: 1.35;
+}
+/* Il moto delle particelle sta sull'elemento interno: transform animata
+   (GPU) invece di background-position (repaint continuo). L'interno e'
+   piu' grande del piano di 240px per lato: le traslazioni da una
+   piastrella (220px) restano sempre coperte e il loop e' senza cuciture. */
+.particelle-interno {
+  position: absolute; inset: -240px; background-repeat: repeat; pointer-events: none;
+}
+:root:not([data-animazioni="statico"]) .particelle-vicine .particelle-spore-luminose { animation-duration: 10s, 2.6s; }
+:root:not([data-animazioni="statico"]) .particelle-vicine .particelle-braci { animation-duration: 5.5s, 2.4s; }
+:root:not([data-animazioni="statico"]) .particelle-vicine .particelle-polvere { animation-duration: 15s; }
+:root:not([data-animazioni="statico"]) .particelle-vicine .particelle-lucciole { animation-duration: 11s, 2s; }
+:root:not([data-animazioni="statico"]) .particelle-vicine .particelle-spore { animation-duration: 12s, 3s; }
+:root:not([data-animazioni="statico"]) .particelle-vicine .particelle-bolle { animation-duration: 7s; }
+:root:not([data-animazioni="statico"]) .particelle-vicine .particelle-neve { animation-duration: 6.5s; }
+:root:not([data-animazioni="statico"]) .particelle-vicine .particelle-sabbia { animation-duration: 4.5s; }
+:root:not([data-animazioni="statico"]) .particelle-vicine .particelle-pioggia { animation-duration: 0.6s; }
+:root:not([data-animazioni="statico"]) .particelle-vicine .particelle-arcane { animation-duration: 9s, 2.7s; }
+.hellfire-braci {
+  inset: -270px;
+  translate: calc(var(--par-mx, 0px) * 0.3) calc(var(--par-my, 0px) * 0.3 + var(--par-sy, 0px));
+}
+.hellfire-braci-vicine {
+  background-size: 300px 300px; opacity: 0.4;
+  translate: var(--par-mx, 0px) var(--par-my, 0px);
+  scale: 1.3;
+}
+:root:not([data-animazioni="statico"]) .hellfire-braci-vicine { animation-name: braci-salgono-vicine, braci-luce; animation-duration: 5.5s, 2.4s; }
+.sfondo-vignetta {
+  position: fixed; inset: -30px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(115% 88% at 50% 42%, transparent 58%, rgba(0, 0, 0, 0.20) 100%),
+    linear-gradient(to top, rgba(0, 0, 0, 0.15), transparent 24%);
+  translate: calc(var(--par-mx, 0px) * -0.2) calc(var(--par-my, 0px) * -0.2);
+}
+:root:not([data-animazioni="statico"]) .sfondo-vignetta { animation: sfondo-deriva 30s ease-in-out infinite alternate; }
+@keyframes sfondo-deriva { from { transform: translate3d(-5px, -3px, 0); } to { transform: translate3d(5px, 4px, 0); } }
+:root[data-pagina-nascosta="si"] .sfondo-particelle,
+:root[data-pagina-nascosta="si"] .hellfire-braci,
+:root[data-pagina-nascosta="si"] .sfondo-glow,
+:root[data-pagina-nascosta="si"] .sfondo-vignetta { animation-play-state: paused !important; }
+@media (max-width: 700px) {
+  .sfondo-particelle.particelle-vicine { scale: 1.2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sfondo-glow, .sfondo-vignetta { animation: none !important; }
+  .sfondo-particelle, .hellfire-braci, .sfondo-glow, .sfondo-vignetta { transform: none !important; translate: none !important; scale: none !important; }
 }
 
 

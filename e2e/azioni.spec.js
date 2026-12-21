@@ -1,4 +1,5 @@
-// Sezione Azioni: badge di turno sempre visibili, resto dietro "Altre opzioni".
+// Sezione Azioni: badge di turno sempre visibili; Movimento, tattiche e
+// Copertura in UNA riga sempre visibile (v4.141.13, niente «Altre opzioni»).
 import { test, expect } from '@playwright/test';
 import { apriScheda } from './helpers.js';
 
@@ -15,15 +16,21 @@ test.describe('Sezione Azioni', () => {
     await expect(page.getByRole('button', { name: /^Nuovo Turno/ })).toBeVisible();
   });
 
-  test('Interazione Oggetto, Tattiche e Copertura sono dietro "Altre opzioni" (chiuso di default)', async ({ page }) => {
-    await expect(page.getByRole('button', { name: /Interazione Oggetto/ })).not.toBeVisible();
-    await expect(page.getByRole('button', { name: /^Schiva$/ })).not.toBeVisible();
-
-    await page.getByText(/Altre opzioni/).click();
-
-    await expect(page.getByRole('button', { name: /Interazione Oggetto/ })).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Schiva$/ })).toBeVisible();
-    await expect(page.getByText(/Copertura:/)).toBeVisible();
+  test('Movimento, Interazione Oggetto, Tattiche e Copertura sono in una riga unica, senza «Altre opzioni»', async ({ page }) => {
+    await expect(page.getByText(/Altre opzioni/)).toHaveCount(0);
+    const riga = page.locator('.azioni-riga-unica');
+    await expect(riga).toBeVisible();
+    await expect(riga.getByText(/Movimento:/)).toBeVisible();
+    await expect(riga.getByRole('button', { name: /Interazione Oggetto/ })).toBeVisible();
+    await expect(riga.getByRole('button', { name: /^Schiva$/ })).toBeVisible();
+    await expect(riga.getByText(/Copertura:/)).toBeVisible();
+    // I tre gruppi stanno nella stessa banda orizzontale (centri allineati).
+    const gruppi = riga.locator('.azioni-gruppo');
+    await expect(gruppi).toHaveCount(3);
+    const boxes = [];
+    for (let i = 0; i < 3; i++) boxes.push(await gruppi.nth(i).boundingBox());
+    const centri = boxes.map((b) => b.y + b.height / 2);
+    expect(Math.max(...centri) - Math.min(...centri)).toBeLessThan(30);
   });
 
   test('il pallino dell\'Azione passa da verde a rosso al click', async ({ page }) => {

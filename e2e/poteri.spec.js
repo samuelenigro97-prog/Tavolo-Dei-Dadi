@@ -137,7 +137,9 @@ test.describe('Poteri', () => {
     expect(testi).toContain('Myrdhal (10 Segreti, anche di gruppo)');
     const pannello = page.getByTestId('araldi-pannello');
     await expect(pannello.getByRole('button', { name: /^Myrdhal/ })).toBeDisabled();
-    await expect(pannello.getByTestId('myrdhal-gruppo')).toContainText('10 Segreti');
+    // v4.141.13: il costo vive sui tasti (-10/-1); a lato resta solo l'informazione unica del gruppo.
+    await expect(pannello.getByTestId('myrdhal-gruppo')).toContainText('mettere in comune');
+    await expect(pannello.getByTestId('myrdhal-gruppo')).not.toContainText('costa');
     await expect(pannello.getByTestId('soglia-70')).toContainText('Vista Pura 9 m');
   });
 
