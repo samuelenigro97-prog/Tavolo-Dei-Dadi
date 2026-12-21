@@ -5,6 +5,28 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.12',
+    voci: {
+      it: [
+        'Spell Araldi con sfondo arancione tenue su tutta la riga.',
+      ],
+      en: [
+        'Heralds spells with subtle orange background across the whole row.',
+      ],
+    },
+  },
+  {
+    versione: '4.141.11',
+    voci: {
+      it: [
+        'Blocco info personaggio: colori di valori ed etichette scambiati.',
+      ],
+      en: [
+        'Character info block: value and label colors swapped.',
+      ],
+    },
+  },
+  {
     versione: '4.141.10',
     voci: {
       it: [

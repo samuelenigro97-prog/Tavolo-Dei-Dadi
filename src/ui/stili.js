@@ -488,7 +488,7 @@ export const GLOBAL_CSS = `
   --c-gold: #b8860b; --c-gold-dark: #8a6508; --c-red: #b03a2e;
   --c-green: #3e7d32; --c-title: #9e2b25;
   --c-danno-rgb: 176, 58, 46; --c-cura-rgb: 62, 125, 50;
-  --c-araldi: #6e3612; --c-araldi-border: #a45a2a; --c-araldi-bg: rgba(140, 74, 30, 0.10);
+  --c-araldi: #6e3612; --c-araldi-border: #a45a2a; --c-araldi-bg: rgba(140, 74, 30, 0.10); --c-araldi-row-bg: rgba(184, 107, 51, 0.13);
   --c-araldi-glow: rgba(140, 74, 30, 0.25); --c-araldi-badge: #7a3e16;
   --c-magico: #2b64b4;
   --c-car-forza: #a8443a; --c-car-destrezza: #4f7d3a; --c-car-costituzione: #a0702a;
@@ -515,7 +515,7 @@ export const GLOBAL_CSS = `
   --c-danno-rgb: 255, 59, 86;
   --c-cura-rgb: 0, 230, 118;
   --c-title: #f7be43;
-  --c-araldi: #e08b4a; --c-araldi-border: #b86b33; --c-araldi-bg: rgba(184, 107, 51, 0.16);
+  --c-araldi: #e08b4a; --c-araldi-border: #b86b33; --c-araldi-bg: rgba(184, 107, 51, 0.16); --c-araldi-row-bg: rgba(184, 107, 51, 0.16);
   --c-araldi-glow: rgba(184, 107, 51, 0.30); --c-araldi-badge: #d27d3c;
   --c-magico: #00d2ff;
   --c-car-forza: #ff4757; --c-car-destrezza: #2ed573; --c-car-costituzione: #ffa502;
@@ -536,7 +536,7 @@ export const GLOBAL_CSS = `
     --c-danno-rgb: 255, 59, 86;
     --c-cura-rgb: 0, 230, 118;
     --c-title: #f7be43;
-    --c-araldi: #e08b4a; --c-araldi-border: #b86b33; --c-araldi-bg: rgba(184, 107, 51, 0.16);
+    --c-araldi: #e08b4a; --c-araldi-border: #b86b33; --c-araldi-bg: rgba(184, 107, 51, 0.16); --c-araldi-row-bg: rgba(184, 107, 51, 0.16);
     --c-araldi-glow: rgba(184, 107, 51, 0.30); --c-araldi-badge: #d27d3c;
     --c-magico: #00d2ff;
     --c-car-forza: #ff4757; --c-car-destrezza: #2ed573; --c-car-costituzione: #ffa502;
@@ -2196,10 +2196,18 @@ tbody tr:hover, .riga-azione:hover {
 /* Fascia dettagli incantesimo: scorre in orizzontale su una riga senza barre visibili. */
 .spell-chips { scrollbar-width: none !important; -ms-overflow-style: none !important; }
 .spell-chips::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
-/* i campi anagrafica (con le tendine): font uniforme, padding compatto, allineati in basso */
+/* Riga incantesimo degli Araldi del Segreto (v4.141.12): sfondo arancione tenue sull'intera riga */
+.spell-riga-araldi:not(.incantesimo-in-eccesso) {
+  background: linear-gradient(var(--c-araldi-row-bg, var(--c-araldi-bg, rgba(184, 107, 51, 0.13))), var(--c-araldi-row-bg, var(--c-araldi-bg, rgba(184, 107, 51, 0.13)))), var(--c-panel-light);
+}
+/* i campi anagrafica (con le tendine): font uniforme, padding compatto, allineati in basso.
+   Colori dei campi modulo scambiati (v4.141.11): etichette nel colore chiaro (--c-ink),
+   valori nel colore tenue (--c-ink-dim), governati da questo punto unico. */
+.campo-modulo-box { color: var(--c-ink-dim) !important; }
+.campo-modulo-label { color: var(--c-ink) !important; }
 .campi-anagrafica > * { min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; }
-.campi-anagrafica select { max-width: 100%; font-size: 12px !important; font-family: inherit !important; font-weight: 600 !important; color: var(--c-ink) !important; padding: 1px 13px 1px 0 !important; height: 100% !important; line-height: 1.2; background-position: right 1px center !important; background-size: 7px !important; }
-.campi-anagrafica .campo-modulo-box { padding: 0 !important; min-height: 26px !important; height: auto; display: flex; align-items: center; overflow: visible; font-size: 12px; font-weight: 600 !important; color: var(--c-ink) !important; font-family: inherit !important; border: none !important; background: transparent !important; box-shadow: none !important; }
+.campi-anagrafica select { max-width: 100%; font-size: 12px !important; font-family: inherit !important; font-weight: 600 !important; color: var(--c-ink-dim) !important; padding: 1px 13px 1px 0 !important; height: 100% !important; line-height: 1.2; background-position: right 1px center !important; background-size: 7px !important; }
+.campi-anagrafica .campo-modulo-box { padding: 0 !important; min-height: 26px !important; height: auto; display: flex; align-items: center; overflow: visible; font-size: 12px; font-weight: 600 !important; color: var(--c-ink-dim) !important; font-family: inherit !important; border: none !important; background: transparent !important; box-shadow: none !important; }
 .campi-anagrafica .campo-modulo-box * { font-size: inherit; font-family: inherit; font-weight: 600; }
 .campi-anagrafica .campo-modulo-box > div { padding-left: 0 !important; }
 .campi-anagrafica .campo-modulo-box.testo-compatto, .campi-anagrafica .campo-modulo-box.testo-compatto * { font-size: 11px !important; letter-spacing: -0.2px; }

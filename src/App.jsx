@@ -199,11 +199,12 @@ function TendinaCompetenzaCustom({
 
   return (
     <div style={{ marginBottom: 4, position: 'relative' }}>
-      <div className="campo-modulo-label" style={{ ...styles.moduloLabel, marginBottom: 2, fontSize: 11, color: C.inkDim, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+      <div className="campo-modulo-label" style={{ ...styles.moduloLabel, marginBottom: 2, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 }}>
         {label}
       </div>
       <button
         type="button"
+        className="campo-modulo-box"
         onClick={() => setAperto((v) => !v)}
         style={{
           ...styles.moduloCampo,
@@ -218,11 +219,10 @@ function TendinaCompetenzaCustom({
           borderRadius: 6,
           cursor: 'pointer',
           textAlign: 'left',
-          color: C.ink,
         }}
         title={`${label}: ${anteprima}`}
       >
-        <span style={{ fontSize: 11, color: C.ink, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, marginRight: 6 }}>
+        <span style={{ fontSize: 11, color: 'inherit', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, marginRight: 6 }}>
           {anteprima}
         </span>
         <span style={{ fontSize: 11, color: C.inkDim, flexShrink: 0 }}>{aperto ? '▲' : '▼'}</span>
@@ -1248,7 +1248,7 @@ import { normalizzaPoteri, garantisciDebitoAraldi, sincronizzaRisorsePoteri, bon
 import { PoteriRisorse } from './ui/PoteriRisorse.jsx';
 import { unisciPoteriCampagna, poteriCampagnaIncompleti } from './data/poteriCampagna.js';
 import { aggiornaTestiAraldi } from './data/modelliPoteri.js';
-import { incantesimiAraldiMancanti, INCANTESIMI_ARALDI, eIncantesimoBonusManuale } from './data/incantesimiAraldi.js';
+import { incantesimiAraldiMancanti, eIncantesimoAraldi, eIncantesimoBonusManuale } from './data/incantesimiAraldi.js';
 import { DadiModal } from './ui/modali/DadiModal.jsx';
 import { DiarioModal } from './ui/modali/DiarioModal.jsx';
 import { IspirazioneBgModal } from './ui/modali/IspirazioneBgModal.jsx';
@@ -1933,7 +1933,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.141.10';
+const APP_VERSION = '4.141.12';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -11218,7 +11218,7 @@ export default function App() {
                         }}
                         title={t('profilo.pe_tooltip')}
                       >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, fontWeight: 700, color: C.ink, whiteSpace: 'nowrap', gap: 4 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, fontWeight: 700, color: 'inherit', whiteSpace: 'nowrap', gap: 4 }}>
                           <span>{Number(scheda.pe || 0).toLocaleString()}</span>
                           {(() => {
                             const livTotale = (Number(scheda.livello) || 1) + ((scheda.multiclasse || []).reduce((a, m) => a + (Number(m.livello) || 0), 0));
@@ -11319,7 +11319,7 @@ export default function App() {
                             const nuovaClasse = e.target.value;
                             setMc(mc.map((x, j) => (j === i ? { ...x, classe: nuovaClasse, sottoclasse: '' } : x)));
                           }}
-                          style={{ background: 'transparent', border: 'none', color: C.ink, fontFamily: 'inherit', width: '100%', outline: 'none', cursor: 'pointer', fontSize: 13 }}
+                          style={{ background: 'transparent', border: 'none', color: 'inherit', fontFamily: 'inherit', width: '100%', outline: 'none', cursor: 'pointer', fontSize: 13 }}
                         >
                           <option value="">{t('crea.scegli')}</option>
                           {[...classiDisponibili].sort((a, b) => traduciDato(a).localeCompare(traduciDato(b), lingua)).map((n) => (
@@ -11352,7 +11352,7 @@ export default function App() {
                               }
                               aggiorna(patch);
                             }}
-                            style={{ background: 'transparent', border: 'none', color: C.ink, fontFamily: 'inherit', width: '100%', outline: 'none', cursor: 'pointer', fontSize: 13 }}
+                            style={{ background: 'transparent', border: 'none', color: 'inherit', fontFamily: 'inherit', width: '100%', outline: 'none', cursor: 'pointer', fontSize: 13 }}
                           >
                             <option value="">{t('crea.scegli')}</option>
                             {sottoclassiPerClasse(m.classe).map((sc) => (
@@ -15189,11 +15189,7 @@ export default function App() {
                   ) : null;
 
                   const isUltimoCritInc = ultimoAttaccoCritico && (ultimoAttaccoCritico.id === s.id || ultimoAttaccoCritico.nome === s.nome);
-                  const isAraldiSpell = Boolean(
-                    String(s.id ?? '').startsWith('araldi-') ||
-                    /araldi/i.test(s.note || '') ||
-                    (s.bonus && INCANTESIMI_ARALDI.some(([n]) => n.toLowerCase() === (s.nome || '').trim().toLowerCase()))
-                  );
+                  const isAraldiSpell = eIncantesimoAraldi(s);
 
                   const isNonSelezionata = Boolean(s.catalogo || (classePreparata && s.livello >= 1 && s.preparato === false));
                   // Grigio su TUTTE le righe non attive (non preparati del PG e
@@ -15236,7 +15232,8 @@ export default function App() {
                   return (
                     <div
                       key={s.id}
-                      className={isRowInEccesso ? 'incantesimo-in-eccesso' : ''}
+                      className={[isRowInEccesso ? 'incantesimo-in-eccesso' : '', isAraldiSpell ? 'spell-riga-araldi' : ''].filter(Boolean).join(' ')}
+                      data-araldi={isAraldiSpell ? 'true' : undefined}
                       style={{
                         border: isRowInEccesso
                           ? '2px solid var(--c-red)'
@@ -15245,7 +15242,9 @@ export default function App() {
                         padding: '4px 8px',
                         background: isRowInEccesso
                           ? 'rgba(239,68,68,0.1)'
-                          : (attenuaGrigio ? C.panel : C.panelLight),
+                          : isAraldiSpell
+                            ? C.araldiRowBg
+                            : (attenuaGrigio ? C.panel : C.panelLight),
                         boxShadow: isRowInEccesso
                           ? '0 0 10px rgba(239,68,68,0.3)'
                           : 'none',

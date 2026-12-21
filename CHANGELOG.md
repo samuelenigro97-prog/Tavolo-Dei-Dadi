@@ -1,5 +1,19 @@
 # Changelog
 
+## [4.141.12] – 2026-12-21
+
+### Cambiato
+- **Spell Araldi con sfondo arancione tenue su tutta la riga** (richiesta di Samuele: «le spell degli araldi falle con sfondo arancione lieve»): introdotto il token per-tema `--c-araldi-row-bg` nella stessa famiglia cromatica di `--c-araldi` / `--c-araldi-bg` (`rgba(184, 107, 51, 0.13)` in tema chiaro, `rgba(184, 107, 51, 0.16)` in tema scuro e `@media (prefers-color-scheme: dark)`), composito sopra `--c-panel-light` così resta uniforme anche con sfondi scenografici, esposto in `src/ui/tema.js` (`C.araldiRowBg`) e applicato via classe `.spell-riga-araldi` (`data-araldi="true"`) sull'intero contenitore riga in `renderRigaIncantesimo` (`src/App.jsx`).
+  - **Criterio unico (`eIncantesimoAraldi` in `src/data/incantesimiAraldi.js`)**: stessa condizione già usata per la chip `✦ Araldi`, l'icona e il costo in Segreti (riutilizzata anche in `ordinaIncantesimiGruppo` in `src/rules/regole.js`), senza liste hardcoded scollegate.
+  - **Ambito**: sezione Incantesimi (righe preparate, non preparate e catalogo condividono `renderRigaIncantesimo`; le spell normali senza tag Araldi mantengono lo sfondo neutro `C.panelLight`/`C.panel`). Testo, chip, icone e bordi invariati; righe in eccesso mantengono priorità visiva rossa. La tabella Combattimento (`attacchi-table`, componente distinto) non è stata toccata.
+
+## [4.141.11] – 2026-12-21
+
+### Cambiato
+- **Blocco info personaggio: colori di valori ed etichette scambiati** (richiesta di Samuele: «switcha i colori»): invertiti nel punto CSS unico che governa i campi modulo (`src/ui/stili.js`: `.campo-modulo-label`, `.campo-modulo-box`, `.campi-anagrafica select` e `.campi-anagrafica .campo-modulo-box`) i due token colore — le etichette (`.campo-modulo-label`) usano ora il colore chiaro/bianco (`--c-ink`) che prima apparteneva ai valori, mentre i valori (`.campo-modulo-box` e `<select>`) usano il colore tenue (`--c-ink-dim`) che prima apparteneva alle etichette. Font, dimensioni, posizioni, maiuscole e contenuti invariati; eccezioni semantiche verdi (`C.green` per Taglia trasformata e badge `Up!` sui PE) mantenute invariate.
+  - **Ambito allineato**: tutto il blocco info anagrafico (Sesso, Specie/Razza, Taglia, Allineamento, Background, Classe, Sottoclasse, PE — rimosso anche l'override inline `color: C.ink` sul valore PE), le righe Multiclasse (stesso componente `CampoModulo` dentro `.campi-anagrafica`) e i campi a tendina della sezione Competenze (`TendinaCompetenzaCustom`: Armature, Categorie di armi, Armi, Strumenti, Lingue), che riusano le stesse classi/token `.campo-modulo-label` + `.campo-modulo-box`.
+  - **Sezioni non toccate**: riquadri vitali (`vitalLabel` usa `--c-title`), Caratteristiche e Abilità (colori propri per caratteristica), Inventario/Paper Doll (classi dedicate `.paperdoll-slot-*`), Aspetto e Storia (`AreaTesto` / `styles.textarea`), Combattimento, Magia, Risorse, Poteri e Araldi.
+
 ## [4.141.10] – 2026-12-21
 
 ### Aggiunto

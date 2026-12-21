@@ -17,6 +17,7 @@ export const C = {
   araldi: 'var(--c-araldi, #6e3612)',
   araldiBorder: 'var(--c-araldi-border, #a45a2a)',
   araldiBg: 'var(--c-araldi-bg, rgba(140, 74, 30, 0.10))',
+  araldiRowBg: 'linear-gradient(var(--c-araldi-row-bg, var(--c-araldi-bg, rgba(184, 107, 51, 0.13))), var(--c-araldi-row-bg, var(--c-araldi-bg, rgba(184, 107, 51, 0.13)))), var(--c-panel-light)',
 };
 
 // Un colore per ogni tipo di dado.

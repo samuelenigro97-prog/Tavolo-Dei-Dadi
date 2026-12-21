@@ -91,3 +91,21 @@ test('pannello Punti Ferita: rosso e verde sincronizzati sui token --c-red/--c-g
   assert.match(bloccoTsMorte, /chiave:\s*'successi',\s*colore:\s*C\.green,\s*ombra:\s*'rgba\(var\(--c-cura-rgb\),\s*0\.5\)'/);
   assert.doesNotMatch(bloccoTsMorte, /rgba\(198,\s*40,\s*40|rgba\(46,\s*125,\s*50|rgba\(231,\s*76,\s*60/);
 });
+
+test('blocco info personaggio e campi modulo: colori di valori (--c-ink-dim) ed etichette (--c-ink) scambiati nel punto unico (v4.141.11)', () => {
+  assert.match(css, /\.campo-modulo-box\s*\{\s*color:\s*var\(--c-ink-dim\)\s*!important;\s*\}/);
+  assert.match(css, /\.campo-modulo-label\s*\{\s*color:\s*var\(--c-ink\)\s*!important;\s*\}/);
+  assert.match(css, /\.campi-anagrafica select\s*\{[^}]*color:\s*var\(--c-ink-dim\)\s*!important;/);
+  assert.match(css, /\.campi-anagrafica \.campo-modulo-box\s*\{[^}]*color:\s*var\(--c-ink-dim\)\s*!important;/);
+
+  // PE e TendinaCompetenzaCustom ereditano dai token condivisi senza override C.ink/C.inkDim scollegati
+  const bloccoPe = app.match(/label=\{t\("profilo\.pe"\)\}[\s\S]*?Mini barra di progresso PE/)?.[0] || '';
+  assert.ok(bloccoPe.length > 0, 'blocco PE non trovato');
+  assert.match(bloccoPe, /color:\s*'inherit'/);
+  assert.doesNotMatch(bloccoPe, /fontWeight:\s*700,\s*color:\s*C\.ink\b/);
+
+  const bloccoComp = app.match(/function TendinaCompetenzaCustom[\s\S]*?<\/button>/)?.[0] || '';
+  assert.ok(bloccoComp.length > 0, 'TendinaCompetenzaCustom non trovata');
+  assert.match(bloccoComp, /className="campo-modulo-box"/);
+  assert.match(bloccoComp, /color:\s*'inherit'/);
+});

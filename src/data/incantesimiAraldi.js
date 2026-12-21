@@ -20,6 +20,21 @@ export const INCANTESIMI_ARALDI = [
 export const NOTA_INCANTESIMO_ARALDI = 'Lista ampliata Araldi: 1 Segreto/liv (+1 Debito)';
 
 /**
+ * Riconosce se una riga incantesimo e' taggata «Araldi» (stesso criterio usato
+ * per chip «✦ Araldi», icona, nota Segreti/Debito, ordinamento in fondo ai
+ * preparati e sfondo arancione tenue sulla riga): id `araldi-...`, nota che
+ * cita gli Araldi oppure flag `bonus` su un incantesimo della lista ampliata.
+ */
+export function eIncantesimoAraldi(s) {
+  if (!s || typeof s !== 'object') return false;
+  return Boolean(
+    String(s.id ?? '').startsWith('araldi-') ||
+    /araldi/i.test(s.note || '') ||
+    (s.bonus && INCANTESIMI_ARALDI.some(([n]) => n.toLowerCase() === String(s.nome || '').trim().toLowerCase()))
+  );
+}
+
+/**
  * Un incantesimo e' uno dei BONUS del manuale «Araldi del Segreto» (lista
  * ampliata)? Vero se ha il flag `bonus`, se il suo id e' `araldi-...`, se la
  * nota cita gli Araldi o se il nome e' uno dei dieci della lista ampliata.

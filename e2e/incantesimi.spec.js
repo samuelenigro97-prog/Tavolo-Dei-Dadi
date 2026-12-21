@@ -473,3 +473,64 @@ test('incantesimi con id numerico (schede vecchie) non mandano in errore la sche
   await expect(page.locator('.spell-row').first()).toBeVisible();
   expect(errori.filter((m) => /startsWith/.test(m))).toEqual([]);
 });
+
+test('spell Araldi: ricevono classe .spell-riga-araldi e sfondo arancione tenue in tema scuro e chiaro; spell normali no (v4.141.12)', async ({ page }) => {
+  await page.addInitScript(() => {
+    try {
+      const m = JSON.parse(localStorage.getItem('scheda-interattiva:manuali') || '{}');
+      localStorage.setItem('scheda-interattiva:manuali', JSON.stringify({ ...m, araldi: true }));
+    } catch {}
+  });
+  await apriScheda(page);
+  await page.getByRole('button', { name: 'Da modello' }).click();
+  await page.getByTestId('modelli-poteri').getByRole('button', { name: /Aggiungi \d+ poteri/ }).click();
+  await expect(page.locator('.spell-riga-araldi').first()).toBeVisible();
+  for (const tema of ['scuro', 'chiaro']) {
+    await page.evaluate((t) => {
+      document.documentElement.setAttribute('data-tema', t);
+    }, tema);
+    // Attende la fine della transition: all 0.2s ease sul contenitore riga.
+    await page.waitForTimeout(300);
+
+    const dati = await page.evaluate(() => {
+      const probeBg = (cssVar) => {
+        const el = document.createElement('div');
+        el.style.background = `var(${cssVar})`;
+        document.body.appendChild(el);
+        const bg = getComputedStyle(el).backgroundColor;
+        el.remove();
+        return bg;
+      };
+      const araldiBgAtteso = probeBg('--c-araldi-row-bg');
+      const righe = Array.from(document.querySelectorAll('.spell-row')).map((row) => {
+        const box = row.parentElement;
+        const nomeBtn = Array.from(row.querySelectorAll('button')).find((b) => (b.style.textDecoration || '').includes('underline'));
+        const cs = box ? getComputedStyle(box) : null;
+        return {
+          nome: nomeBtn?.textContent?.trim() || '',
+          haChipAraldi: (row.textContent || '').includes('✦ Araldi'),
+          haClasseAraldi: box?.classList.contains('spell-riga-araldi') || false,
+          dataAraldi: box?.getAttribute('data-araldi') || null,
+          bgImage: cs ? cs.backgroundImage : '',
+        };
+      });
+      return { araldiBgAtteso, righe };
+    });
+
+    const righeAraldi = dati.righe.filter((r) => r.haChipAraldi);
+    const righeNormali = dati.righe.filter((r) => !r.haChipAraldi);
+    expect(righeAraldi.length).toBeGreaterThanOrEqual(5);
+    expect(righeNormali.length).toBeGreaterThanOrEqual(5);
+
+    for (const r of righeAraldi) {
+      expect(r.haClasseAraldi, `${r.nome} (${tema})`).toBe(true);
+      expect(r.dataAraldi, `${r.nome} (${tema})`).toBe('true');
+      expect(r.bgImage, `${r.nome} (${tema})`).toContain(dati.araldiBgAtteso);
+    }
+    for (const r of righeNormali) {
+      expect(r.haClasseAraldi, `${r.nome} (${tema})`).toBe(false);
+      expect(r.dataAraldi, `${r.nome} (${tema})`).toBeNull();
+      expect(r.bgImage, `${r.nome} (${tema})`).toBe('none');
+    }
+  }
+});

@@ -11,7 +11,7 @@ import { punteggioCaratteristica, oggettiConEffettoAttivo, effettiSfinimento, tr
 import { bonusPotereBersaglio, soglieDebitoAttive } from './poteri.js';
 import { spiegaIncantesimo } from '../data/spiegazioni.js';
 import { INCANTESIMI_DB, datiIncantesimo, valoreIncantesimoPerEdizione } from '../data/incantesimi.js';
-import { INCANTESIMI_ARALDI } from '../data/incantesimiAraldi.js';
+import { eIncantesimoAraldi } from '../data/incantesimiAraldi.js';
 import { ABILITA, CARATTERISTICHE } from '../data/caratteristiche.js';
 import { EFFETTI_CONDIZIONI, ETICHETTE_EFFETTI, effettiCondizione } from '../data/condizioni.js';
 import { GUIDA_ABILITA_5E } from '../data/guidaAbilita5e.js';
@@ -192,10 +192,7 @@ export function ordinaIncantesimiGruppo(lista = []) {
   // fondo al blocco dei preparati, dopo l'ultima spell normale; dentro il
   // loro gruppo restano in ordine alfabetico. Il blocco catalogo (2) e i
   // non preparati (1) non cambiano: alfabetico pieno.
-  const eAraldi = (s) => String(s?.id ?? '').startsWith('araldi-')
-    || /araldi/i.test(s?.note || '')
-    || (s?.bonus && INCANTESIMI_ARALDI.some(([n]) => n.toLowerCase() === String(s?.nome || '').trim().toLowerCase()));
-  const codaAraldi = (s) => (blocco(s) === 0 && eAraldi(s) ? 1 : 0);
+  const codaAraldi = (s) => (blocco(s) === 0 && eIncantesimoAraldi(s) ? 1 : 0);
   return [...(lista || [])].sort(
     (a, b) =>
       blocco(a) - blocco(b) ||

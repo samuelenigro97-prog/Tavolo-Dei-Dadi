@@ -46,8 +46,18 @@ test.describe('Sezioni: angoli decorati', () => {
     expect(displays.every((d) => d !== 'none')).toBe(true);
   });
 
-  test('i campi dell\'anagrafica e le rispettive etichette sono perfettamente allineati a filo a sinistra (diff 0px)', async ({ page }) => {
-    const measurements = await page.evaluate(() => {
+  test('i campi dell\'anagrafica e le rispettive etichette sono perfettamente allineati a filo a sinistra (diff 0px) e hanno i colori scambiati (v4.141.11)', async ({ page }) => {
+    const { rows: measurements, inkColor, inkDimColor } = await page.evaluate(() => {
+      const probe = (cssVar) => {
+        const el = document.createElement('span');
+        el.style.color = `var(${cssVar})`;
+        document.body.appendChild(el);
+        const col = getComputedStyle(el).color;
+        el.remove();
+        return col;
+      };
+      const inkColor = probe('--c-ink');
+      const inkDimColor = probe('--c-ink-dim');
       const rows = [];
       document.querySelectorAll('.campi-anagrafica').forEach((row) => {
         const cols = [];
@@ -57,19 +67,25 @@ test.describe('Sezioni: angoli decorati', () => {
           const content = box ? (box.querySelector('select') || box.firstElementChild || box) : null;
           const labelRect = label?.getBoundingClientRect();
           const contentRect = content?.getBoundingClientRect();
+          const peText = col.classList.contains('campo-pe') ? box?.querySelector('span') : null;
           cols.push({
             colIdx,
             diff: Math.abs((contentRect?.x ?? 0) - (labelRect?.x ?? 0)),
+            labelColor: label ? getComputedStyle(label).color : null,
+            valueColor: (peText || content) ? getComputedStyle(peText || content).color : null,
           });
         });
         rows.push(cols);
       });
-      return rows;
+      return { rows, inkColor, inkDimColor };
     });
 
+    expect(inkColor).not.toBe(inkDimColor);
     for (const cols of measurements) {
       for (const col of cols) {
         expect(col.diff).toBeLessThan(0.5);
+        expect(col.labelColor).toBe(inkColor);
+        expect(col.valueColor).toBe(inkDimColor);
       }
     }
   });
