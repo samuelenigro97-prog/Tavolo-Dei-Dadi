@@ -112,6 +112,41 @@ function TendinaCompetenzaCustom({
   const [aperto, setAperto] = useState(false);
   const [cerca, setCerca] = useState('');
   const [nuovaVoce, setNuovaVoce] = useState('');
+  const btnRef = useRef(null);
+  const [posPannello, setPosPannello] = useState(null);
+
+  // Il pannello si renderizza in un portal su document.body, in position:fixed
+  // ancorata al campo. Dentro la sezione restava intrappolato nel contesto di
+  // impilamento della .sezione (backdrop-filter del vetro smerigliato): le
+  // sezioni successive (Risorse di Classe, Poteri) lo coprivano nonostante lo
+  // z-index 1201, e si vedevano solo i pezzi nelle fessure tra le sezioni
+  // (bug segnalato da Samuele il 2026-12-21 sul popup Lingue).
+  function calcolaPosPannello() {
+    const r = btnRef.current?.getBoundingClientRect();
+    if (!r) return null;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const width = Math.min(Math.max(r.width, 220), vw - 16);
+    const left = Math.max(8, Math.min(r.left, vw - width - 8));
+    const spazioSotto = vh - r.bottom - 3;
+    const spazioSopra = r.top - 3;
+    if (spazioSotto >= 180 || spazioSotto >= spazioSopra) {
+      return { left, width, top: r.bottom + 3, maxHeight: Math.max(150, Math.min(270, spazioSotto - 8)) };
+    }
+    return { left, width, bottom: vh - r.top + 3, maxHeight: Math.max(150, Math.min(270, spazioSopra - 8)) };
+  }
+
+  useEffect(() => {
+    if (!aperto) return undefined;
+    const aggiorna = () => setPosPannello(calcolaPosPannello());
+    window.addEventListener('resize', aggiorna);
+    document.addEventListener('scroll', aggiorna, true);
+    return () => {
+      window.removeEventListener('resize', aggiorna);
+      document.removeEventListener('scroll', aggiorna, true);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aperto]);
 
   const query = cerca.trim().toLowerCase();
 
@@ -204,8 +239,9 @@ function TendinaCompetenzaCustom({
       </div>
       <button
         type="button"
+        ref={btnRef}
         className="campo-modulo-box"
-        onClick={() => setAperto((v) => !v)}
+        onClick={() => { if (!aperto) setPosPannello(calcolaPosPannello()); setAperto((v) => !v); }}
         style={{
           ...styles.moduloCampo,
           height: 25,
@@ -228,7 +264,7 @@ function TendinaCompetenzaCustom({
         <span style={{ fontSize: 11, color: C.inkDim, flexShrink: 0 }}>{aperto ? '▲' : '▼'}</span>
       </button>
 
-      {aperto && (
+      {aperto && posPannello && createPortal(
         <>
           {/* Backdrop trasparente per chiudere al click esterno */}
           <div
@@ -236,15 +272,15 @@ function TendinaCompetenzaCustom({
             style={{ position: 'fixed', inset: 0, zIndex: 1200, background: 'transparent' }}
           />
           <div
+            className="tendina-competenza-pannello"
             onClick={(e) => e.stopPropagation()}
             style={{
-              position: 'absolute',
-              top: 'calc(100% + 3px)',
-              left: 0,
-              right: 0,
-              minWidth: 220,
-              maxWidth: '92vw',
-              maxHeight: 270,
+              position: 'fixed',
+              top: posPannello.top,
+              bottom: posPannello.bottom,
+              left: posPannello.left,
+              width: posPannello.width,
+              maxHeight: posPannello.maxHeight,
               display: 'flex',
               flexDirection: 'column',
               background: C.panel,
@@ -332,7 +368,8 @@ function TendinaCompetenzaCustom({
               </div>
             )}
           </div>
-        </>
+        </>,
+        document.body
       )}
     </div>
   );
@@ -1933,7 +1970,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.141.12';
+const APP_VERSION = '4.141.13';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';

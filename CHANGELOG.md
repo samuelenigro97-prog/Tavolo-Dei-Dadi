@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.141.13] – 2026-12-21
+
+### Corretto
+- **Popup delle tendine Competenze coperto dalle sezioni successive** (segnalazione di Samuele con screenshot, 2026-12-21: il selettore Lingue si apriva sopra «Risorse di Classe» ma il suo corpo risultava trasparente/illetto, con la lista visibile solo a pezzi nelle fessure tra le sezioni e il campo «Altro personalizzato» dietro «Poteri»). Causa: il pannello di `TendinaCompetenzaCustom` (`src/App.jsx`) era `position: absolute` dentro la `.sezione`, che con il vetro smerigliato globale (v4.141.5, `backdrop-filter` su tutte le `.sezione`) crea un contesto di impilamento chiuso: lo `z-index: 1201` del pannello valeva solo dentro la sezione Competenze, e le sezioni sorelle successive nel DOM (Risorse di Classe, Poteri) lo coprivano. Riprodotto con Playwright nelle stesse condizioni dello screenshot (preset Underdark, sezione Competenze aperta): `elementsFromPoint` sul pannello restituiva le sezioni sottostanti, mai il pannello.
+  - **Correzione (causa comune, non solo Lingue)**: il pannello e il suo backdrop ora si renderizzano in un **portal su `document.body`** con `position: fixed` ancorata al rettangolo del campo (stesso pattern dei popover «fonte bonus» in `src/utils/popover.js`): larghezza del campo (min 220px, mai fuori schermo), altezza max 270px con scroll interno, apertura verso l'alto se sotto non c'è spazio, posizione ricalcolata su scroll/resize. Sfondo pieno del tema (`C.panel`), testo e chip invariati. Vale per tutte le tendine che condividono il componente: **Armature, Categorie di Armi, Armi, Strumenti e Lingue**.
+  - **Verifiche**: nuovo test e2e `e2e/tendine-competenze.spec.js` (pannello in portal su body, sfondo opaco, pannello sopra a tutto al centro e sul primo elemento, toggle lingua Nanico con salvataggio e ripristino, chiusura con X e con click fuori; stesso controllo sul popup Strumenti). Selezione/deselezione, salvataggio e chiusure invariati nel comportamento.
+
 ## [4.141.12] – 2026-12-21
 
 ### Cambiato

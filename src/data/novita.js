@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.13',
+    voci: {
+      it: [
+        'Competenze: corretto il popup delle tendine (Lingue, Strumenti, Armi, Armature) che usciva coperto dalle sezioni sotto; ora si apre sopra a tutto, leggibile.',
+      ],
+      en: [
+        'Proficiencies: fixed the dropdown popups (Languages, Tools, Weapons, Armor) being covered by the sections below; they now open on top, readable.',
+      ],
+    },
+  },
+  {
     versione: '4.141.12',
     voci: {
       it: [
