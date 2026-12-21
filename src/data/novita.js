@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.10',
+    voci: {
+      it: [
+        'Inventario stile BG3: paper doll con slot corpo + zaino.',
+      ],
+      en: [
+        'BG3-style inventory: paper doll with body slots + backpack.',
+      ],
+    },
+  },
+  {
     versione: '4.141.9',
     voci: {
       it: [

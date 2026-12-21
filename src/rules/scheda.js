@@ -3,6 +3,7 @@
 import { modificatore, bonusCompetenzaDaLivello } from './dadi.js';
 import { ABILITA } from '../data/caratteristiche.js';
 import { bonusPotereBersaglio, potereInEffetto, soglieDebitoAttive } from './poteri.js';
+import { slotPerOggetto, risolviSlotEquipaggiati } from './equipaggiamentoSlot.js';
 
 export function formattaNomePg(nome) {
   if (!nome || typeof nome !== 'string') return '';
@@ -35,7 +36,8 @@ function nomeNormalizzato(v) {
   return String(v || '').toLocaleLowerCase('it').replace(/[^a-zà-ÿ0-9]/gi, ' ').replace(/\s+/g, ' ').trim();
 }
 
-/** Un effetto dell'inventario funziona solo se l'oggetto è indossato e,
+/** Un effetto dell'inventario funziona solo se l'oggetto è indossato (nel suo
+ * slot corpo quando previsto: mai due mantelli o tre anelli attivi insieme) e,
  * quando richiesto, occupa anche uno degli slot di sintonia.
  * In Metamorfosi (Polymorph, PHB p. 260) l'equipaggiamento si fonde nella
  * nuova forma e il personaggio non può attivare, usare, impugnare né
@@ -43,8 +45,12 @@ function nomeNormalizzato(v) {
 export function oggettiConEffettoAttivo(scheda) {
   if (scheda?.metamorfosi?.attiva) return [];
   const sintonia = Array.isArray(scheda?.sintonia) ? scheda.sintonia : (scheda?.sintonia ? [scheda.sintonia] : []);
-  return (Array.isArray(scheda?.inventario) ? scheda.inventario : []).filter((o) => {
+  const inventario = Array.isArray(scheda?.inventario) ? scheda.inventario : [];
+  const { assegnati } = risolviSlotEquipaggiati(inventario);
+  return inventario.filter((o) => {
     if (!o?.equip || !o.effettoMeccanico) return false;
+    // Se l'oggetto appartiene a uno slot corpo, è attivo SOLO se occupa effettivamente uno slot.
+    if (slotPerOggetto(o) && !assegnati.has(o)) return false;
     if (!o.richiedeSintonia) return true;
     const nome = nomeNormalizzato(o.nome);
     return sintonia.some((s) => {

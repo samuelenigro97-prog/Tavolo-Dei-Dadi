@@ -2895,6 +2895,395 @@ tbody tr:hover, .riga-azione:hover {
   .inventario-table tr:not(.inventario-riga) { display: block; margin: -8px 0 8px; }
   .inventario-table tr:not(.inventario-riga) td[colspan] { display: block; width: auto; padding: 8px 12px !important; }
 }
+
+/* ============================================================================
+   INVENTARIO STILE BG3 (v4.141.10):
+   Desktop: Zaino a SINISTRA, Equipaggiamento (paper doll + manichino generico) a DESTRA.
+   Mobile / stretto: Equipaggiamento SOPRA, Zaino SOTTO.
+   ============================================================================ */
+.inventario-bg3-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(370px, 0.96fr);
+  gap: 14px;
+  align-items: start;
+}
+.inventario-pannello {
+  background: color-mix(in srgb, var(--c-panel-light) 74%, transparent);
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+:root[data-tema="scuro"] .inventario-pannello {
+  background: color-mix(in srgb, var(--c-panel) 54%, transparent);
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+}
+:root[data-tema="chiaro"] .inventario-pannello {
+  background: color-mix(in srgb, var(--c-panel-light) 78%, transparent);
+  backdrop-filter: blur(8px) saturate(1.1);
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+}
+.inventario-pannello-zaino {
+  grid-column: 1;
+  order: 1;
+}
+.inventario-pannello-zaino .inventario-table {
+  width: 100%;
+  table-layout: auto;
+}
+.inventario-pannello-zaino .inventario-table th,
+.inventario-pannello-zaino .inventario-table td {
+  padding: 5px 4px;
+}
+.inventario-pannello-zaino .inventario-table select[aria-label="Effetto"],
+.inventario-pannello-zaino .inventario-table select[aria-label="Effect"] {
+  width: 220px;
+  max-width: 100% !important;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.inventario-pannello-equip {
+  grid-column: 2;
+  order: 2;
+}
+@media (min-width: 981px) {
+  .inventario-pannello-equip {
+    position: sticky;
+    top: 68px;
+  }
+}
+.inventario-pannello-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-border) 85%, var(--c-gold-dark));
+  flex-wrap: wrap;
+}
+.inventario-pannello-meta {
+  font-size: 12px;
+  color: var(--c-ink-dim);
+  white-space: nowrap;
+}
+
+/* Griglia interna della Paper Doll: 5 slot SX | Manichino centrale | 5 slot DX */
+.paperdoll-griglia {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+.paperdoll-colonna {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.paperdoll-centro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 2px;
+  border-radius: 10px;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--c-gold) 12%, transparent) 0%, transparent 72%);
+  color: var(--c-gold-dark);
+  min-height: 250px;
+}
+:root[data-tema="scuro"] .paperdoll-centro {
+  color: var(--c-gold);
+}
+.paperdoll-manichino-svg {
+  width: 100%;
+  max-width: 100px;
+  height: auto;
+  max-height: 264px;
+  display: block;
+}
+
+/* Fascia armi / focus in basso */
+.paperdoll-mani {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px dashed color-mix(in srgb, var(--c-border) 85%, var(--c-gold-dark));
+}
+
+/* Singolo slot della Paper Doll */
+.paperdoll-slot {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 52px;
+  border-radius: 9px;
+  box-sizing: border-box;
+  font-family: var(--font-body);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.paperdoll-slot.vuoto {
+  appearance: none;
+  width: 100%;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  border: 1px dashed color-mix(in srgb, var(--c-border) 75%, var(--c-gold-dark));
+  background: color-mix(in srgb, var(--c-panel) 45%, transparent);
+  color: var(--c-ink-dim);
+  text-align: center;
+}
+.paperdoll-slot.vuoto:hover,
+.paperdoll-slot.vuoto:focus-visible {
+  border-color: var(--c-gold-dark);
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-gold) 10%, var(--c-panel));
+  outline: 2px solid var(--c-gold);
+  outline-offset: 1px;
+}
+.paperdoll-slot.vuoto.disponibile {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--c-gold-dark) 72%, var(--c-border));
+}
+.paperdoll-slot-vuoto-corpo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+}
+.paperdoll-slot-siluetta {
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+.paperdoll-slot-vuoto-label {
+  font-size: 11px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.paperdoll-slot-disponibili {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--c-gold-dark);
+}
+
+.paperdoll-slot.pieno {
+  border: 1.5px solid color-mix(in srgb, var(--c-gold-dark) 75%, var(--c-border));
+  background: color-mix(in srgb, var(--c-panel) 84%, transparent);
+}
+.paperdoll-slot.pieno.magico {
+  border-color: color-mix(in srgb, var(--c-magico) 72%, var(--c-gold-dark));
+  background: color-mix(in srgb, var(--c-magico) 16%, var(--c-panel));
+}
+.paperdoll-slot.selezionato {
+  border-color: var(--c-gold);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-gold) 36%, transparent);
+}
+.paperdoll-slot.evidenziato {
+  box-shadow: 0 0 0 2px var(--c-gold);
+}
+.paperdoll-slot-trigger {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--c-ink);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  min-width: 0;
+  padding: 5px 22px 6px 7px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 8px;
+}
+.paperdoll-slot-trigger:focus-visible {
+  outline: 2px solid var(--c-gold);
+  outline-offset: -2px;
+}
+.paperdoll-slot-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
+.paperdoll-slot-etichetta {
+  font-size: 10px;
+  color: var(--c-ink-dim);
+  letter-spacing: 0.3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.paperdoll-slot-indicatori {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.paperdoll-badge-sintonia {
+  font-size: 11px;
+  line-height: 1;
+  color: var(--c-gold-dark);
+}
+.paperdoll-badge-attivo {
+  font-size: 11px;
+  line-height: 1;
+}
+.paperdoll-slot-oggetto {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.paperdoll-slot-testo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.paperdoll-slot-nome {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--c-ink);
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.paperdoll-slot-ca {
+  font-size: 10px;
+  color: var(--c-ink-dim);
+  line-height: 1.15;
+}
+.paperdoll-slot-togli {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--c-ink-dim);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.paperdoll-slot-togli:hover,
+.paperdoll-slot-togli:focus-visible {
+  color: var(--c-red);
+  background: color-mix(in srgb, var(--c-red) 14%, transparent);
+  outline: none;
+}
+
+/* Dettaglio / picker inline sotto la paper doll */
+.paperdoll-dettaglio {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--c-gold-dark) 65%, var(--c-border));
+  background: color-mix(in srgb, var(--c-panel) 92%, transparent);
+}
+.paperdoll-dettaglio-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.paperdoll-picker-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--c-border);
+  background: color-mix(in srgb, var(--c-panel-light) 80%, transparent);
+  color: var(--c-ink);
+  font-family: var(--font-body);
+  cursor: pointer;
+  text-align: left;
+  min-height: 40px;
+}
+.paperdoll-picker-item:hover,
+.paperdoll-picker-item:focus-visible {
+  border-color: var(--c-gold-dark);
+  background: color-mix(in srgb, var(--c-gold) 12%, var(--c-panel-light));
+  outline: none;
+}
+
+/* Etichetta compatta dello slot destinazione nella lista Zaino */
+.zaino-slot-tag {
+  font-size: 10px;
+  color: var(--c-ink-dim);
+  border: 1px solid color-mix(in srgb, var(--c-border) 80%, transparent);
+  border-radius: 5px;
+  padding: 1px 5px;
+  white-space: nowrap;
+}
+
+/* Breakpoint intermedio e mobile: Equipaggiamento SOPRA, Zaino SOTTO */
+@media (max-width: 980px) {
+  .inventario-bg3-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .inventario-pannello-equip {
+    grid-column: 1;
+    order: 1;
+  }
+  .inventario-pannello-zaino {
+    grid-column: 1;
+    order: 2;
+  }
+}
+@media (max-width: 560px) {
+  .inventario-pannello {
+    padding: 10px 10px;
+  }
+  .paperdoll-griglia {
+    grid-template-columns: minmax(0, 1fr) 68px minmax(0, 1fr);
+    gap: 6px;
+  }
+  .paperdoll-centro {
+    min-height: 210px;
+    padding: 4px 0;
+  }
+  .paperdoll-manichino-svg {
+    max-width: 66px;
+  }
+  .paperdoll-slot {
+    min-height: 48px;
+  }
+  .paperdoll-slot-togli {
+    width: 24px;
+    height: 24px;
+  }
+  .paperdoll-mani {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+}
 .selettore-personaggio-desktop {
   display: flex !important;
 }

@@ -10,6 +10,8 @@ import { Editable, Rollable, PulsanteTiro, iconaTipoDanno, BadgeTiroColpire, Bad
 import { SezionePoteri, BadgePotere } from './ui/PoteriSezione.jsx';
 import { IconaAzione, IconaRunica, IconaOggetto, IconaUI, rimuoviEmoji, IconaModalInfo } from './ui/IconaFantasy.jsx';
 import { caTotale, competenteInArmatura, bonusAbilita, bonusTiroSalvezza, bonusClasseArmaturaOggetti, bonusTiriSalvezzaOggetti, oggettiConEffettoAttivo, punteggioCaratteristica, formattaNomePg, formattaTitoloVoce, tagliaEffettiva, parseAzioneBestia, estraiTipoDannoBestia, MOLTIPLICATORI_TAGLIA, SPAZIO_TAGLIA_5E, LOTTA_MAX_TAGLIA_5E, bonusCopertura, TIPI_COPERTURA_5E, analizzaArmaVersatileEPortata, alternaImpugnaturaVersatile, analizzaMunizioniArma, estraiCategorieNota, coloreCategoria, separaNotaIncantesimo, esitoDannoPf0, attaccoIncantesimoAttivo, patchTransizionePf, cdConcentrazione, difesaControDanno, dannoConDifesa, iniziativaTotale, pfMassimiEffettivi, effettiSfinimento, trasformazioneAttiva, dadiVitaRecuperatiRiposoLungo, trovaVantaggioAbilita, trovaVantaggioTiroSalvezza, trovaSvantaggioAbilita, trovaSvantaggioTiroSalvezza, trovaVantaggioAttacco, trovaSvantaggioAttacco, calcolaPunteggioPassivo, haVantaggioIniziativa, trattiVantaggioAttaccoBestia, calcolaStatoCombat } from './rules/scheda.js';
+import { SLOT_CORPO_MAPPA, slotPerOggetto, risolviSlotEquipaggiati, applicaEquipaggiaInSlot, applicaDisequipaggia } from './rules/equipaggiamentoSlot.js';
+import { PaperDollEquipaggiamento } from './ui/PaperDollEquipaggiamento.jsx';
 import { normalizzaTrascrizione } from './rules/importSchede.js';
 import { FLYORA_JSON, VAELION_JSON, ELEVORN_JSON, WENDELL_JSON, LYRIAN_JSON } from "./data/esempi.js";
 import { fixEquipaggiamentoVaelion, migrazioneRegoleVaelion, autoIdratazionePersonaggioPredefinito, applicaPresetSempreProntiVaelion } from './data/migrazioniPersonaggi.js';
@@ -1931,7 +1933,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.141.9';
+const APP_VERSION = '4.141.10';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -2686,6 +2688,7 @@ function normalizeImported(rawDati) {
             id: o.id || `inv-${i}-${Math.random().toString(36).slice(2, 6)}`,
             nome: nomeVal, qta: qtaVal, peso: pesoVal,
             equip: equipVal, categoria: str(o.categoria) || (isFocus ? 'Focus' : ''),
+            ...(o.slotEquip && SLOT_CORPO_MAPPA[o.slotEquip] ? { slotEquip: o.slotEquip } : {}),
             usi: Number.isFinite(Number(o.usi)) ? Math.max(0, Number(o.usi)) : undefined,
             usiMax: Number.isFinite(Number(o.usiMax)) ? Math.max(0, Number(o.usiMax)) : undefined,
             ricarica: ['alba', 'breve', 'lungo', 'manuale', 'consumabile'].includes(o.ricarica) ? o.ricarica : '',
@@ -3589,7 +3592,6 @@ export default function App() {
   const [filtroDiario, setFiltroDiario] = useState('');
   const [vociDiarioChiuse, setVociDiarioChiuse] = useState({});
   const [filtroInventario, setFiltroInventario] = useState('');
-  const [filtroVistaInventario, setFiltroVistaInventario] = useState('tutti'); // 'tutti' | 'equip' | 'zaino'
   const [filtroCatInventario, setFiltroCatInventario] = useState('tutti'); // 'tutti' | 'armi_armature' | 'pozioni' | 'magici' | 'attrezzi'
   const [effettoInventarioAperto, setEffettoInventarioAperto] = useState(null);
   const [apertiContenitori, setApertiContenitori] = useState({});
@@ -17209,65 +17211,125 @@ export default function App() {
                     ...(indice >= 0 ? { sintonia: sintoniaArr.filter((_, i) => i !== indice) } : {}),
                   });
                 };
-                const toggleEquip = (o, checked) => {
-                  // 1) Scudo: aggiorna il flag scudo del riquadro CA.
-                  if (eScudo(o.nome)) {
-                    aggiorna({
-                      inventario: inv.map((x) => (x.id === o.id ? { ...x, equip: checked } : x)),
-                      armatura: { ...scheda.armatura, scudo: checked },
+                const { perSlot, inZaino } = risolviSlotEquipaggiati(inv);
+                const toggleEquip = (o, checked, slotTarget = null) => {
+                  const eArmaOggetto = (item) => {
+                    if (!item) return null;
+                    const armaNota = trovaArma(item.nome) || ARMI_5E.find((w) => w.nome.toLowerCase() === String(item.nome || '').toLowerCase());
+                    const isW = Boolean(armaNota || item.categoria === 'Arma' || (scheda.attacchi?.some((a) => a.nome.toLowerCase() === String(item.nome || '').toLowerCase())));
+                    return isW ? { armaNota } : null;
+                  };
+                  const rimuoviDaSintonia = (listaSint, item) => {
+                    if (!item?.effettoMeccanico || !item?.richiedeSintonia) return { lista: listaSint, cambiata: false };
+                    const nItem = normalizzaNomeOggetto(item.nome);
+                    const idx = listaSint.findIndex((s) => {
+                      const v = normalizzaNomeOggetto(s);
+                      return nItem && v && (v.includes(nItem) || nItem.includes(v));
                     });
-                    return;
-                  }
-                  // 2) Armatura: equipaggiandola la CA si calcola dal tipo/base; togliendola
-                  //    si torna "senza armatura" (come per le armi nella sezione Combattimento).
-                  const armInfo = trovaArmatura(o.nome);
-                  if (armInfo) {
-                    const nuovaArmatura = checked
-                      ? { ...scheda.armatura, tipo: armInfo.tipo, base: armInfo.base, nome: o.nome }
-                      : { ...scheda.armatura, tipo: 'nessuna', base: 0, nome: '' };
-                    aggiorna({
-                      // Se sto equipaggiando questa armatura, tolgo il flag "equip" da eventuali
-                      // altre armature (se ne indossa una sola alla volta).
-                      inventario: inv.map((x) => {
-                        if (x.id === o.id) return { ...x, equip: checked };
-                        if (checked && trovaArmatura(x.nome) && !eScudo(x.nome)) return { ...x, equip: false };
-                        return x;
-                      }),
-                      armatura: nuovaArmatura,
-                    });
-                    return;
-                  }
-                  // 3) Arma: come prima, la aggiunge/rimuove dalla sezione Combattimento.
-                  const armaNota = trovaArma(o.nome) || ARMI_5E.find((w) => w.nome.toLowerCase() === o.nome.toLowerCase());
-                  const isWeapon = Boolean(armaNota || o.categoria === 'Arma' || (scheda.attacchi?.some((a) => a.nome.toLowerCase() === o.nome.toLowerCase())));
+                    if (idx === -1) return { lista: listaSint, cambiata: false };
+                    const copia = [...listaSint];
+                    copia.splice(idx, 1);
+                    return { lista: copia, cambiata: true };
+                  };
+
+                  let nuovaArmatura = { ...scheda.armatura };
+                  let armaturaCambiata = false;
                   let newAttacchi = Array.isArray(scheda.attacchi) ? [...scheda.attacchi] : [];
+                  let attacchiCambiati = false;
+                  let nuovaSintonia = Array.isArray(scheda.sintonia) ? [...scheda.sintonia] : (scheda.sintonia ? [scheda.sintonia] : []);
+                  let sintoniaCambiata = false;
+
                   if (checked) {
-                    if (isWeapon) {
-                      if (!newAttacchi.some((a) => a.nome.toLowerCase() === o.nome.toLowerCase())) {
-                        const attackData = armaNota
-                          ? attaccoDaArma(armaNota, scheda, o.nome)
-                          : { nome: o.nome, bonus: 0, danno: '1d6', tipoDanno: 'Contundente', note: '' };
-                        newAttacchi.push({ id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, categoria: 'Azione', ...attackData });
+                    const { inventario: invDopoSlot, rimossoDaSlot } = applicaEquipaggiaInSlot(inv, o.id, slotTarget);
+
+                    // Se lo scambio toglie uno scudo o un'arma o un oggetto sintonizzato, aggiorna i campi collegati
+                    if (rimossoDaSlot) {
+                      if (eScudo(rimossoDaSlot.nome) && !eScudo(o.nome)) {
+                        nuovaArmatura = { ...nuovaArmatura, scudo: false };
+                        armaturaCambiata = true;
+                      }
+                      if (eArmaOggetto(rimossoDaSlot)) {
+                        const prima = newAttacchi.length;
+                        newAttacchi = newAttacchi.filter((a) => a.nome.toLowerCase() !== String(rimossoDaSlot.nome || '').toLowerCase());
+                        if (newAttacchi.length !== prima) attacchiCambiati = true;
+                      }
+                      const resRem = rimuoviDaSintonia(nuovaSintonia, rimossoDaSlot);
+                      if (resRem.cambiata) {
+                        nuovaSintonia = resRem.lista;
+                        sintoniaCambiata = true;
                       }
                     }
-                  } else {
-                    newAttacchi = newAttacchi.filter((a) => a.nome.toLowerCase() !== o.nome.toLowerCase());
+
+                    // Scudo / Armatura del nuovo oggetto
+                    if (eScudo(o.nome)) {
+                      nuovaArmatura = { ...nuovaArmatura, scudo: true };
+                      armaturaCambiata = true;
+                    } else {
+                      const armInfo = trovaArmatura(o.nome);
+                      if (armInfo) {
+                        nuovaArmatura = { ...nuovaArmatura, tipo: armInfo.tipo, base: armInfo.base, nome: o.nome };
+                        armaturaCambiata = true;
+                      }
+                    }
+
+                    // Arma: aggiungi agli attacchi se assente
+                    const infoArma = eArmaOggetto(o);
+                    if (infoArma && !newAttacchi.some((a) => a.nome.toLowerCase() === String(o.nome || '').toLowerCase())) {
+                      const attackData = infoArma.armaNota
+                        ? attaccoDaArma(infoArma.armaNota, scheda, o.nome)
+                        : { nome: o.nome, bonus: 0, danno: '1d6', tipoDanno: 'Contundente', note: '' };
+                      newAttacchi.push({ id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, categoria: 'Azione', ...attackData });
+                      attacchiCambiati = true;
+                    }
+
+                    // Sintonia automatica se richiesta dall'oggetto equipaggiato
+                    if (o.richiedeSintonia && o.effettoMeccanico) {
+                      const nItem = normalizzaNomeOggetto(o.nome);
+                      const giaPresente = nuovaSintonia.some((s) => {
+                        const v = normalizzaNomeOggetto(s);
+                        return nItem && v && (v.includes(nItem) || nItem.includes(v));
+                      });
+                      if (!giaPresente) {
+                        const occupati = nuovaSintonia.filter((s) => String(s || '').trim());
+                        if (occupati.length < 3) nuovaSintonia = [...occupati, o.nome];
+                        else nuovaSintonia = [occupati[0], occupati[1], o.nome];
+                        sintoniaCambiata = true;
+                      }
+                    }
+
+                    aggiorna({
+                      inventario: invDopoSlot,
+                      ...(armaturaCambiata ? { armatura: nuovaArmatura } : {}),
+                      ...(attacchiCambiati ? { attacchi: newAttacchi } : {}),
+                      ...(sintoniaCambiata ? { sintonia: nuovaSintonia } : {}),
+                    });
+                    return;
                   }
-                  // 4) Oggetti con sintonia (es. Guanti FOR 19): equipaggiando aggiungi in sintonia se richiesto
-                  let nuovaSintonia = Array.isArray(scheda.sintonia) ? [...scheda.sintonia] : [];
-                  const nomeNorm = String(o.nome || '').toLowerCase();
-                  const inSintoniaIdx = nuovaSintonia.findIndex((s) => String(s).toLowerCase().includes(nomeNorm) || nomeNorm.includes(String(s).toLowerCase()));
-                  if (checked && o.richiedeSintonia && o.effettoMeccanico && inSintoniaIdx === -1) {
-                    if (nuovaSintonia.length < 3) nuovaSintonia.push(o.nome);
-                    else nuovaSintonia[2] = o.nome;
-                  } else if (!checked && inSintoniaIdx !== -1) {
-                    nuovaSintonia.splice(inSintoniaIdx, 1);
+
+                  // Disequipaggia → torna nello zaino
+                  const { inventario: invDopoSlot } = applicaDisequipaggia(inv, o.id);
+                  if (eScudo(o.nome)) {
+                    nuovaArmatura = { ...nuovaArmatura, scudo: false };
+                    armaturaCambiata = true;
+                  } else if (trovaArmatura(o.nome)) {
+                    nuovaArmatura = { ...nuovaArmatura, tipo: 'nessuna', base: 0, nome: '' };
+                    armaturaCambiata = true;
                   }
-                  const sintoniaPatch = o.effettoMeccanico && o.richiedeSintonia ? { sintonia: nuovaSintonia } : {};
+                  const prima = newAttacchi.length;
+                  newAttacchi = newAttacchi.filter((a) => a.nome.toLowerCase() !== String(o.nome || '').toLowerCase());
+                  if (newAttacchi.length !== prima) attacchiCambiati = true;
+
+                  const resRem = rimuoviDaSintonia(nuovaSintonia, o);
+                  if (resRem.cambiata) {
+                    nuovaSintonia = resRem.lista;
+                    sintoniaCambiata = true;
+                  }
+
                   aggiorna({
-                    inventario: inv.map((x) => (x.id === o.id ? { ...x, equip: checked } : x)),
-                    attacchi: newAttacchi,
-                    ...sintoniaPatch,
+                    inventario: invDopoSlot,
+                    ...(armaturaCambiata ? { armatura: nuovaArmatura } : {}),
+                    ...(attacchiCambiati ? { attacchi: newAttacchi } : {}),
+                    ...(sintoniaCambiata ? { sintonia: nuovaSintonia } : {}),
                   });
                 };
                 const addItem = (nome) => {
@@ -17294,13 +17356,23 @@ export default function App() {
                         <div style={{ width: `${perc}%`, height: '100%', background: colore, transition: 'width 0.25s ease' }} />
                       </div>
                     </div>
-                    {/* Barra di ricerca, filtri vista/categoria e pulizia esauriti: tutto in
-                        un'unica riga (prima erano due righe separate, entrambe con un bottone
-                        "Tutti" che sembrava ripetuto — ora le due "Tutti" hanno icone diverse
-                        per distinguere a colpo d'occhio le due dimensioni di filtro: dove sta
-                        l'oggetto (Indossati/Zaino) e che tipo di oggetto è (Armi/Pozioni...). */}
+                    {/* Layout a due zone stile BG3:
+                        Desktop: ZAINO a sinistra, EQUIPAGGIAMENTO (paper doll) a destra.
+                        Mobile: EQUIPAGGIAMENTO sopra, ZAINO sotto. */}
+                    <div className="inventario-bg3-layout" data-testid="inventario-bg3-layout">
+                      <div className="inventario-pannello inventario-pannello-zaino" data-testid="pannello-zaino">
+                        <div className="inventario-pannello-header">
+                          <div style={{ ...styles.titoloSottosezione, marginBottom: 0 }}>
+                            {lingua === 'en' ? 'Backpack' : 'Zaino'}
+                          </div>
+                          <span className="inventario-pannello-meta">
+                            {inZaino.length} {inZaino.length === 1 ? tr('voce', 'item') : tr('voci', 'items')} · {pesoZainoTot.toFixed(1)} kg
+                          </span>
+                        </div>
+
+                    {/* Barra di ricerca, filtri categoria e pulizia esauriti */}
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 10, flexWrap: 'wrap' }}>
-                      <div style={{ display: 'flex', gap: 6, alignItems: 'center', flex: 1, minWidth: 180 }}>
+                      <div style={{ display: 'flex', gap: 6, alignItems: 'center', flex: 1, minWidth: 160 }}>
                         <input
                           type="text"
                           value={filtroInventario}
@@ -17312,39 +17384,6 @@ export default function App() {
                           <button style={styles.buttonMini} onClick={() => setFiltroInventario('')} aria-label={lingua === 'en' ? 'Clear search' : 'Cancella ricerca'}>✕</button>
                         )}
                       </div>
-
-                      {/* Segmented View Tabs: Tutti vs Equipaggiato vs Zaino */}
-                      <div style={{ display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' }}>
-                        {[
-                          ['tutti', lingua === 'en' ? 'All' : 'Tutti', null],
-                          ['equip', lingua === 'en' ? 'Equipped' : 'Indossati', 'scudo'],
-                          ['zaino', lingua === 'en' ? 'Backpack' : 'Zaino', 'zaino'],
-                        ].map(([k, label, iconaNome]) => (
-                          <button
-                            key={k}
-                            type="button"
-                            onClick={() => setFiltroVistaInventario(k)}
-                            style={{
-                              ...styles.buttonMini,
-                              fontSize: 11,
-                              padding: '4px 9px',
-                              borderRadius: 8,
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: 4,
-                              borderColor: filtroVistaInventario === k ? C.goldDark : C.border,
-                              background: filtroVistaInventario === k ? 'rgba(200,140,20,0.18)' : C.panel,
-                              color: filtroVistaInventario === k ? C.goldDark : C.ink,
-                              fontWeight: filtroVistaInventario === k ? 700 : 500,
-                            }}
-                          >
-                            {iconaNome && <IconaUI nome={iconaNome} dimensione={12} color="currentColor" />}
-                            <span>{label}</span>
-                          </button>
-                        ))}
-                      </div>
-
-                      <div style={{ width: 1, alignSelf: 'stretch', minHeight: 20, background: C.border }} />
 
                       {/* Barra Filtri Categoria Rapidi */}
                       <div style={{ display: 'flex', gap: 5, overflowX: 'auto', alignItems: 'center' }}>
@@ -17423,8 +17462,36 @@ export default function App() {
                       );
                     })()}
 
-                    {/* Lista oggetti */}
-                    {(inv.length > 0 || numMonete > 0) && (
+                    {/* Lista oggetti nello zaino (tutto ciò che non è in uno slot corpo della paper doll) */}
+                    {(() => {
+                      const zainoFiltrato = inZaino.filter((o) => {
+                        const matchTesto = !filtroInventario || (o.nome || '').toLowerCase().includes(filtroInventario.trim().toLowerCase());
+                        if (!matchTesto) return false;
+                        const isWeapon = ARMI_5E.some((w) => w.nome === o.nome) || attacchi.some((a) => a.nome === o.nome);
+                        const isArmor = trovaArmatura(o.nome) || eScudo(o.nome);
+                        const isPotion = ePozioneOConsumabile(o.nome, o.categoria);
+                        const isMagic = EFFETTI_OGGETTO_MAGICI.has(o.effettoMeccanico) || !!o.richiedeSintonia || indiceSintonia(o.nome) >= 0 || o.categoria === 'Oggetto Magico' || /bacchetta|pergamena|anello|amuleto|mantello|stivali|sfera/i.test(o.nome || '');
+                        const isTool = /arnesi|attrezzi|strumento|set|kit|strumenti/i.test(o.nome || '');
+
+                        if (filtroCatInventario === 'armi_armature' && !isWeapon && !isArmor) return false;
+                        if (filtroCatInventario === 'pozioni' && !isPotion) return false;
+                        if (filtroCatInventario === 'magici' && !isMagic) return false;
+                        if (filtroCatInventario === 'attrezzi' && !isTool) return false;
+
+                        return true;
+                      }).sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'it', { sensitivity: 'base' }));
+
+                      if (zainoFiltrato.length === 0) {
+                        return (
+                          <div style={{ padding: '14px 10px', textAlign: 'center', color: C.inkDim, fontSize: 12, fontStyle: 'italic' }}>
+                            {inZaino.length === 0
+                              ? tr('Lo zaino è vuoto. Aggiungi un oggetto qui sotto o toglilo dagli slot a destra.', 'The backpack is empty. Add an item below or unequip one from the slots.')
+                              : tr('Nessun oggetto nello zaino corrisponde ai filtri attivi.', 'No backpack items match the active filters.')}
+                          </div>
+                        );
+                      }
+
+                      return (
                       <div className="inventario-wrap" style={{ overflowX: 'auto' }}>
                         <table className="inventario-table" style={styles.table}>
                           <thead><tr>
@@ -17436,28 +17503,13 @@ export default function App() {
                             <th style={styles.th} />
                           </tr></thead>
                           <tbody>
-                            {inv.filter((o) => {
-                              const matchTesto = !filtroInventario || (o.nome || '').toLowerCase().includes(filtroInventario.trim().toLowerCase());
-                              if (!matchTesto) return false;
-                              const isWeapon = ARMI_5E.some((w) => w.nome === o.nome) || attacchi.some((a) => a.nome === o.nome);
-                              const isArmor = trovaArmatura(o.nome) || eScudo(o.nome);
-                              const isPotion = ePozioneOConsumabile(o.nome, o.categoria);
-                              const isMagic = EFFETTI_OGGETTO_MAGICI.has(o.effettoMeccanico) || !!o.richiedeSintonia || indiceSintonia(o.nome) >= 0 || o.categoria === 'Oggetto Magico' || /bacchetta|pergamena|anello|amuleto|mantello|stivali|sfera/i.test(o.nome || '');
-                              const isTool = /arnesi|attrezzi|strumento|set|kit|strumenti/i.test(o.nome || '');
-
-                              const isEquip = isWeapon ? attacchi.some((a) => a.nome === o.nome) : !!o.equip;
-                              if (filtroVistaInventario === 'equip' && !isEquip) return false;
-                              if (filtroVistaInventario === 'zaino' && isEquip) return false;
-
-                              if (filtroCatInventario === 'armi_armature' && !isWeapon && !isArmor) return false;
-                              if (filtroCatInventario === 'pozioni' && !isPotion) return false;
-                              if (filtroCatInventario === 'magici' && !isMagic) return false;
-                              if (filtroCatInventario === 'attrezzi' && !isTool) return false;
-
-                              return true;
-                            }).sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'it', { sensitivity: 'base' })).map((o) => {
-                              const isWeapon = ARMI_5E.some((w) => w.nome === o.nome) || attacchi.some((a) => a.nome === o.nome);
-                              const isEquip = isWeapon ? attacchi.some((a) => a.nome === o.nome) : !!o.equip;
+                            {zainoFiltrato.map((o) => {
+                              const famSlot = slotPerOggetto(o);
+                              const defSlotZaino = famSlot ? (SLOT_CORPO_MAPPA[famSlot === 'anello' ? 'anello1' : famSlot] || null) : null;
+                              const labelSlotZaino = famSlot === 'anello'
+                                ? tr('Anello', 'Ring')
+                                : (defSlotZaino ? (lingua === 'en' ? defSlotZaino.en : defSlotZaino.it) : '');
+                              const isEquip = !!o.equip;
                               const isSintonizzato = indiceSintonia(o.nome) >= 0;
                               const isPotion = ePozioneOConsumabile(o.nome, o.categoria);
                               const effettoAttivo = !!o.effettoMeccanico && isEquip && (!o.richiedeSintonia || isSintonizzato);
@@ -17545,7 +17597,12 @@ export default function App() {
                                 <Fragment key={o.id}>
                                 <tr className={eMagico ? 'inventario-riga inventario-magico' : 'inventario-riga'} style={{ opacity: isEquip ? 1 : 0.92, ...(eMagico ? { background: sfondoMagico } : {}) }}>
                                   <td data-label={t('inv.equip')} style={{ ...styles.td, textAlign: 'center', ...((mostraEffetto || mostraUtilizzi || mostraContenuto) && senzaBordo) }}>
-                                    <input type="checkbox" checked={isEquip} onChange={(e) => toggleEquip(o, e.target.checked)} title={t('inv.equip_tooltip')} />
+                                    <input
+                                      type="checkbox"
+                                      checked={isEquip}
+                                      onChange={(e) => toggleEquip(o, e.target.checked)}
+                                      title={labelSlotZaino ? tr(`Indossa in: ${labelSlotZaino}`, `Equip in: ${labelSlotZaino}`) : t('inv.equip_tooltip')}
+                                    />
                                   </td>
                                   <td data-label={t('inv.nome')} style={{ ...styles.td, ...((mostraEffetto || mostraUtilizzi || mostraContenuto) && senzaBordo) }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -17568,6 +17625,11 @@ export default function App() {
                                       })()}
                                       {etichettaCaOggetto(o) && (
                                         <span data-testid="oggetto-ca" style={{ color: C.inkDim, fontSize: 12, whiteSpace: 'nowrap' }}>({etichettaCaOggetto(o)})</span>
+                                      )}
+                                      {labelSlotZaino && (
+                                        <span className="zaino-slot-tag" title={tr(`Slot equipaggiamento: ${labelSlotZaino}`, `Equipment slot: ${labelSlotZaino}`)}>
+                                          {labelSlotZaino}
+                                        </span>
                                       )}
                                       {isContainer && (
                                         <button
@@ -18009,7 +18071,8 @@ export default function App() {
                           </tbody>
                         </table>
                       </div>
-                    )}
+                      );
+                    })()}
                     {/* Aggiungi oggetto: campo singolo unificato con autocompletamento interattivo */}
                     <div style={{ position: 'relative', marginTop: 8 }}>
                       <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -18154,6 +18217,32 @@ export default function App() {
                           </div>
                         );
                       })()}
+                    </div>
+                      </div>
+
+                      <PaperDollEquipaggiamento
+                        perSlot={perSlot}
+                        inZaino={inZaino}
+                        lingua={lingua}
+                        styles={styles}
+                        pesoEquipTot={pesoEquipTot}
+                        filtroTesto={filtroInventario}
+                        indiceSintonia={indiceSintonia}
+                        toggleSintonia={toggleSintonia}
+                        onEquipaggiaInSlot={(item, slotId) => toggleEquip(item, true, slotId)}
+                        onDisequipaggia={(item) => toggleEquip(item, false)}
+                        onModificaItem={modInv}
+                        onEliminaItem={(item) => setConferma({
+                          titolo: tr('Elimina oggetto', 'Delete item'),
+                          testo: `Vuoi eliminare "${item.nome}" dall'inventario?`,
+                          onConferma: () => eliminaItem(item),
+                        })}
+                        onMostraInfo={setInfo}
+                        etichettaCaOggetto={etichettaCaOggetto}
+                        nomeSenzaCa={nomeSenzaCa}
+                        traduciDato={traduciDato}
+                        spiegaIncantesimo={spiegaIncantesimo}
+                      />
                     </div>
                   </div>
                 );

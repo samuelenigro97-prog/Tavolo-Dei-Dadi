@@ -1,5 +1,14 @@
 # Changelog
 
+## [4.141.10] – 2026-12-21
+
+### Aggiunto
+- **Inventario stile BG3: paper doll con slot corpo + zaino** (richiesta di Samuele con schizzo, 21/12): la sezione Inventario è ora riorganizzata in due zone distinte e affiancate su desktop — **Zaino a sinistra** ed **Equipaggiamento (paper doll) a destra** — mentre su mobile/schermi stretti l'**Equipaggiamento compare sopra** e lo **Zaino sotto**.
+  - **Manichino generico**: al centro della paper doll compare una sagoma umana neutra e stilizzata in SVG (`ManichinoGenerico`), identica per qualunque personaggio (niente ritratto, niente avatar, niente nome del PG), circondata dai **13 slot corporei**: *Testa / Elmo*, *Mantello*, *Armatura*, *Bracciali / Guanti*, *Stivali*, *Collana*, *Veste / Indumento*, *Cintura*, *Anello 1*, *Anello 2*, *Mano principale*, *Mano secondaria* e *A distanza*. Gli slot vuoti mostrano sagoma ed etichetta del punto corpo (e al click propongono eventuali oggetti compatibili nello zaino); gli slot pieni mostrano icona, nome oggetto, eventuale CA, indicatori di sintonia/effetto attivo, tasto rapido di disequipaggiamento e dettaglio inline per modificare effetto, utilizzi, sintonia o rinominare.
+  - **Mappatura unica e scambio automatico (`src/rules/equipaggiamentoSlot.js`)**: una singola funzione `slotPerOggetto` mappa armature, elmi/cappucci, mantelli, collane/amuleti, vesti, guanti/bracciali, cinture, stivali/calzari, anelli, armi da mischia, scudi, armi a distanza e focus; consumabili, attrezzi, contenitori e oggetti meravigliosi non indossabili (come la *Perla del Potere* e la *Borsa Conservante*) restano nello zaino senza inventare slot, mantenendo sintonia ed effetti invariati.
+  - **Un oggetto per slot (due per gli anelli) + invariante effetti**: equipaggiare uno slot già occupato effettua lo **scambio** riportando l'oggetto precedente nello zaino; `oggettiConEffettoAttivo` in `src/rules/scheda.js` garantisce che due oggetti dello stesso slot (es. *Mantello Elfico* e *Mantello della Protezione*) non possano mai essere attivi insieme.
+  - **Verifiche e test**: aggiunta la suite unitaria `test/equipaggiamento-slot.test.mjs` (tutti i casi di Vaelion: *Corazza a Piastre in Legnoferro* → Armatura, *Focus druidico* → Mano principale, *Guanti della Forza Orchesca* → Bracciali/Guanti, *Mantello Elfico* → Mantello attivo, *Mantello della Protezione* → zaino non attivo; scambio su slot occupato; anelli doppi; layout e manichino) e aggiornati i test e2e in `e2e/equipaggiamento.spec.js`.
+
 ## [4.141.9] – 2026-12-21
 
 ### Cambiato
