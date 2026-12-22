@@ -145,6 +145,29 @@ export const PRESET_COLORI = [
     chiaro: { bg: '#150d08', panel: '#f3e7c6', panelLight: '#e9d5a9', border: '#7d5a33', ink: '#2d1b0d', inkDim: '#71563a', gold: '#b3541e', goldDark: '#8c3a10', red: '#a31621', green: '#33691e', title: '#a31621' },
     scuro: { bg: '#150d08', panel: '#f3e7c6', panelLight: '#e9d5a9', border: '#7d5a33', ink: '#2d1b0d', inkDim: '#71563a', gold: '#b3541e', goldDark: '#8c3a10', red: '#a31621', green: '#33691e', title: '#a31621' },
   },
+  {
+    // Hellfire Club in stile «modulo TSR» (v4.141.16, scelta di Samuele:
+    // «spingi tutto su tutta l'app»): variante PERGAMENA, ispirata alla
+    // copertina chiara di «Against the Cult of the Reptile God» (Goodman
+    // Games) — carta invecchiata oro-oliva, titoli a lastra bianchi su
+    // oro, banda rossa. Tema completo fisso: chiaro e scuro coincidono
+    // (palette TEMA_MODULO_PERGAMENA applicata in App.jsx), lo sfondo
+    // fotografico resta hellfire.jpg (mappato in App.jsx).
+    id: 'hellfire-pergamena', nome: '😈 Hellfire Club · Modulo Pergamena', audio: 'accampamento',
+    sfondo: 'radial-gradient(60% 55% at 50% 115%, rgba(255,84,20,0.20), transparent 60%), radial-gradient(45% 50% at 0% 0%, rgba(198,44,12,0.13), transparent 60%), radial-gradient(45% 50% at 100% 8%, rgba(122,24,60,0.12), transparent 60%)',
+    chiaro: { bg: '#3a2a10', panel: '#f5ead0', panelLight: '#ecdcb2', border: '#7d5a33', ink: '#2d1b0d', inkDim: '#6b4a2a', gold: '#a3541a', goldDark: '#8c3a10', red: '#a31621', green: '#33691e', title: '#8f1420' },
+    scuro: { bg: '#3a2a10', panel: '#f5ead0', panelLight: '#ecdcb2', border: '#7d5a33', ink: '#2d1b0d', inkDim: '#6b4a2a', gold: '#a3541a', goldDark: '#8c3a10', red: '#a31621', green: '#33691e', title: '#8f1420' },
+  },
+  {
+    // Variante NOTTE VERDE (v4.141.16): la copertina scura dello stesso
+    // modulo — fondo carbone, lettering verde acido, banda rossa. Tema
+    // completo fisso: chiaro e scuro coincidono (palette
+    // TEMA_MODULO_NOTTE_VERDE in App.jsx), sfondo hellfire-notte.jpg.
+    id: 'hellfire-notte-verde', nome: '😈 Hellfire Club · Modulo Notte Verde', audio: 'accampamento',
+    sfondo: 'radial-gradient(60% 55% at 50% 115%, rgba(163,212,38,0.13), transparent 60%), radial-gradient(45% 50% at 0% 0%, rgba(198,44,12,0.10), transparent 60%), radial-gradient(45% 50% at 100% 8%, rgba(163,212,38,0.07), transparent 60%)',
+    chiaro: { bg: '#0c0c0c', panel: '#1d1d1b', panelLight: '#26261f', border: '#55553e', ink: '#f2f1e3', inkDim: '#b7bfa0', gold: '#a3d426', goldDark: '#b7e33a', red: '#ff5147', green: '#3ecf6e', title: '#b7f04a' },
+    scuro: { bg: '#0c0c0c', panel: '#1d1d1b', panelLight: '#26261f', border: '#55553e', ink: '#f2f1e3', inkDim: '#b7bfa0', gold: '#a3d426', goldDark: '#b7e33a', red: '#ff5147', green: '#3ecf6e', title: '#b7f04a' },
+  },
 ];
 
 /**
@@ -188,6 +211,45 @@ export const TEMA_HELLFIRE_NOTTE = {
   ink: '#f3e7c6', inkDim: '#c8ab7e', gold: '#d97b2f', goldDark: '#f09440',
   red: '#ff5a4d', green: '#8bd450', title: '#ff5a4d',
 };
+
+// Palette «modulo TSR» (v4.141.16): le due copertine Goodman Games di
+// «Against the Cult of the Reptile God» come riferimento. Sono temi
+// completi e FISSI (non seguono il modo chiaro/scuro globale): App.jsx
+// li applica DOPO la tinta di classe, cosi l'identita da copertina
+// (pergamena oro-oliva / carbone e verde acido) resta intatta.
+// Contrasti Pergamena (pannello #f5ead0): ink #2d1b0d ≈ 13,9:1;
+// inkDim #6b4a2a ≈ 6,9:1; rosso #a31621 ≈ 7,4:1; oro scuro #8c3a10
+// ≈ 6,6:1; verde #33691e ≈ 6,0:1 — tutti sopra 4,5:1. Titoli a lastra:
+// bianco #fff8ea su banda oro #8a6d3b ≈ 4,9:1 (testo grande).
+export const TEMA_MODULO_PERGAMENA = {
+  bg: '#3a2a10', panel: '#f5ead0', panelLight: '#ecdcb2', border: '#7d5a33',
+  ink: '#2d1b0d', inkDim: '#6b4a2a', gold: '#a3541a', goldDark: '#8c3a10',
+  red: '#a31621', green: '#33691e', title: '#8f1420',
+};
+
+// Contrasti Notte Verde (pannello #1d1d1b): ink #f2f1e3 ≈ 14,6:1;
+// inkDim #b7bfa0 ≈ 7,9:1; oro/titoli verde acido #a3d426/#b7f04a
+// ≈ 9,4:1; rosso #ff5147 ≈ 5,7:1; verde cura #3ecf6e ≈ 8,3:1.
+export const TEMA_MODULO_NOTTE_VERDE = {
+  bg: '#0c0c0c', panel: '#1d1d1b', panelLight: '#26261f', border: '#55553e',
+  ink: '#f2f1e3', inkDim: '#b7bfa0', gold: '#a3d426', goldDark: '#b7e33a',
+  red: '#ff5147', green: '#3ecf6e', title: '#b7f04a',
+};
+
+// Famiglia Hellfire: il preset storico piu le due varianti «modulo».
+// Font, braci, stemma e regole CSS di famiglia valgono per tutti e tre.
+export const FAMIGLIA_HELLFIRE = ['hellfire', 'hellfire-pergamena', 'hellfire-notte-verde'];
+
+export function eHellfire(id) {
+  return FAMIGLIA_HELLFIRE.includes(id);
+}
+
+/** Variante «modulo» attiva: 'pergamena' | 'notte-verde' | null. */
+export function varianteHellfire(id) {
+  if (id === 'hellfire-pergamena') return 'pergamena';
+  if (id === 'hellfire-notte-verde') return 'notte-verde';
+  return null;
+}
 
 // Accenti di classe per lo stemma Hellfire nell'intestazione della scheda:
 // colori da stampa vintage, scelti per restare leggibili sulla pergamena.

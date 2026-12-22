@@ -4,7 +4,7 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { ICONE_CLASSE, ICONE_SPECIE, generaAvatarBestia } from "./ritratti";
 import { t, tr, setLinguaAttuale, traduciDato } from "./i18n";
 import { avviaAmbiente, fermaAmbiente, setVolumeAmbiente, eseguiEffettoSonoro, precaricaSfx } from './utils/audioAmbiente';
-import { C, BASE_TEMA, PRESET_COLORI, PARTICELLE_AMBIENTAZIONI, TEMA_HELLFIRE, TEMA_HELLFIRE_NOTTE, accentoClasseHellfire, ambientazioneCasuale, normalizzaIdAmbientazione } from "./ui/tema.js";
+import { C, BASE_TEMA, PRESET_COLORI, PARTICELLE_AMBIENTAZIONI, TEMA_HELLFIRE, TEMA_HELLFIRE_NOTTE, TEMA_MODULO_PERGAMENA, TEMA_MODULO_NOTTE_VERDE, eHellfire, varianteHellfire, accentoClasseHellfire, ambientazioneCasuale, normalizzaIdAmbientazione } from "./ui/tema.js";
 import { styles, GLOBAL_CSS } from './ui/stili.js';
 import { Editable, Rollable, PulsanteTiro, iconaTipoDanno, BadgeTiroColpire, BadgeTiroDanno, BadgeTiroSalvezza, caratteristicaDaTesto, CampoModulo, CampoConTendina, CampoTendina, AreaTesto, ListaQuadratini, estraiVociLista, Sezione, CampoBloccato, formattaVoceConIcona, RosaDeiVentiSvg } from './ui/componenti.jsx';
 import { SezionePoteri, BadgePotere } from './ui/PoteriSezione.jsx';
@@ -1970,7 +1970,7 @@ const COMP_ARMI_5E = ['Armi semplici', 'Armi da guerra', ...ARMI_5E.map((w) => w
 
 const STORAGE_KEY = 'scheda-interattiva:v1';
 const STORAGE_KEY_LEGACY = 'tavolo-dei-dadi:scheda:v1';
-const APP_VERSION = '4.141.15';
+const APP_VERSION = '4.141.16';
 
 function rosterPredefinito() {
   const idVaelion = 'pg-vaelion';
@@ -4467,7 +4467,11 @@ export default function App() {
       ? `linear-gradient(${veloColore}, ${veloColore})`
       : '';
     const AMB_NOTTE = new Set(['taverna', 'mercato', 'citta', 'dungeon', 'underdark', 'foresta', 'palude', 'notte', 'mare', 'tundra', 'montagna', 'tempesta', 'accampamento', 'deserto', 'tempio', 'hellfire']);
-    const fileImg = (scuroEff && AMB_NOTTE.has(idAmb)) ? `${idAmb}-notte.jpg` : `${idAmb}.jpg`;
+    // Varianti «modulo» Hellfire (v4.141.16): immagine fissa per variante,
+    // come le due copertine — Pergamena usa hellfire.jpg, Notte Verde
+    // hellfire-notte.jpg, qualunque sia il modo chiaro/scuro globale.
+    const fileImgModulo = idAmb === 'hellfire-pergamena' ? 'hellfire.jpg' : idAmb === 'hellfire-notte-verde' ? 'hellfire-notte.jpg' : null;
+    const fileImg = fileImgModulo || ((scuroEff && AMB_NOTTE.has(idAmb)) ? `${idAmb}-notte.jpg` : `${idAmb}.jpg`);
     const imgLayer = conImmagine
       ? `url("${baseUrl}ambientazioni/${fileImg}") center center / cover no-repeat`
       : '';
@@ -4500,10 +4504,21 @@ export default function App() {
       t.border = mescola(t.border, tintaClasse, scuroEff ? 0.20 : 0.14);
       // I pannelli e fogli NON vengono tinti: mantengono la perfetta leggibilità pergamena/ardesia
     }
+    // Varianti «modulo» Hellfire (v4.141.16): palette completa e fissa,
+    // applicata DOPO la tinta di classe — l'identita da copertina TSR
+    // (pergamena oro-oliva / carbone e verde acido) non viene diluita
+    // dal misto armonico, che resta per gli altri temi e per Hellfire
+    // classico. Il modo globale resta solo per dataset.tema.
+    if (presetColori === 'hellfire-pergamena') Object.assign(t, TEMA_MODULO_PERGAMENA);
+    if (presetColori === 'hellfire-notte-verde') Object.assign(t, TEMA_MODULO_NOTTE_VERDE);
     garantisciContrastoTema(t);
     const root = document.documentElement;
     root.dataset.tema = modo;
     root.dataset.preset = presetColori;
+    // Variante «modulo» per le regole CSS dedicate (stili.js): presente
+    // solo con le due nuove varianti, assente per Hellfire classico.
+    const hfVariante = varianteHellfire(presetColori);
+    if (hfVariante) root.dataset.hfVariante = hfVariante; else delete root.dataset.hfVariante;
     const classeEffettiva = temaCornici === 'disattivato'
       ? 'nessuna'
       : temaCornici === 'auto'
@@ -4519,7 +4534,7 @@ export default function App() {
     set('--c-on-gold', testoSu(t.goldDark));
     // Caratteri del tema Hellfire (auto-ospitati, OFL): titoli da locandina
     // vintage e testo da vecchio manuale; fuori dal tema tornano quelli base.
-    if (presetColori === 'hellfire') {
+    if (eHellfire(presetColori)) {
       set('--font-title', "'Pirata One'");
       set('--font-body', "'IM Fell English'");
     } else {
@@ -8088,8 +8103,8 @@ export default function App() {
       {(PRESET_COLORI.find((p) => p.id === presetColori) || PRESET_COLORI[0]).sfondo && (
         <div className="sfondo-glow" aria-hidden="true" style={{ background: (PRESET_COLORI.find((p) => p.id === presetColori) || PRESET_COLORI[0]).sfondo }} />
       )}
-      {presetColori === 'hellfire' && <div className="hellfire-braci" aria-hidden="true" />}
-      {presetColori === 'hellfire' && <div className="hellfire-braci hellfire-braci-vicine" aria-hidden="true" />}
+      {eHellfire(presetColori) && <div className="hellfire-braci" aria-hidden="true" />}
+      {eHellfire(presetColori) && <div className="hellfire-braci hellfire-braci-vicine" aria-hidden="true" />}
       
       {PARTICELLE_AMBIENTAZIONI[presetColori] && (
         <div className="sfondo-particelle" aria-hidden="true">

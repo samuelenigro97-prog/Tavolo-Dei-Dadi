@@ -3012,10 +3012,22 @@ tbody tr:hover, .riga-azione:hover {
 @media (max-width: 900px) {
   .araldi-duo { grid-template-columns: minmax(0, 1fr); }
 }
-/* Sezione Poteri (v4.141.15): sei blocchi in due colonne simmetriche
-   50/50 — sinistra Segreti, Debito, Soglie; destra Come cresce, Spendere,
-   Elenco Poteri. Sotto i 900px una colonna sola, in ordine di lettura:
-   Segreti, Debito, Soglie, Come cresce, Spendere, Elenco. */
+/* Sezione Poteri (v4.141.16, ritocco della griglia v4.141.15 su
+   screenshot annotato di Samuele): riga 1 = Segreti (sx) e Debito (dx)
+   compatti sulla stessa riga; sotto, Soglie a sinistra e «Come cresce» +
+   «Spendere i Segreti» impilati a destra; Panoramica a tutta larghezza
+   in coda. Il blocco «Altri poteri» non si mostra piu nella sezione.
+   Sotto i 900px una colonna sola, in ordine di lettura: Segreti, Debito,
+   Soglie, Come cresce, Spendere, Panoramica. */
+.poteri-riga-contatori {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+@media (max-width: 380px) {
+  .poteri-riga-contatori { grid-template-columns: minmax(0, 1fr); }
+}
 .poteri-griglia {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -4687,6 +4699,187 @@ tbody tr:hover, .riga-azione:hover {
 @media (prefers-reduced-motion: reduce) {
   .sfondo-glow, .sfondo-vignetta { animation: none !important; }
   .sfondo-particelle, .hellfire-braci, .sfondo-glow, .sfondo-vignetta { transform: none !important; translate: none !important; scale: none !important; }
+}
+
+/* ===== Hellfire Club · stile «modulo TSR» (v4.141.16) =====
+   Le due varianti selezionabili ispirate alle copertine Goodman Games
+   di «Against the Cult of the Reptile God»: PERGAMENA (carta invecchiata
+   oro-oliva, titoli a lastra bianchi su oro) e NOTTE VERDE (carbone e
+   verde acido). Palette in tema.js (TEMA_MODULO_*), applicata da
+   App.jsx; qui la materia da copertina: texture carta discreta, cornice
+   interna a doppio bordo, banda rossa in alto, titoli a lastra, sigillo
+   di classe a doppio anello, bollino versione a starburst. I selettori
+   usano data-hf-variante (impostato solo per le due varianti), cosi
+   Hellfire classico e gli altri temi non cambiano di una virgola. */
+
+/* --- Pannelli: vetro su carta (Pergamena) / carbone (Notte Verde) --- */
+:root[data-hf-variante="pergamena"] .sezione,
+:root[data-hf-variante="pergamena"] .profilo-sezione {
+  background:
+    repeating-linear-gradient(0deg, rgba(125, 90, 51, 0.025) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(90deg, rgba(125, 90, 51, 0.02) 0 2px, transparent 2px 6px),
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 246, 222, 0.35), rgba(255, 246, 222, 0) 55%),
+    color-mix(in srgb, var(--c-panel) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  backdrop-filter: blur(10px) saturate(1.1);
+}
+:root[data-hf-variante="notte-verde"] .sezione,
+:root[data-hf-variante="notte-verde"] .profilo-sezione {
+  background:
+    repeating-linear-gradient(0deg, rgba(242, 241, 227, 0.014) 0 2px, transparent 2px 5px),
+    radial-gradient(120% 90% at 50% 0%, rgba(163, 212, 38, 0.05), rgba(163, 212, 38, 0) 55%),
+    color-mix(in srgb, var(--c-panel) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  backdrop-filter: blur(10px) saturate(1.1);
+}
+
+/* --- Cornice interna a doppio bordo, da copertina di modulo --- */
+:root[data-hf-variante] .sezione,
+:root[data-hf-variante] .profilo-sezione {
+  outline: 1px solid color-mix(in srgb, var(--c-border) 75%, transparent);
+  outline-offset: -6px;
+}
+:root[data-hf-variante] .ritratto-box {
+  border-radius: 6px;
+  outline: 1.5px solid color-mix(in srgb, var(--c-gold-dark) 80%, transparent);
+  outline-offset: -9px;
+}
+
+/* --- Riquadri vitali e blocchi caratteristica in tinta variante --- */
+:root[data-hf-variante="pergamena"] .riquadro-pf,
+:root[data-hf-variante="pergamena"] .vital-box {
+  background: radial-gradient(ellipse 90% 60% at 50% 0%, #fbf3dd 0%, var(--c-panel) 80%) !important;
+}
+:root[data-hf-variante="pergamena"] .blocco-car {
+  background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(255, 138, 42, 0.12) 0%, rgba(249, 240, 218, 0) 78%), var(--c-panel) !important;
+}
+:root[data-hf-variante="notte-verde"] .riquadro-pf,
+:root[data-hf-variante="notte-verde"] .vital-box,
+:root[data-hf-variante="notte-verde"] .blocco-car {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(163, 212, 38, 0.07), rgba(0, 0, 0, 0) 55%),
+    color-mix(in srgb, var(--c-panel) 72%, transparent) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  backdrop-filter: blur(12px) saturate(1.15);
+}
+
+/* --- Banda rossa in alto, stile logo classico --- */
+:root[data-hf-variante] .barra-superiore-fissa {
+  background: linear-gradient(180deg, #b01a24 0%, #96131d 55%, #7d1019 100%) !important;
+  border-color: #d8b25c !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 240, 200, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.35) !important;
+}
+:root[data-hf-variante] .barra-superiore-fissa { --c-bordo-barra: rgba(247, 234, 210, 0.55); }
+:root[data-hf-variante] .barra-superiore-fissa .hellfire-stemma {
+  background: rgba(21, 13, 8, 0.28);
+  border-color: rgba(247, 234, 210, 0.65);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-hf-variante] .barra-superiore-fissa .hellfire-stemma-nome select,
+:root[data-hf-variante] .barra-superiore-fissa .hellfire-stemma-nome-testo,
+:root[data-hf-variante] .barra-superiore-fissa .hellfire-stemma-nome-input,
+:root[data-hf-variante] .barra-superiore-fissa .hellfire-stemma-edizione {
+  color: #fdf6e3;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+/* --- Titoli di sezione «a lastra» --- */
+:root[data-hf-variante="pergamena"] .sezione-titolo-testo {
+  background: linear-gradient(180deg, #a5854a 0%, #8a6d3b 70%, #7d6234 100%);
+  color: #fff8ea;
+  padding: 3px 18px 4px;
+  border: 1px solid #6e5626;
+  border-radius: 3px;
+  text-shadow: 0 1px 2px rgba(43, 30, 8, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 234, 0.35), 0 1px 3px rgba(43, 30, 8, 0.35);
+}
+:root[data-hf-variante="notte-verde"] .sezione-titolo-testo {
+  background: linear-gradient(180deg, #26261f 0%, #171713 100%);
+  color: #b7f04a;
+  padding: 3px 18px 4px;
+  border: 1px solid #a3d426;
+  border-radius: 3px;
+  text-shadow: 0 0 9px rgba(163, 212, 38, 0.4);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.65), 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+:root[data-hf-variante] .sezione:hover .sezione-titolo-testo,
+:root[data-hf-variante] .profilo-sezione:hover .sezione-titolo-testo {
+  color: inherit;
+}
+:root[data-hf-variante="pergamena"] .sezione:hover .sezione-titolo-testo,
+:root[data-hf-variante="pergamena"] .profilo-sezione:hover .sezione-titolo-testo { color: #fff8ea; }
+:root[data-hf-variante="notte-verde"] .sezione:hover .sezione-titolo-testo,
+:root[data-hf-variante="notte-verde"] .profilo-sezione:hover .sezione-titolo-testo { color: #b7f04a; }
+
+/* Le sezioni compatte della colonna sinistra (Competenze, Risorse)
+   tengono i loro titoli piatti in inchiostro, senza lastra: sono
+   etichette piccole, la banda le appesantirebbe e in Pergamena
+   l'inchiostro scuro sulla banda oro scenderebbe sotto il contrasto. */
+:root[data-hf-variante] .profilo-col-sinistra .sezione-titolo-testo,
+:root[data-hf-variante] .competenze-tier-2 .sezione-titolo-testo,
+:root[data-hf-variante] .risorse-tier-3 .sezione-titolo-testo,
+:root[data-hf-variante] .profilo-competenze-box .sezione-titolo-testo,
+:root[data-hf-variante] .profilo-risorse-box .sezione-titolo-testo {
+  background: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* --- Etichette piccole in maiuscoletto da vecchio manuale --- */
+:root[data-hf-variante] .car-header-label,
+:root[data-hf-variante] .vital-box > div:first-child,
+:root[data-hf-variante] .btn-danno-azione,
+:root[data-hf-variante] .btn-cura-azione,
+:root[data-hf-variante] .campo-modulo-label,
+:root[data-hf-variante] .sottosezione-titolo {
+  font-family: 'IM Fell English' !important;
+  font-variant: small-caps;
+  letter-spacing: 0.02em;
+}
+
+/* --- Sigillo di classe a doppio anello --- */
+:root[data-hf-variante] .hellfire-stemma-medaglione {
+  box-shadow: 0 0 0 2px var(--c-panel), 0 0 0 3.5px var(--hf-acc, #8c2b1d), inset 0 0 6px rgba(125, 90, 51, 0.35), 0 0 10px rgba(255, 84, 20, 0.22);
+}
+:root[data-hf-variante="notte-verde"] .hellfire-stemma-medaglione {
+  background: radial-gradient(circle at 50% 32%, rgba(183, 240, 74, 0.16) 0%, rgba(0, 0, 0, 0.3) 80%);
+  color: color-mix(in srgb, var(--hf-acc, #8c2b1d) 45%, #e9f5c8);
+}
+
+/* --- Stemma fuori dalla banda (scheda) in Notte Verde: vetro carbone --- */
+:root[data-hf-variante="notte-verde"] .hellfire-stemma {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(163, 212, 38, 0.07), rgba(0, 0, 0, 0) 55%),
+    color-mix(in srgb, var(--c-panel) 72%, transparent);
+}
+:root[data-hf-variante="notte-verde"] .hellfire-stemma-nome select,
+:root[data-hf-variante="notte-verde"] .hellfire-stemma-nome-testo,
+:root[data-hf-variante="notte-verde"] .hellfire-stemma-nome-input,
+:root[data-hf-variante="notte-verde"] .hellfire-stemma-edizione {
+  color: #f2f1e3;
+}
+
+/* --- Bollino versione a starburst «edizione espansa» (con misura) --- */
+:root[data-hf-variante] .versione-watermark-discreta {
+  padding: 9px 7px !important;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  transform: rotate(-6deg);
+  clip-path: polygon(50% 0%, 59% 12%, 72% 6%, 76% 19%, 90% 16%, 90% 30%, 100% 36%, 94% 48%, 100% 59%, 89% 65%, 90% 79%, 77% 80%, 74% 94%, 62% 89%, 54% 100%, 45% 90%, 32% 97%, 29% 84%, 15% 86%, 15% 72%, 3% 66%, 9% 55%, 2% 43%, 13% 36%, 13% 22%, 26% 22%, 31% 8%, 42% 14%);
+}
+:root[data-hf-variante="pergamena"] .versione-watermark-discreta {
+  background: #a31621 !important;
+  color: #fff8ea !important;
+  opacity: 0.95;
+}
+:root[data-hf-variante="notte-verde"] .versione-watermark-discreta {
+  background: #a3d426 !important;
+  color: #171713 !important;
+  opacity: 0.95;
 }
 
 

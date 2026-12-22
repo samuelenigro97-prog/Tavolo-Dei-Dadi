@@ -619,20 +619,15 @@ export function SezionePoteri({ scheda, aggiorna, lingua = 'it', manualiAttivi =
       )}
       {!chiusa && pannelloAraldi && (
         <AraldiPannello scheda={scheda} aggiorna={aggiorna} lingua={lingua} registra={registra} onModifica={setPotereApertoId} onInfo={mostraInfo}>
-          {(poteriInLista.length > 0 || ripristinoCampagna) && (
-            <div data-testid="poteri-elenco" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {poteriInLista.length > 0 && (
-                <div style={etichettaGruppo}>{lingua === 'en' ? 'Other powers' : 'Altri poteri'}</div>
-              )}
-              {poteriInLista.map((p) => (
-                <PotereCard key={p.id} potere={p} scheda={scheda} onApri={gestisciAzioneCard} lingua={lingua} nomiNelPannello={['segreti', 'debito']} />
-              ))}
-              {ripristinoCampagna && (
-                <button type="button" data-testid="ripristina-poteri-campagna-sezione" style={{ ...styles.buttonMini, fontWeight: 700, color: '#ff9f1a', borderColor: 'rgba(255, 159, 26, 0.6)', background: 'rgba(255, 159, 26, 0.10)', alignSelf: 'center' }} onClick={ripristinoCampagna}>
-                  {lingua === 'en' ? 'Restore the missing campaign powers (Heralds of the Secret)' : 'Ripristina i Poteri della campagna mancanti (Araldi del Segreto)'}
-                </button>
-              )}
-            </div>
+          {/* v4.141.16 (richiesta di Samuele): il blocco «Altri poteri» non
+              si mostra piu nella sezione Poteri — i poteri restano nei
+              dati del personaggio, semplicemente l'elenco non compare
+              qui. Resta solo il tasto di ripristino campagna, quando
+              mancano poteri del manuale. */}
+          {ripristinoCampagna && (
+            <button type="button" data-testid="ripristina-poteri-campagna-sezione" style={{ ...styles.buttonMini, fontWeight: 700, color: '#ff9f1a', borderColor: 'rgba(255, 159, 26, 0.6)', background: 'rgba(255, 159, 26, 0.10)', alignSelf: 'center' }} onClick={ripristinoCampagna}>
+              {lingua === 'en' ? 'Restore the missing campaign powers (Heralds of the Secret)' : 'Ripristina i Poteri della campagna mancanti (Araldi del Segreto)'}
+            </button>
           )}
         </AraldiPannello>
       )}

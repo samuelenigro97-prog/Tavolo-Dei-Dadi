@@ -5,6 +5,19 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.16',
+    voci: {
+      it: [
+        'Hellfire Club spinto in stile modulo TSR anni \'80, su tutta l\'app: due nuove varianti selezionabili tra le ambientazioni — «Hellfire Club · Modulo Pergamena» (carta invecchiata oro-oliva, titoli bianchi su oro) e «Hellfire Club · Modulo Notte Verde» (carbone e verde acido), come le due copertine di «Against the Cult of the Reptile God». Banda rossa in alto, cornici a doppio bordo, sigillo di classe a doppio anello e bollino versione a starburst; Hellfire classico e gli altri temi non cambiano.',
+        'Poteri: Segreti e Debito ora stanno sulla stessa riga in alto, in due riquadri compatti; sotto, Soglie del Debito a sinistra e «Come cresce il Debito» con «Spendere i Segreti» a destra. Il blocco «Altri poteri» non compare più nella sezione (i poteri restano nei dati del personaggio).',
+      ],
+      en: [
+        'Hellfire Club pushed into 1980s TSR module style across the whole app: two new selectable variants among the settings — "Hellfire Club · Module Parchment" (aged olive-gold paper, white titles on gold) and "Hellfire Club · Module Green Night" (charcoal and acid green), like the two "Against the Cult of the Reptile God" covers. Red top band, double-border frames, double-ring class seal and a starburst version badge; classic Hellfire and the other themes are unchanged.',
+        'Powers: Secrets and Debt now share the top row in two compact boxes; below, Debt Thresholds on the left and "How Debt grows" with "Spend Secrets" on the right. The "Other powers" block no longer appears in the section (the powers stay in the character data).',
+      ],
+    },
+  },
+  {
     versione: '4.141.15',
     voci: {
       it: [

@@ -35,17 +35,21 @@ const NOMI_BASE = ['Segreti', 'Debito'];
 const scatola = { border: `1px solid ${C.border}`, borderRadius: 8, padding: '8px 10px', background: C.panelLight };
 const etichetta = { fontSize: 12, fontWeight: 700, color: 'var(--c-gold, #d4a017)', textTransform: 'uppercase', letterSpacing: 0.6 };
 
-function Contatore({ titolo, valore, max, onMeno, onPiu, onImposta, sotto, suggerimento, coloreTitolo, children }) {
+function Contatore({ titolo, valore, max, onMeno, onPiu, onImposta, sotto, suggerimento, coloreTitolo, compatto = false, children }) {
+  // Formato compatto (v4.141.16): Segreti e Debito stanno sulla stessa
+  // riga in alto nella sezione Poteri — riquadri piu piccoli, numero e
+  // tasti ridotti, stessa funzione e stesso stato condiviso.
+  const dimValore = compatto ? 20 : 26;
   return (
-    <div style={{ ...scatola, flex: '1 1 200px', minWidth: 160, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 4 }} title={suggerimento}>
+    <div style={{ ...scatola, ...(compatto ? { padding: '6px 8px' } : {}), flex: compatto ? '1 1 0' : '1 1 200px', minWidth: compatto ? 0 : 160, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: compatto ? 2 : 4 }} title={suggerimento}>
       <div style={{ ...etichetta, color: coloreTitolo || etichetta.color }}>{titolo}</div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-        <button type="button" style={{ ...styles.buttonMini, padding: '2px 10px', fontSize: 14 }} onClick={onMeno} disabled={valore <= 0} aria-label={`${titolo} −1`}>−</button>
-        <span style={{ fontSize: 26, fontWeight: 800, color: C.ink, minWidth: 34, fontVariantNumeric: 'tabular-nums', display: 'inline-flex', alignItems: 'baseline', gap: 2 }}>
-          <Editable value={valore} tipo="numero" width={46} style={{ fontSize: 26, fontWeight: 800, textAlign: 'center' }} onChange={(v) => onImposta(Math.max(0, Math.floor(Number(v) || 0)))} title={`${titolo}: clicca per scrivere il valore`} />
-          {max != null && <span style={{ fontSize: 14, fontWeight: 600, color: C.inkDim }}>/ {max}</span>}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: compatto ? 6 : 10 }}>
+        <button type="button" style={{ ...styles.buttonMini, padding: compatto ? '1px 8px' : '2px 10px', fontSize: compatto ? 13 : 14 }} onClick={onMeno} disabled={valore <= 0} aria-label={`${titolo} −1`}>−</button>
+        <span style={{ fontSize: dimValore, fontWeight: 800, color: C.ink, minWidth: compatto ? 26 : 34, fontVariantNumeric: 'tabular-nums', display: 'inline-flex', alignItems: 'baseline', gap: 2 }}>
+          <Editable value={valore} tipo="numero" width={compatto ? 38 : 46} style={{ fontSize: dimValore, fontWeight: 800, textAlign: 'center' }} onChange={(v) => onImposta(Math.max(0, Math.floor(Number(v) || 0)))} title={`${titolo}: clicca per scrivere il valore`} />
+          {max != null && <span style={{ fontSize: compatto ? 12 : 14, fontWeight: 600, color: C.inkDim }}>/ {max}</span>}
         </span>
-        <button type="button" style={{ ...styles.buttonMini, padding: '2px 10px', fontSize: 14 }} onClick={onPiu} disabled={max != null && valore >= max} aria-label={`${titolo} +1`}>+</button>
+        <button type="button" style={{ ...styles.buttonMini, padding: compatto ? '1px 8px' : '2px 10px', fontSize: compatto ? 13 : 14 }} onClick={onPiu} disabled={max != null && valore >= max} aria-label={`${titolo} +1`}>+</button>
       </div>
       {children}
       {sotto && <div style={{ fontSize: 11, color: C.inkDim }}>{sotto}</div>}
@@ -116,10 +120,12 @@ export function AraldiPannello({ scheda, aggiorna, lingua = 'it', registra, onMo
 
   return (
     <div data-testid="araldi-pannello" style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 10 }}>
+      <div className="poteri-riga-contatori">
+        <AraldiBoxSegreti compatto scheda={scheda} aggiorna={aggiorna} lingua={lingua} registra={registra} />
+        <AraldiBoxDebito compatto scheda={scheda} aggiorna={aggiorna} lingua={lingua} registra={registra} />
+      </div>
       <div className="poteri-griglia">
       <div className="poteri-colonna">
-        <AraldiBoxSegreti scheda={scheda} aggiorna={aggiorna} lingua={lingua} registra={registra} />
-        <AraldiBoxDebito scheda={scheda} aggiorna={aggiorna} lingua={lingua} registra={registra} />
         <AraldiSoglie scheda={scheda} lingua={lingua} />
       </div>
       <div className="poteri-colonna">
@@ -367,12 +373,14 @@ export function AraldiPannello({ scheda, aggiorna, lingua = 'it', registra, onMo
 }
 
 // ---------------------------------------------------------------------------
-// Box Segreti, box Debito e lista Soglie: stanno nella sezione Poteri, nella
-// colonna sinistra della griglia a sei blocchi (v4.141.15: rientrano da un
-// breve spostamento nella vista Privilegi in v4.141.14 — Samuele voleva solo
-// riordinare i blocchi dentro Poteri). NON sono copie: leggono e scrivono
-// gli stessi contatori (patchVariaContatori), quindi un click qui si
-// riflette ovunque.
+// Box Segreti, box Debito e lista Soglie: stanno nella sezione Poteri.
+// Layout v4.141.16 (richiesta di Samuele sullo screenshot annotato della
+// v4.141.15): Segreti e Debito compatti sulla stessa riga in alto, sotto
+// Soglie a sinistra e «Come cresce»/«Spendere» a destra, Panoramica a
+// tutta larghezza in coda; il blocco «Altri poteri» non si mostra piu
+// nella sezione (i dati restano nei salvataggi). NON sono copie: leggono
+// e scrivono gli stessi contatori (patchVariaContatori), quindi un click
+// qui si riflette ovunque.
 function usaContatoriAraldi(scheda, aggiorna, registra) {
   const applica = (variazioni, titolo, dettaglio) => {
     const patch = patchVariaContatori(scheda, variazioni);
@@ -389,7 +397,7 @@ function coloreTemaAraldi(scheda) {
   return cClasse?.scuro || 'var(--c-gold, #d4a017)';
 }
 
-export function AraldiBoxSegreti({ scheda, aggiorna, lingua = 'it', registra }) {
+export function AraldiBoxSegreti({ scheda, aggiorna, lingua = 'it', registra, compatto = false }) {
   const en = lingua === 'en';
   const segreti = trovaContatore(scheda, 'Segreti');
   const debito = trovaContatore(scheda, 'Debito');
@@ -397,8 +405,9 @@ export function AraldiBoxSegreti({ scheda, aggiorna, lingua = 'it', registra }) 
   const { applica, imposta } = usaContatoriAraldi(scheda, aggiorna, registra);
   const valSegreti = segreti.attuali;
   return (
-    <div style={{ display: 'flex' }} data-testid="araldi-box-segreti">
+    <div style={{ display: 'flex', flex: '1 1 0', minWidth: 0 }} data-testid="araldi-box-segreti">
       <Contatore
+        compatto={compatto}
         titolo={en ? 'Secrets' : 'Segreti'}
         coloreTitolo={coloreTemaAraldi(scheda)}
         valore={valSegreti}
@@ -436,7 +445,7 @@ export function AraldiBoxSegreti({ scheda, aggiorna, lingua = 'it', registra }) 
   );
 }
 
-export function AraldiBoxDebito({ scheda, aggiorna, lingua = 'it', registra }) {
+export function AraldiBoxDebito({ scheda, aggiorna, lingua = 'it', registra, compatto = false }) {
   const en = lingua === 'en';
   const segreti = trovaContatore(scheda, 'Segreti');
   const debito = trovaContatore(scheda, 'Debito');
@@ -448,8 +457,9 @@ export function AraldiBoxDebito({ scheda, aggiorna, lingua = 'it', registra }) {
   const baseBarra = precedente ? precedente.soglia : 0;
   const percentuale = prossima ? Math.max(0, Math.min(100, ((valDebito - baseBarra) / (prossima.soglia - baseBarra)) * 100)) : 100;
   return (
-    <div style={{ display: 'flex' }} data-testid="araldi-box-debito">
+    <div style={{ display: 'flex', flex: '1 1 0', minWidth: 0 }} data-testid="araldi-box-debito">
       <Contatore
+        compatto={compatto}
         titolo={en ? 'Debt' : 'Debito'}
         coloreTitolo={coloreTemaAraldi(scheda)}
         valore={valDebito}

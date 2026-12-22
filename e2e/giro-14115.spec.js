@@ -33,14 +33,15 @@ async function preparaPoteri(page) {
   await attivaManualeAraldi(page);
   await apriScheda(page);
   await aggiungiModelloAraldi(page);
-  // Un potere personalizzato, così l'Elenco Poteri (sesto blocco) è presente.
+  // Un potere personalizzato: dalla v4.141.16 il blocco «Altri poteri»
+  // NON compare piu nella sezione (il potere resta nei dati).
   await page.getByRole('button', { name: 'Aggiungi potere' }).click();
   await page.locator('button[title="Chiudi"]').click();
-  await expect(page.getByTestId('poteri-elenco')).toBeVisible();
+  await expect(page.getByTestId('poteri-elenco')).toHaveCount(0);
 }
 
-test.describe('Giro v4.141.15 — rientro Araldi in Poteri', () => {
-  test('Poteri: sei blocchi in due colonne simmetriche (sinistra Segreti/Debito/Soglie, destra Come cresce/Spendere/Elenco)', async ({ page }) => {
+test.describe('Giro v4.141.15 — rientro Araldi in Poteri (griglia aggiornata in v4.141.16)', () => {
+  test('Poteri: Segreti e Debito compatti sulla stessa riga; sotto Soglie a sinistra, Come cresce e Spendere a destra; niente blocco Altri poteri', async ({ page }) => {
     await preparaPoteri(page);
     const pannello = page.getByTestId('araldi-pannello');
     const seg = page.getByTestId('araldi-box-segreti');
@@ -48,28 +49,28 @@ test.describe('Giro v4.141.15 — rientro Araldi in Poteri', () => {
     const sog = page.getByTestId('araldi-soglie');
     const cre = page.getByTestId('araldi-come-cresce');
     const spe = page.getByTestId('araldi-anteprima-incanto'); // dentro il box Spendere
-    const ele = page.getByTestId('poteri-elenco');
-    for (const loc of [seg, deb, sog, cre, ele]) await expect(loc).toBeVisible();
-    // I tre box stanno DENTRO la sezione Poteri (nel pannello), non in Privilegi.
+    for (const loc of [seg, deb, sog, cre]) await expect(loc).toBeVisible();
+    await expect(page.getByTestId('poteri-elenco')).toHaveCount(0);
+    // I box stanno DENTRO la sezione Poteri (nel pannello), non in Privilegi.
     await expect(pannello.getByTestId('araldi-box-debito')).toBeVisible();
     await expect(page.getByTestId('araldi-vista-privilegi')).toHaveCount(0);
 
     const bb = async (loc) => loc.boundingBox();
-    const [bSeg, bDeb, bSog, bCre, bSpe, bEle] = await Promise.all([bb(seg), bb(deb), bb(sog), bb(cre), bb(spe), bb(ele)]);
-    // Colonna sinistra: stessa x, stessa larghezza, ordine Segreti < Debito < Soglie.
-    expect(Math.abs(bSeg.x - bDeb.x)).toBeLessThan(5);
-    expect(Math.abs(bSeg.x - bSog.x)).toBeLessThan(5);
-    expect(Math.abs(bSeg.width - bSog.width)).toBeLessThan(6);
-    expect(bSeg.y).toBeLessThan(bDeb.y);
-    expect(bDeb.y).toBeLessThan(bSog.y);
-    // Colonna destra: Come cresce, Spendere, Elenco allineati e sotto in ordine.
-    expect(bCre.x).toBeGreaterThan(bSeg.x + 100);
-    expect(Math.abs(bCre.x - bEle.x)).toBeLessThan(30);
+    const [bSeg, bDeb, bSog, bCre, bSpe] = await Promise.all([bb(seg), bb(deb), bb(sog), bb(cre), bb(spe)]);
+    // Riga 1: Segreti e Debito sulla STESSA riga, Segreti a sinistra,
+    // Debito a destra, larghezze pari (compatti 50/50).
+    expect(Math.abs(bSeg.y - bDeb.y)).toBeLessThan(6);
+    expect(bDeb.x).toBeGreaterThan(bSeg.x + 100);
+    expect(Math.abs(bSeg.width - bDeb.width)).toBeLessThan(8);
+    // Sotto: Soglie nella colonna sinistra (sotto Segreti), Come cresce
+    // nella destra (sotto Debito), Spendere sotto Come cresce.
+    expect(Math.abs(bSog.x - bSeg.x)).toBeLessThan(5);
+    expect(bSog.y).toBeGreaterThan(bSeg.y + bSeg.height - 4);
+    expect(Math.abs(bCre.x - bDeb.x)).toBeLessThan(30);
+    expect(bCre.y).toBeGreaterThan(bDeb.y + bDeb.height - 4);
     expect(bCre.y).toBeLessThan(bSpe.y);
-    expect(bSpe.y).toBeLessThan(bEle.y);
-    // Simmetria: colonne a pari larghezza (50/50) e allineate in alto.
-    expect(Math.abs(bSeg.width - bCre.width)).toBeLessThan(8);
-    expect(Math.abs(bSeg.y - bCre.y)).toBeLessThan(40);
+    // Colonne sotto la riga contatori a pari larghezza (50/50).
+    expect(Math.abs(bSog.width - bCre.width)).toBeLessThan(8);
 
     // Contatori condivisi: +1 Segreti dal box in Poteri; Affabilità alza il Debito nel box.
     const s0 = await leggiContatore(page, 'Segreti');
@@ -125,7 +126,7 @@ test.describe('Giro v4.141.15 — rientro Araldi in Poteri', () => {
     await page.screenshot({ path: 'test-results/giro-14115-privilegi.png' });
   });
 
-  test('Mobile: i sei blocchi si impilano in ordine di lettura', async ({ page }) => {
+  test('Mobile: ordine di lettura Segreti, Debito, Soglie, Come cresce, Spendere, Panoramica', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await preparaPoteri(page);
     const bb = async (loc) => loc.boundingBox();
@@ -134,11 +135,14 @@ test.describe('Giro v4.141.15 — rientro Araldi in Poteri', () => {
     const bSog = await bb(page.getByTestId('araldi-soglie'));
     const bCre = await bb(page.getByTestId('araldi-come-cresce'));
     const bSpe = await bb(page.getByTestId('araldi-anteprima-incanto'));
-    const bEle = await bb(page.getByTestId('poteri-elenco'));
-    expect(bSeg.y).toBeLessThan(bDeb.y);
-    expect(bDeb.y).toBeLessThan(bSog.y);
+    const bPan = await bb(page.getByTestId('araldi-privilegi'));
+    // Segreti e Debito restano affiancati compatti anche su mobile.
+    expect(Math.abs(bSeg.y - bDeb.y)).toBeLessThan(8);
+    expect(bSeg.x).toBeLessThan(bDeb.x);
+    expect(bSog.y).toBeGreaterThan(bDeb.y);
     expect(bSog.y).toBeLessThan(bCre.y);
     expect(bCre.y).toBeLessThan(bSpe.y);
-    expect(bSpe.y).toBeLessThan(bEle.y);
+    expect(bSpe.y).toBeLessThan(bPan.y);
+    await expect(page.getByTestId('poteri-elenco')).toHaveCount(0);
   });
 });

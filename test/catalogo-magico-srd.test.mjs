@@ -93,9 +93,9 @@ test('migrazione Sempre pronti: applica una sola volta e prepara i 15', () => {
   assert.equal(JSON.stringify(pg), prima);
 });
 
-test('Hellfire è una sola ambientazione; hellfire-notte è legacy mappato', () => {
+test('Hellfire: preset classico piu le due varianti modulo; hellfire-notte è legacy mappato', () => {
   const hellfire = PRESET_COLORI.filter((p) => p.id.startsWith('hellfire'));
-  assert.deepEqual(hellfire.map((p) => p.id), ['hellfire']);
+  assert.deepEqual(hellfire.map((p) => p.id), ['hellfire', 'hellfire-pergamena', 'hellfire-notte-verde']);
   assert.equal(normalizzaIdAmbientazione('hellfire-notte'), 'hellfire');
   assert.equal(normalizzaIdAmbientazione('foresta'), 'foresta');
 });

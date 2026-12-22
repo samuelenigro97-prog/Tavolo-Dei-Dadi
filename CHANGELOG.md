@@ -1,5 +1,14 @@
 # Changelog
 
+## [4.141.16] – 2026-12-22
+
+### Aggiunto
+- **Hellfire Club in stile «modulo TSR» su tutta l'app** (decisione di Samuele: «Spingi tutto su tutta l'app», riferimento visivo le due copertine Goodman Games di «Against the Cult of the Reptile God»). Il tema Hellfire si evolve con **due varianti selezionabili** tra le ambientazioni, come le due copertine: **«Hellfire Club · Modulo Pergamena»** (carta invecchiata oro-oliva, titoli a lastra bianchi su oro) e **«Hellfire Club · Modulo Notte Verde»** (fondo carbone, lettering verde acido). Elementi da copertina applicati a scheda, sezioni, menù, banner tiro, pannelli e modali: texture carta discreta sui pannelli, **banda rossa** in alto stile logo classico, **cornice interna a doppio bordo** su sezioni e ritratto, **titoli di sezione a lastra** (banda oro con testo bianco / banda carbone con testo verde acido), **sigillo di classe a doppio anello**, **bollino versione a starburst**. Le varianti sono temi completi e fissi (palette dedicate `TEMA_MODULO_PERGAMENA`/`TEMA_MODULO_NOTTE_VERDE` applicate dopo la tinta di classe; immagini hellfire.jpg/hellfire-notte.jpg per variante), font invariati (Pirata One + IM Fell), braci e layer animati invariati. Contrasti verificati: Pergamena inchiostro ≈13,9:1 e secondario ≈6,9:1 sul pannello; Notte Verde inchiostro ≈14,6:1, secondario ≈7,9:1, verde acido ≈9,4:1. Hellfire classico, gli altri temi e le altre ambientazioni non cambiano.
+
+### Cambiato
+- **Sezione Poteri: Segreti e Debito sulla stessa riga, compatti** (screenshot annotato di Samuele sulla v4.141.15): riga 1 con i due riquadri contatore più piccoli affiancati (Segreti a sinistra con rombi, Debito a destra con barra e «Prossima»); sotto, Soglie del Debito a sinistra e «Come cresce il Debito» + «Spendere i Segreti» impilati a destra; Panoramica dei Privilegi Araldi a tutta larghezza in coda. Su mobile l'ordine di lettura è Segreti, Debito, Soglie, Come cresce, Spendere, Panoramica. Funzioni e stato condiviso dei contatori invariati.
+- **Via il blocco «Altri poteri» dalla sezione Poteri**: l'elenco (es. «Potere del Patrono») non compare più nella sezione; i dati dei poteri restano intatti nei salvataggi e i tasti «Da modello»/«Aggiungi potere» nell'intestazione restano. Resta visibile solo l'eventuale tasto di ripristino dei poteri di campagna mancanti.
+
 ## [4.141.15] – 2026-12-21
 
 ### Cambiato
