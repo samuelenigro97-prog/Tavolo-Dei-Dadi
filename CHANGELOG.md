@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.141.18] – 2026-12-22
+
+### Cambiato
+- **Hellfire «Modulo Notte Verde»: via il riquadro intorno ai titoli di sezione** (Samuele, 22/12: «Togli il riquadro, resta solo il titolo» — nella variante Notte Verde il titolo, per esempio POTERI, stava dentro una lastra carbone con bordo verde acido e sembrava un tasto). La regola `.sezione-titolo-testo` per `data-hf-variante="notte-verde"` ora imposta solo il colore verde acido: niente sfondo, bordo, ombra ne imbottitura da lastra. Titolo pulito come le altre sezioni, per TUTTI i titoli di sezione (la classe e condivisa). Pergamena invariata: li il titolo e bianco su banda oro piena — non un riquadro vuoto con bordo — verificata e lasciata com'era. Altri temi, funzioni, dati e layout invariati.
+
 ## [4.141.17] – 2026-12-22
 
 ### Cambiato

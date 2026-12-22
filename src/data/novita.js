@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.18',
+    voci: {
+      it: [
+        'Hellfire «Modulo Notte Verde»: via il riquadro intorno ai titoli di sezione — resta solo il titolo pulito in verde acido, come le altre sezioni. La variante «Modulo Pergamena» non cambia.',
+      ],
+      en: [
+        'Hellfire "Module Green Night": the frame around section titles is gone — only the clean acid-green title remains, like the other sections. The "Module Parchment" variant is unchanged.',
+      ],
+    },
+  },
+  {
     versione: '4.141.17',
     voci: {
       it: [

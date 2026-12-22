@@ -4790,7 +4790,7 @@ tbody tr:hover, .riga-azione:hover {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
 }
 
-/* --- Titoli di sezione «a lastra» --- */
+/* --- Titoli di sezione: «a lastra» in Pergamena, puliti in Notte Verde --- */
 :root[data-hf-variante="pergamena"] .sezione-titolo-testo {
   background: linear-gradient(180deg, #a5854a 0%, #8a6d3b 70%, #7d6234 100%);
   color: #fff8ea;
@@ -4800,14 +4800,13 @@ tbody tr:hover, .riga-azione:hover {
   text-shadow: 0 1px 2px rgba(43, 30, 8, 0.6);
   box-shadow: inset 0 0 0 1px rgba(255, 248, 234, 0.35), 0 1px 3px rgba(43, 30, 8, 0.35);
 }
+/* Notte Verde (v4.141.18): via il riquadro intorno al titolo — la
+   lastra carbone con bordo verde acido sembrava un tasto (Samuele,
+   22/12: «Togli il riquadro, resta solo il titolo»). Resta solo il
+   titolo pulito, testo font e colore invariati, come le altre
+   sezioni: niente sfondo, bordo, ombra ne imbottitura da lastra. */
 :root[data-hf-variante="notte-verde"] .sezione-titolo-testo {
-  background: linear-gradient(180deg, #26261f 0%, #171713 100%);
   color: #b7f04a;
-  padding: 3px 18px 4px;
-  border: 1px solid #a3d426;
-  border-radius: 3px;
-  text-shadow: 0 0 9px rgba(163, 212, 38, 0.4);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.65), 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 :root[data-hf-variante] .sezione:hover .sezione-titolo-testo,
 :root[data-hf-variante] .profilo-sezione:hover .sezione-titolo-testo {

@@ -108,10 +108,12 @@ test.describe('Giro v4.141.16 — Hellfire modulo TSR', () => {
     await titolo.scrollIntoViewIfNeeded();
     const stileTitolo = await titolo.evaluate((el) => {
       const cs = getComputedStyle(el);
-      return { color: cs.color, bg: cs.backgroundImage };
+      return { color: cs.color, bg: cs.backgroundImage, bordo: cs.borderTopWidth };
     });
     expect(stileTitolo.color).toBe('rgb(183, 240, 74)');
-    expect(stileTitolo.bg).toContain('rgb(38, 38, 31)');
+    // v4.141.18: via il riquadro intorno al titolo — niente sfondo ne bordo.
+    expect(stileTitolo.bg).toBe('none');
+    expect(stileTitolo.bordo).toBe('0px');
     const wm = await page.locator('.versione-watermark-discreta').evaluate((el) => {
       const cs = getComputedStyle(el);
       return { clip: cs.clipPath, bg: cs.backgroundColor };
