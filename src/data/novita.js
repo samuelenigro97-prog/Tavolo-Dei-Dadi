@@ -5,6 +5,19 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.19',
+    voci: {
+      it: [
+        'Inventario: le righe dello Zaino ora entrano tutte a vista, senza scorrere a destra — nomi interi (a capo se lunghi), quantita, peso e azioni sempre dentro il pannello.',
+        'Manichino dell’Equipaggiamento rifatto: figura generica in armatura completa con finitura metallica (elmo con visiera, spallacci a lame, medaglione, mantello e pedana), piu curata e presente in ogni tema.',
+      ],
+      en: [
+        'Inventory: Backpack rows now fit fully in view, with no sideways scrolling — full item names (wrapping when long), quantity, weight and actions always inside the panel.',
+        'The Equipment paper-doll mannequin has been redrawn: a generic figure in full armour with a metallic finish (visored helm, layered pauldrons, medallion, cloak and display stand), richer and more present in every theme.',
+      ],
+    },
+  },
+  {
     versione: '4.141.18',
     voci: {
       it: [

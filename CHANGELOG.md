@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.141.19] – 2026-12-22
+
+### Cambiato
+- **Inventario: le righe dello Zaino entrano a vista, senza scorrere a destra** (Samuele, 22/12, screenshot desktop: i nomi degli oggetti erano tagliati sul bordo — si leggevano solo le code — e i controlli a destra uscivano dal pannello). La tabella dello Zaino passa a layout fisso (table-layout: fixed) dentro il pannello: le colonne stanno nella larghezza disponibile, il nome dell'oggetto va a capo invece di spingere fuori quantita/sintonia/peso/azioni, le azioni espanse (menu ⋯) si dispongono a capo nella loro colonna e il contenitore della lista non scorre piu in orizzontale. Colonne Zaino/Equipaggiamento 50/50 e resto del layout invariati; verificato anche su mobile.
+- **Manichino dell'Equipaggiamento rifatto, piu curato** (Samuele, 22/12: «puoi fare il manichino piu figo?»). Nuova figura GENERICA in armatura completa (mai le sembianze di Vaelion o di un PG specifico): elmo integrale con fessura della visiera, gorgiera, spallacci a tre lame con rivetti, pettorale con finitura metallica a gradiente guidata dal colore del tema, medaglione generico al petto, falde a lame, cosciali pendenti, guanti con dita, ginocchiere con rivetto, schinieri e sabaton a punta; dietro la figura un mantello neutro, alone e anello da vetrina, pedana a due gradini. Slot intorno invariati per posto e funzioni; il manichino resta nel suo spazio centrale senza sovrapporsi agli slot e rende in tutti i temi (verificato in classico scuro, Notte Verde, Pergamena, Underdark).
+
 ## [4.141.18] – 2026-12-22
 
 ### Cambiato

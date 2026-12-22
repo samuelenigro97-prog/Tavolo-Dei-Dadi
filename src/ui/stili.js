@@ -3112,7 +3112,33 @@ tbody tr:hover, .riga-azione:hover {
 }
 .inventario-pannello-zaino .inventario-table {
   width: 100%;
-  table-layout: auto;
+  table-layout: fixed;
+}
+/* Righe Zaino sempre A VISTA (v4.141.19, Samuele 22/12: «devono entrare
+   a vista, anziche scorrere a destra»): con la tabella a layout fisso le
+   colonne stanno dentro il pannello e il NOME va a capo invece di spingere
+   fuori quantita, peso e azioni. Niente scroll orizzontale della lista. */
+.inventario-pannello-zaino .inventario-table th,
+.inventario-pannello-zaino .inventario-table td {
+  min-width: 0;
+}
+.inventario-pannello-zaino .inventario-table th:last-child {
+  width: 96px;
+}
+.inventario-pannello-zaino .inventario-riga > td:nth-child(2) > div {
+  flex-wrap: wrap !important;
+  min-width: 0;
+}
+.inventario-pannello-zaino .inventario-table .oggetto-nome {
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.inventario-pannello-zaino .inventario-riga > td:nth-child(5) {
+  white-space: normal !important;
+}
+.inventario-pannello-zaino .inventario-table .inventario-azioni {
+  white-space: normal !important;
 }
 .inventario-pannello-zaino .inventario-table th,
 .inventario-pannello-zaino .inventario-table td {
@@ -3173,7 +3199,9 @@ tbody tr:hover, .riga-azione:hover {
   justify-content: center;
   padding: 6px 2px;
   border-radius: 10px;
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--c-gold) 12%, transparent) 0%, transparent 72%);
+  background:
+    radial-gradient(ellipse 78% 46% at center 88%, color-mix(in srgb, var(--c-gold) 10%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse at center, color-mix(in srgb, var(--c-gold) 17%, transparent) 0%, transparent 72%);
   color: var(--c-gold-dark);
   min-height: 250px;
 }
@@ -3182,9 +3210,9 @@ tbody tr:hover, .riga-azione:hover {
 }
 .paperdoll-manichino-svg {
   width: 100%;
-  max-width: 100px;
+  max-width: 112px;
   height: auto;
-  max-height: 264px;
+  max-height: 272px;
   display: block;
 }
 

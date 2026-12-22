@@ -27,66 +27,141 @@ function ManichinoGenerico() {
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
+        {/* Finitura metallica guidata dal colore del tema (currentColor):
+            stesse tinte della vecchia sagoma, ma con luce dall'alto e
+            riflesso centrale, cosi l'armatura ha volume in ogni tema. */}
+        <linearGradient id="manichino-metallo" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="currentColor" stopOpacity="0.78" />
+          <stop offset="0.35" stopColor="currentColor" stopOpacity="0.44" />
+          <stop offset="0.58" stopColor="currentColor" stopOpacity="0.62" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0.38" />
+        </linearGradient>
+        <linearGradient id="manichino-metallo-orizz" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="currentColor" stopOpacity="0.28" />
+          <stop offset="0.5" stopColor="currentColor" stopOpacity="0.7" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0.28" />
+        </linearGradient>
+        <radialGradient id="manichino-aura" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="currentColor" stopOpacity="0.2" />
+          <stop offset="0.7" stopColor="currentColor" stopOpacity="0.07" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+        </radialGradient>
       </defs>
 
-      {/* Pedana da esposizione */}
-      <ellipse cx="60" cy="258" rx="34" ry="6" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1" />
+      {/* Alone da esposizione + anello punteggiato da vetrina */}
+      <ellipse cx="60" cy="132" rx="58" ry="118" fill="url(#manichino-aura)" />
+      <ellipse cx="60" cy="132" rx="54" ry="112" fill="none" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" strokeDasharray="2 5" />
+      <circle cx="60" cy="20" r="1.6" fill="currentColor" fillOpacity="0.4" />
+      <circle cx="60" cy="244" r="1.6" fill="currentColor" fillOpacity="0.4" />
+      <circle cx="6" cy="132" r="1.6" fill="currentColor" fillOpacity="0.4" />
+      <circle cx="114" cy="132" r="1.6" fill="currentColor" fillOpacity="0.4" />
+
+      {/* Mantello dietro la figura: da' presenza senza caratterizzare il PG */}
+      <path
+        d="M44 48 Q27 110 29 232 Q30 252 42 258 L78 258 Q90 252 91 232 Q93 110 76 48 Q60 40 44 48 Z"
+        fill="currentColor"
+        fillOpacity="0.16"
+        stroke="currentColor"
+        strokeOpacity="0.3"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+
+      {/* Pedana da esposizione a due gradini */}
+      <ellipse cx="60" cy="261" rx="41" ry="6.5" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1" />
+      <ellipse cx="60" cy="256" rx="30" ry="4.6" fill="currentColor" fillOpacity="0.22" stroke="currentColor" strokeOpacity="0.42" strokeWidth="1" />
 
       <g filter="url(#manichino-glow)">
-        {/* Testa: ovale liscio, nessun volto (sagoma generica) */}
-        <ellipse cx="60" cy="28" rx="13" ry="16" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.8" />
-        {/* Gorgiera / colletto dell'armatura */}
-        <path d="M47 44 L73 44 L77 54 Q60 59 43 54 Z" fill="currentColor" fillOpacity="0.34" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.7" strokeLinejoin="round" />
-
-        {/* Spallacci (pauldrons) con bordo rinforzato */}
-        <path d="M18 66 Q20 54 34 52 Q42 52 43 60 Q40 70 30 72 Q20 72 18 66 Z" fill="currentColor" fillOpacity="0.36" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.7" strokeLinejoin="round" />
-        <path d="M102 66 Q100 54 86 52 Q78 52 77 60 Q80 70 90 72 Q100 72 102 66 Z" fill="currentColor" fillOpacity="0.36" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.7" strokeLinejoin="round" />
-        <path d="M21 62 Q30 58 40 60" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.1" />
-        <path d="M99 62 Q90 58 80 60" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.1" />
-
-        {/* Corazza: pettorale con costola centrale, segmenti addominali, falde */}
+        {/* Elmo integrale liscio: nessun volto, solo la fessura della visiera */}
         <path
-          d="M41 56 Q60 51 79 56 L84 96 Q83 108 79 116 L41 116 Q37 108 36 96 Z"
-          fill="currentColor"
-          fillOpacity="0.3"
+          d="M60 8 C49 8 44 17 44 27 L44 40 Q44 47 50 48 L70 48 Q76 47 76 40 L76 27 C76 17 71 8 60 8 Z"
+          fill="url(#manichino-metallo)"
           stroke="currentColor"
-          strokeOpacity="0.92"
+          strokeOpacity="0.95"
+          strokeWidth="1.7"
+          strokeLinejoin="round"
+        />
+        <path d="M60 10 L60 29" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.2" />
+        <path d="M49 31 Q60 34.5 71 31" fill="none" stroke="currentColor" strokeOpacity="0.62" strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M47 38 Q52 43 57 44" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.1" />
+        <path d="M73 38 Q68 43 63 44" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.1" />
+        <path d="M44 41 Q60 46 76 41" fill="none" stroke="currentColor" strokeOpacity="0.5" strokeWidth="1.2" />
+
+        {/* Gorgiera / colletto dell'armatura */}
+        <path d="M45 47 L75 47 L79 58 Q60 64 41 58 Z" fill="url(#manichino-metallo-orizz)" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.7" strokeLinejoin="round" />
+        <path d="M44 54 Q60 59 76 54" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.1" />
+
+        {/* Spallacci a lame sovrapposte, con rivetti */}
+        <path d="M16 70 Q17 55 33 52 Q44 52 45 62 Q43 74 31 76 Q19 76 16 70 Z" fill="url(#manichino-metallo-orizz)" stroke="currentColor" strokeOpacity="0.92" strokeWidth="1.7" strokeLinejoin="round" />
+        <path d="M102 70 Q103 55 87 52 Q76 52 75 62 Q77 74 89 76 Q101 76 102 70 Z" fill="url(#manichino-metallo-orizz)" stroke="currentColor" strokeOpacity="0.92" strokeWidth="1.7" strokeLinejoin="round" />
+        <path d="M18 78 Q30 83 43 77 L44 85 Q31 90 20 86 Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.2" strokeLinejoin="round" />
+        <path d="M102 78 Q90 83 77 77 L76 85 Q89 90 100 86 Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.2" strokeLinejoin="round" />
+        <path d="M21 88 Q31 91 42 87 L42 93 Q31 97 23 94 Z" fill="currentColor" fillOpacity="0.26" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.1" strokeLinejoin="round" />
+        <path d="M99 88 Q89 91 78 87 L78 93 Q89 97 97 94 Z" fill="currentColor" fillOpacity="0.26" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.1" strokeLinejoin="round" />
+        <circle cx="26" cy="60" r="1.3" fill="currentColor" fillOpacity="0.55" />
+        <circle cx="36" cy="58" r="1.3" fill="currentColor" fillOpacity="0.55" />
+        <circle cx="94" cy="60" r="1.3" fill="currentColor" fillOpacity="0.55" />
+        <circle cx="84" cy="58" r="1.3" fill="currentColor" fillOpacity="0.55" />
+
+        {/* Corazza: pettorale metallico con costola centrale, medaglione
+            generico al petto, segmenti addominali e cuciture laterali */}
+        <path
+          d="M42 57 Q60 51 78 57 L84 97 Q83 109 79 117 L41 117 Q37 109 36 97 Z"
+          fill="url(#manichino-metallo)"
+          stroke="currentColor"
+          strokeOpacity="0.95"
           strokeWidth="1.8"
           strokeLinejoin="round"
         />
-        <path d="M60 58 L60 114" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.2" />
-        <path d="M40 76 Q60 83 80 76" fill="none" stroke="currentColor" strokeOpacity="0.42" strokeWidth="1.2" />
-        <path d="M39 92 Q60 98 81 92" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.1" />
-        <path d="M40 104 Q60 109 80 104" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.1" />
+        <path d="M60 59 L60 115" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.2" />
+        <path d="M41 77 Q60 84 79 77" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.2" />
+        <circle cx="60" cy="88" r="5.5" fill="currentColor" fillOpacity="0.35" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.2" />
+        <circle cx="60" cy="88" r="2" fill="currentColor" fillOpacity="0.6" />
+        <path d="M40 95 Q60 101 80 95" fill="none" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.1" />
+        <path d="M40 106 Q60 111 80 106" fill="none" stroke="currentColor" strokeOpacity="0.26" strokeWidth="1.1" />
+        <path d="M38 66 Q36 84 37 100" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.1" />
+        <path d="M82 66 Q84 84 83 100" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.1" />
         {/* Falde (faulds) a lame sovrapposte */}
-        <path d="M40 118 Q60 124 80 118 L82 126 Q60 132 38 126 Z" fill="currentColor" fillOpacity="0.32" stroke="currentColor" strokeOpacity="0.75" strokeWidth="1.3" strokeLinejoin="round" />
-        <path d="M39 128 Q60 134 81 128 L83 136 Q60 142 37 136 Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.3" strokeLinejoin="round" />
+        <path d="M40 118 Q60 124 80 118 L82 125 Q60 131 38 125 Z" fill="url(#manichino-metallo-orizz)" stroke="currentColor" strokeOpacity="0.75" strokeWidth="1.3" strokeLinejoin="round" />
+        <path d="M39 127 Q60 133 81 127 L82 133 Q60 139 38 133 Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.68" strokeWidth="1.2" strokeLinejoin="round" />
+        <path d="M39 134 Q60 139 81 134 L82 139 Q60 144 38 139 Z" fill="currentColor" fillOpacity="0.27" stroke="currentColor" strokeOpacity="0.62" strokeWidth="1.1" strokeLinejoin="round" />
 
-        {/* Braccio sinistro: braccio + bracciale segmentato + guanto */}
-        <path d="M30 72 L21 76 L16 108 L20 112 L27 92 L32 82 Z" fill="currentColor" fillOpacity="0.28" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
-        <path d="M16 108 L14 138 Q14 145 19 146 L24 146 Q27 145 26 139 L25 114 Z" fill="currentColor" fillOpacity="0.32" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
-        <path d="M15 122 L26 122 M15 132 L26 132" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.1" />
-        <path d="M14 146 L13 158 Q13 164 18 164 Q24 164 25 158 L26 146 Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" strokeLinejoin="round" />
+        {/* Braccio sinistro: bracciale, gomito a coppa, avambraccio segmentato, guanto */}
+        <path d="M31 74 L21 78 L16 108 L21 113 L28 92 L33 84 Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
+        <circle cx="17.5" cy="116" r="5" fill="currentColor" fillOpacity="0.34" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.3" />
+        <path d="M16 113 L14 139 Q14 146 19 147 L25 147 Q28 146 27 140 L26 116 Z" fill="url(#manichino-metallo)" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M15 123 L27 123 M15 133 L27 133" stroke="currentColor" strokeOpacity="0.38" strokeWidth="1.1" />
+        <path d="M14 147 L13 161 Q13 168 19 168 Q25 168 26 161 L27 147 Z" fill="currentColor" fillOpacity="0.32" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M17 155 L17 165 M21 156 L21 166 M25 155 L25 164" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1" />
         {/* Braccio destro (speculare) */}
-        <path d="M90 72 L99 76 L104 108 L100 112 L93 92 L88 82 Z" fill="currentColor" fillOpacity="0.28" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
-        <path d="M104 108 L106 138 Q106 145 101 146 L96 146 Q93 145 94 139 L95 114 Z" fill="currentColor" fillOpacity="0.32" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
-        <path d="M105 122 L94 122 M105 132 L94 132" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.1" />
-        <path d="M106 146 L107 158 Q107 164 102 164 Q96 164 95 158 L94 146 Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M89 74 L99 78 L104 108 L99 113 L92 92 L87 84 Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
+        <circle cx="102.5" cy="116" r="5" fill="currentColor" fillOpacity="0.34" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.3" />
+        <path d="M104 113 L106 139 Q106 146 101 147 L95 147 Q92 146 93 140 L94 116 Z" fill="url(#manichino-metallo)" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M105 123 L93 123 M105 133 L93 133" stroke="currentColor" strokeOpacity="0.38" strokeWidth="1.1" />
+        <path d="M106 147 L107 161 Q107 168 101 168 Q95 168 94 161 L93 147 Z" fill="currentColor" fillOpacity="0.32" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M103 155 L103 165 M99 156 L99 166 M95 155 L95 164" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1" />
 
         {/* Cintura con fibbia a rombo */}
-        <path d="M40 138 L80 138 L80 146 L40 146 Z" fill="currentColor" fillOpacity="0.36" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.3" />
-        <path d="M60 137 L65 142 L60 147 L55 142 Z" fill="currentColor" fillOpacity="0.5" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.2" strokeLinejoin="round" />
+        <path d="M40 141 L80 141 L80 148 L40 148 Z" fill="currentColor" fillOpacity="0.36" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.3" />
+        <path d="M60 140 L65 144.5 L60 149 L55 144.5 Z" fill="currentColor" fillOpacity="0.5" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.2" strokeLinejoin="round" />
+        {/* Cosciali pendenti (tassets) ai lati della cintura */}
+        <path d="M41 148 L55 148 L53 163 Q47 166 42 162 Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.72" strokeWidth="1.2" strokeLinejoin="round" />
+        <path d="M79 148 L65 148 L67 163 Q73 166 78 162 Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.72" strokeWidth="1.2" strokeLinejoin="round" />
 
-        {/* Gambe: cosciali, ginocchiere, schinieri con costola, sabaton */}
-        <path d="M41 146 L38 196 L40 200 L54 200 L57 168 L58 146 Z" fill="currentColor" fillOpacity="0.28" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
-        <path d="M79 146 L82 196 L80 200 L66 200 L63 168 L62 146 Z" fill="currentColor" fillOpacity="0.28" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
-        <circle cx="47" cy="203" r="6.5" fill="currentColor" fillOpacity="0.34" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.5" />
-        <circle cx="73" cy="203" r="6.5" fill="currentColor" fillOpacity="0.34" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.5" />
-        <path d="M40 210 L39 240 Q39 246 45 246 L52 246 Q55 246 55 240 L54 210 Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
-        <path d="M80 210 L81 240 Q81 246 75 246 L68 246 Q65 246 65 240 L66 210 Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
+        {/* Gambe: cosciali, ginocchiere con rivetto, schinieri con costola, sabaton a punta */}
+        <path d="M41 148 L38 196 L40 200 L54 200 L57 168 L58 148 Z" fill="url(#manichino-metallo)" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M79 148 L82 196 L80 200 L66 200 L63 168 L62 148 Z" fill="url(#manichino-metallo)" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M44 154 L42 194" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.1" />
+        <path d="M76 154 L78 194" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.1" />
+        <circle cx="47" cy="203" r="6.5" fill="currentColor" fillOpacity="0.36" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.5" />
+        <circle cx="73" cy="203" r="6.5" fill="currentColor" fillOpacity="0.36" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.5" />
+        <circle cx="47" cy="203" r="1.5" fill="currentColor" fillOpacity="0.6" />
+        <circle cx="73" cy="203" r="1.5" fill="currentColor" fillOpacity="0.6" />
+        <path d="M40 210 L39 240 Q39 246 45 246 L52 246 Q55 246 55 240 L54 210 Z" fill="url(#manichino-metallo)" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M80 210 L81 240 Q81 246 75 246 L68 246 Q65 246 65 240 L66 210 Z" fill="url(#manichino-metallo)" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.6" strokeLinejoin="round" />
         <path d="M47 212 L47 244 M73 212 L73 244" stroke="currentColor" strokeOpacity="0.38" strokeWidth="1.1" />
-        <path d="M39 246 L55 246 L58 254 Q47 257 38 254 Z" fill="currentColor" fillOpacity="0.32" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.4" strokeLinejoin="round" />
-        <path d="M81 246 L65 246 L62 254 Q73 257 82 254 Z" fill="currentColor" fillOpacity="0.32" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.4" strokeLinejoin="round" />
+        <path d="M39 246 L55 246 L61 255 Q48 259 37 254 Z" fill="currentColor" fillOpacity="0.33" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.4" strokeLinejoin="round" />
+        <path d="M81 246 L65 246 L59 255 Q72 259 83 254 Z" fill="currentColor" fillOpacity="0.33" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.4" strokeLinejoin="round" />
       </g>
     </svg>
   );
