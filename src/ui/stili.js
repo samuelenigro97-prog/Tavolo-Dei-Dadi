@@ -3018,7 +3018,12 @@ tbody tr:hover, .riga-azione:hover {
    «Spendere i Segreti» impilati a destra; Panoramica a tutta larghezza
    in coda. Il blocco «Altri poteri» non si mostra piu nella sezione.
    Sotto i 900px una colonna sola, in ordine di lettura: Segreti, Debito,
-   Soglie, Come cresce, Spendere, Panoramica. */
+   Soglie, Come cresce, Spendere, Panoramica.
+   v4.141.17: niente spazio morto sotto le Soglie — la griglia sotto la
+   riga contatori e a pari altezza (stretch): la colonna sinistra chiude
+   dove chiude la destra e il riquadro Soglie la riempie (righe delle
+   soglie distribuite al suo interno, vedi AraldiSoglie). Nessuna altezza
+   fissa: regge se i contenuti delle due colonne cambiano. */
 .poteri-riga-contatori {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -3032,7 +3037,7 @@ tbody tr:hover, .riga-azione:hover {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
-  align-items: start;
+  align-items: stretch;
 }
 .poteri-colonna {
   display: flex;

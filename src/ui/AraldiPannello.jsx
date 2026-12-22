@@ -495,9 +495,12 @@ export function AraldiSoglie({ scheda, lingua = 'it' }) {
   const prossima = SOGLIE_DEBITO_ARALDI.find((s) => valDebito < s.soglia);
   const coloreClasseTema = coloreTemaAraldi(scheda);
   return (
-    <div style={scatola} data-testid="araldi-soglie">
+    <div style={{ ...scatola, flex: 1, display: 'flex', flexDirection: 'column' }} data-testid="araldi-soglie">
       <div style={{ ...etichetta, color: coloreClasseTema, marginBottom: 6 }}>{en ? 'Debt thresholds' : 'Soglie del Debito'}</div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      {/* v4.141.17: il riquadro riempie l'altezza della colonna (la griglia
+          Poteri e in stretch) e le righe delle soglie si distribuiscono
+          nello spazio disponibile: niente vuoto sotto il riquadro. */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1, justifyContent: 'space-between' }}>
         {SOGLIE_DEBITO_ARALDI.map((s) => {
           const raggiunta = valDebito >= s.soglia;
           const eProssima = prossima && prossima.soglia === s.soglia;

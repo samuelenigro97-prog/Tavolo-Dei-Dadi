@@ -5,6 +5,17 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.17',
+    voci: {
+      it: [
+        'Poteri: via lo spazio vuoto sotto le «Soglie del Debito» — le due colonne ora chiudono alla stessa altezza, il riquadro Soglie riempie la sua colonna con le soglie distribuite al suo interno e il passaggio alla Panoramica e netto. Contenuti, ordine e funzioni invariati.',
+      ],
+      en: [
+        'Powers: the empty gap under "Debt Thresholds" is gone — the two columns now end at the same height, the Thresholds box fills its column with the thresholds spread inside it, and the step down to the Overview is clean. Contents, order and functions unchanged.',
+      ],
+    },
+  },
+  {
     versione: '4.141.16',
     voci: {
       it: [

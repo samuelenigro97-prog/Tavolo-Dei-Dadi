@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.141.17] – 2026-12-22
+
+### Cambiato
+- **Sezione Poteri: via lo spazio vuoto sotto le Soglie del Debito** (screenshot annotato di Samuele sulla v4.141.16: sotto il riquadro Soglie, colonna sinistra, restava un vuoto evidente prima della Panoramica perche la colonna destra — «Come cresce il Debito» + «Spendere i Segreti» — e piu alta). La griglia sotto la riga Segreti/Debito passa ad altezza pari tra le colonne (`align-items: stretch` su `.poteri-griglia`) e il riquadro Soglie riempie la propria colonna (`flex: 1`), con le righe delle soglie distribuite nello spazio interno (`justify-content: space-between`): le due colonne chiudono alla stessa altezza e il passaggio alla Panoramica a tutta larghezza e netto e uniforme. Nessuna altezza fissa in px: il ribilanciamento regge se soglie o contenuti cambiano. Contenuti, ordine, funzioni e temi (varianti Hellfire Modulo incluse) invariati; su mobile resta l'impilamento attuale senza buchi.
+
 ## [4.141.16] – 2026-12-22
 
 ### Aggiunto

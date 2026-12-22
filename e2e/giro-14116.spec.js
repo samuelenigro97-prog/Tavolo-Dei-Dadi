@@ -80,7 +80,7 @@ test.describe('Giro v4.141.16 — Hellfire modulo TSR', () => {
     });
     expect(wm.clip).toContain('polygon');
     expect(wm.bg).toBe('rgb(163, 22, 33)');
-    expect(wm.testo).toContain('4.141.16');
+    expect(wm.testo).toMatch(/4.141.[0-9]+/); // versione corrente (era 4.141.16 al giro 14116)
 
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(300);
