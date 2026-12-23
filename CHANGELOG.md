@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.141.20] – 2026-12-23
+
+### Cambiato
+- **Leggibilita e accessibilita (giro Jury, proposte approvate da Samuele)**: nel tema chiaro il testo tenue (--ink-dim) passa da #8d8272 a #6f6455, contrasto da 3,34:1 a 5,13:1. Anello di focus visibile anche su link e intestazioni richiudibili (summary), non solo su pulsanti e campi. Aggiunto lo skip link «Vai alla scheda» per la navigazione da tastiera. Campi dei moduli con altezza minima 28 px (da 22), piu facili da toccare. In index.html aggiunti meta description e Open Graph per le condivisioni. Temi (tutti e 16) e font (Pirata One + IM Fell) invariati.
+
 ## [4.141.19] – 2026-12-22
 
 ### Cambiato

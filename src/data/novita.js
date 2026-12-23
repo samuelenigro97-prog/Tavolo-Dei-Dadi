@@ -5,6 +5,19 @@
 
 export const NOVITA = [
   {
+    versione: '4.141.20',
+    voci: {
+      it: [
+        'Leggibilita: nel tema chiaro i testi tenui sono piu scuri e si leggono meglio; anello di focus visibile anche su link e intestazioni richiudibili; link rapido «Vai alla scheda» per chi naviga da tastiera.',
+        'Campi dei moduli un po piu alti (28 px), piu facili da toccare; aggiunta la descrizione della pagina per le condivisioni.',
+      ],
+      en: [
+        'Readability: muted text in the light theme is darker and easier to read; visible focus ring on links and collapsible headings; a «Skip to the sheet» link for keyboard navigation.',
+        'Slightly taller form fields (28 px), easier to tap; added the page description for sharing.',
+      ],
+    },
+  },
+  {
     versione: '4.141.19',
     voci: {
       it: [
