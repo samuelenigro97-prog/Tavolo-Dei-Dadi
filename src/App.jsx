@@ -10141,7 +10141,8 @@ export default function App() {
 
       {mostraPannelloAudio && <PannelloAudioModal ambienteAudio={ambienteAudio} audioAvviatoDaGestoRef={audioAvviatoDaGestoRef} effettiSonoriAttivi={effettiSonoriAttivi} lingua={lingua} notteAttiva={notteAttiva} posPannelloAudio={posPannelloAudio} presetColori={presetColori} setAmbienteAudio={setAmbienteAudio} setEffettiSonoriAttivi={setEffettiSonoriAttivi} setMostraPannelloAudio={setMostraPannelloAudio} setPresetColori={setPresetColori} setSottofondoAttivo={setSottofondoAttivo} setVolumeAudio={setVolumeAudio} setVolumeEffetti={setVolumeEffetti} sottofondoAttivo={sottofondoAttivo} urlCustomAudio={urlCustomAudio} volumeAudio={volumeAudio} volumeEffetti={volumeEffetti} />}
 
-      <main style={styles.main}>
+      <a className="solo-sr" href="#contenuto-scheda">{tr('Vai alla scheda', 'Skip to the character sheet')}</a>
+      <main id="contenuto-scheda" style={styles.main}>
 
         {!scheda ? (
           <section style={{ ...styles.panel, textAlign: 'center', padding: '24px 16px' }}>

@@ -93,7 +93,7 @@ export const styles = {
     fontFamily: 'var(--font-mono)',
     fontWeight: 600,
   },
-  moduloCampo: { border: `1px solid ${C.border}`, borderRadius: 3, background: 'transparent', minHeight: 22, padding: '3px 6px', width: '100%', display: 'flex', alignItems: 'center', boxSizing: 'border-box' },
+  moduloCampo: { border: `1px solid ${C.border}`, borderRadius: 3, background: 'transparent', minHeight: 28, padding: '3px 6px', width: '100%', display: 'flex', alignItems: 'center', boxSizing: 'border-box' },
   ritratto: {
     width: 132,
     height: 132,
@@ -484,7 +484,7 @@ export const GLOBAL_CSS = `
 }
 :root {
   --c-bg: #f4f1ea; --c-panel: #ffffff; --c-panel-light: #f7f4ee;
-  --c-border: #ddd5c6; --c-ink: #2b2620; --c-ink-dim: #8d8272;
+  --c-border: #ddd5c6; --c-ink: #2b2620; --c-ink-dim: #6f6455;
   --c-gold: #b8860b; --c-gold-dark: #8a6508; --c-red: #b03a2e;
   --c-green: #3e7d32; --c-title: #9e2b25;
   --c-danno-rgb: 176, 58, 46; --c-cura-rgb: 62, 125, 50;
@@ -659,6 +659,8 @@ button {
   transition: filter 0.15s cubic-bezier(0.4, 0, 0.2, 1), transform 0.08s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 button:focus-visible { outline: 2px solid var(--c-gold); outline-offset: 1px; }
+/* Link e intestazioni di sezione richiudibile: stesso anello di focus dei bottoni (prima invisibile da tastiera). */
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--c-gold); outline-offset: 1px; }
 button:not(:disabled):hover { filter: brightness(1.06); }
 button:not(:disabled):active { transform: scale(0.97); }
 button:disabled { cursor: not-allowed; opacity: 0.5; }
