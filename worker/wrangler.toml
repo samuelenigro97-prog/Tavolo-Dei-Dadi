@@ -4,6 +4,8 @@ compatibility_date = "2024-11-01"
 
 # Le chiavi si impostano come SEGRETI, non qui:
 #   wrangler secret put ANTHROPIC_API_KEY   → trascrizione PDF (fallback)
+#   wrangler secret put ALLOW_PAID_FALLBACK → "true" riaccende il fallback Anthropic A PAGAMENTO (default: SPENTO)
+#   wrangler secret put TRANSCRIBE_KEY      → chiave app (header x-transcribe-key); NON impostarla finche' l'app non invia l'header
 #   wrangler secret put DM_KEY              → password con cui TU leggi l'archivio schede
 #   wrangler secret put OLLAMA_URL          → URL Ollama per trascrizione locale (es. https://ollama.tuodominio.com)
 #   wrangler secret put OLLAMA_MODEL        → modello vision Ollama (default llava, es. qwen2-vl, llama3.2-vision)

@@ -168,3 +168,39 @@ account)" — crea un codice su un dispositivo, digitalo sull'altro. Il backup
 con token GitHub resta disponibile più sotto, sotto "🔑 Backup con token
 GitHub (per il DM / uso avanzato)", per chi lo preferisce o lo aveva già
 configurato: le due funzioni non si toccano tra loro.
+
+
+---
+
+# Rafforzamento della rotta di trascrizione (audit sicurezza 23/12/2026)
+
+La rotta POST di trascrizione (radice del Worker) ora ha queste protezioni:
+
+- **Controllo Origin**: un Origin presente e diverso da `ALLOW_ORIGIN` (o da
+  localhost) riceve **403**. Le chiamate senza Origin sono governate da chiave
+  e limiti qui sotto (il CORS da solo non bastava).
+- **Rate limit per IP**: 10 richieste/minuto (bucket `transcribe`, stesso
+  helper delle altre rotte) **+ tetto di 60 richieste/ora per IP** → 429.
+- **Tetto dimensione**: `content-length` oltre ~18 MB → **413** senza leggere
+  il corpo; base64 oltre ~14M caratteri (≈10 MB di file) → **413**.
+- **Fallback Anthropic a pagamento SPENTO di default**: prima bastava la
+  presenza di `ANTHROPIC_API_KEY` (modello di default `claude-opus-4-8`, tra i
+  piu' costosi). Ora il fallback scatta solo con il segreto
+  `ALLOW_PAID_FALLBACK=true`.
+- **Chiave app opzionale** `TRANSCRIBE_KEY`: se il segreto e' impostato, la
+  rotta richiede l'header `x-transcribe-key` uguale (confronto a tempo
+  costante), altrimenti 401. **NON impostare il segreto finche' l'app non
+  invia l'header**, altrimenti la trascrizione legittima riceve 401.
+
+## Deploy di questa patch (passi per Samuele, dal Mac)
+
+```bash
+# dal repo Tavolo-Dei-Dadi, dopo il push della patch su GitHub:
+cd worker
+npx wrangler login        # solo se richiesto; account stremioflixmanager
+npx wrangler deploy
+```
+
+Dopo il deploy: NON impostare `TRANSCRIBE_KEY` (vedi sopra). Se un giorno si
+vuole riaccendere il fallback a pagamento: `npx wrangler secret put
+ALLOW_PAID_FALLBACK` con valore `true`.

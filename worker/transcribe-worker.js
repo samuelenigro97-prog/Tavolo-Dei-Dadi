@@ -44,6 +44,11 @@
  *   - OLLAMA_MODEL       (opzionale) modello Ollama vision (default llava). Es. llava, qwen2-vl, llama3.2-vision.
  *   - WORKERS_AI_MODEL   (opzionale) forza un singolo modello Workers AI (es. @cf/google/gemma-4-26b-a4b-it).
  *   - ANTHROPIC_MODEL    (opzionale) modello Anthropic (default claude-opus-4-8, es. claude-sonnet-4-20250514).
+ *   - ALLOW_PAID_FALLBACK (opzionale) il fallback Anthropic E' A PAGAMENTO ed e' SPENTO di default:
+ *                        si riaccende solo impostando questo segreto a "true".
+ *   - TRANSCRIBE_KEY     (opzionale) chiave app per la rotta di trascrizione: se il segreto e'
+ *                        impostato, la rotta richiede l'header x-transcribe-key uguale.
+ *                        NON impostarla finche' l'app non invia l'header (altrimenti 401 legittimi).
  *
  * Deploy: vedi worker/LEGGIMI.md
  */
@@ -148,7 +153,7 @@ function cors(origin) {
   return {
     'Access-Control-Allow-Origin': origin || '*',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-dm-key',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-dm-key, x-transcribe-key',
   };
 }
 
@@ -246,6 +251,24 @@ async function superaRateLimit(request, env, { bucket = 'room', massimo = 10 } =
 
 /** Contatori del limite di richieste (vedi superaRateLimit): in memoria, niente KV. */
 const CONTATORI_RATE = new Map();
+
+/** Contatori del tetto orario (finestra di 1 ora, in memoria come sopra). */
+const CONTATORI_ORARI = new Map();
+
+/** Tetto orario per IP: al massimo `massimo` richieste in un'ora (best-effort, in memoria). */
+async function superaTettoOrario(request, { bucket = 'transcribe', massimo = 60 } = {}) {
+  const ip = request.headers.get('cf-connecting-ip') || 'sconosciuto';
+  const finestra = Math.floor(Date.now() / 3600000);
+  const key = `${bucket}:${await hashBreve(ip)}`;
+  const voce = CONTATORI_ORARI.get(key);
+  const usi = voce && voce.finestra === finestra ? voce.usi : 0;
+  if (usi >= massimo) return false;
+  CONTATORI_ORARI.set(key, { finestra, usi: usi + 1 });
+  if (CONTATORI_ORARI.size > 5000) {
+    for (const [k, v] of CONTATORI_ORARI) if (v.finestra !== finestra) CONTATORI_ORARI.delete(k);
+  }
+  return true;
+}
 
 /** Confronto di stringhe a tempo costante (la chiave DM non deve trapelare dai tempi di risposta). */
 function stessaChiave(a, b) {
@@ -673,6 +696,37 @@ export default {
       return new Response(JSON.stringify({ error: 'Usa POST con { fileBase64, mediaType } o { pdfBase64 }' }), { status: 405, headers });
     }
 
+    // --- Protezioni della rotta di trascrizione (audit sicurezza 23/12/2026) ---
+    // 1) Origine: se la richiesta dichiara un Origin diverso dal sito consentito
+    //    (ALLOW_ORIGIN) e non e' localhost, non e' l'app: 403. Le chiamate senza
+    //    Origin (curl/script) sono governate da chiave e limiti qui sotto.
+    if (reqOrigin && configuredOrigin !== '*' && reqOrigin !== configuredOrigin
+        && !reqOrigin.startsWith('http://localhost') && !reqOrigin.startsWith('http://127.0.0.1')) {
+      return new Response(JSON.stringify({ error: 'Origine non consentita' }), { status: 403, headers });
+    }
+    // 2) Limiti per IP: 10/min (bucket dedicato 'transcribe', stesso helper delle
+    //    altre rotte) + tetto di 60 richieste/ora per IP.
+    if (!(await superaRateLimit(request, env, { bucket: 'transcribe', massimo: 10 }))) {
+      return new Response(JSON.stringify({ error: 'Troppe richieste' }), { status: 429, headers: { ...headers, 'Retry-After': '60' } });
+    }
+    if (!(await superaTettoOrario(request, { bucket: 'transcribe', massimo: 60 }))) {
+      return new Response(JSON.stringify({ error: 'Tetto orario di trascrizioni raggiunto' }), { status: 429, headers: { ...headers, 'Retry-After': '3600' } });
+    }
+    // 3) Tetto dimensione dichiarato: oltre ~18 MB non si legge nemmeno il corpo.
+    const lunghezzaDichiarata = Number(request.headers.get('content-length')) || 0;
+    if (lunghezzaDichiarata > 18 * 1024 * 1024) {
+      return new Response(JSON.stringify({ error: 'File troppo grande' }), { status: 413, headers });
+    }
+    // 4) Chiave app (opzionale): attiva SOLO se il segreto TRANSCRIBE_KEY e'
+    //    impostato. Non impostarla finche' l'app non invia l'header x-transcribe-key,
+    //    altrimenti la trascrizione legittima riceve 401.
+    if (env.TRANSCRIBE_KEY) {
+      const chiaveApp = request.headers.get('x-transcribe-key') || '';
+      if (!stessaChiave(chiaveApp, env.TRANSCRIBE_KEY)) {
+        return new Response(JSON.stringify({ error: 'Chiave app non valida' }), { status: 401, headers });
+      }
+    }
+
     let corpo;
     try { corpo = await request.json(); } catch {
       return new Response(JSON.stringify({ error: 'Corpo JSON non valido' }), { status: 400, headers });
@@ -683,7 +737,14 @@ export default {
     if (!base64) {
       return new Response(JSON.stringify({ error: 'Campo fileBase64 (o pdfBase64) mancante' }), { status: 400, headers });
     }
+    // Tetto dimensione reale: base64 oltre ~14M caratteri = file oltre ~10 MB.
+    if (base64.length > 14 * 1024 * 1024) {
+      return new Response(JSON.stringify({ error: 'File troppo grande (max ~10 MB)' }), { status: 413, headers });
+    }
     const isImage = mediaType.startsWith('image/');
+    // Fallback Anthropic A PAGAMENTO: spento di default (audit 23/12/2026).
+    // Si riaccende solo con il segreto ALLOW_PAID_FALLBACK=true.
+    const anthropicAttivo = !!env.ANTHROPIC_API_KEY && String(env.ALLOW_PAID_FALLBACK || '') === 'true';
     let erroreWorkersPerFallback = '';
 
     // 0) Gemini (gratis, immagini e PDF): è il primo tentativo se c'è la chiave. Se fallisce si passa
@@ -695,7 +756,7 @@ export default {
         return new Response(JSON.stringify(scheda), { headers });
       } catch (err) {
         erroreGemini = String(err.message || err);
-        const altri = (isImage && (env.AI || env.OLLAMA_URL)) || env.ANTHROPIC_API_KEY;
+        const altri = (isImage && (env.AI || env.OLLAMA_URL)) || anthropicAttivo;
         if (!altri) return new Response(JSON.stringify({ error: `Gemini: ${erroreGemini}` }), { status: 502, headers });
       }
     }
@@ -829,7 +890,7 @@ export default {
       }
       const msg = ultimoErrore || 'Workers AI non disponibile';
       erroreWorkersPerFallback = msg;
-      const haFallback = !!(env.OLLAMA_URL || env.ANTHROPIC_API_KEY);
+      const haFallback = !!(env.OLLAMA_URL || anthropicAttivo);
       if (!haFallback) {
         return new Response(JSON.stringify({ error: `Workers AI fallita: ${msg}. Tutti i modelli tentati hanno fallito (gemma-4 / llama-4-scout / qwen / mistral / llava-7b / llama-3.2). Il modello @cf/llava-hf/llava-1.5-13b-hf è stato rimosso (5007) e @cf/meta/llama-3.2-11b-vision-instruct richiede "agree" e ha blocco EU (5016). Configura OLLAMA_URL (es. http://tuo-server:11434) con modello llava/qwen2-vl, oppure imposta ANTHROPIC_API_KEY come fallback. Se vuoi forzare un modello specifico, imposta WORKERS_AI_MODEL.` }), { status: 500, headers });
       }
@@ -868,14 +929,14 @@ export default {
         return new Response(JSON.stringify(scheda), { headers });
       } catch (err) {
         // Se Anthropic è disponibile, lascia proseguire verso il fallback; altrimenti ritorna errore Ollama
-        if (!env.ANTHROPIC_API_KEY) {
+        if (!anthropicAttivo) {
           return new Response(JSON.stringify({ error: `Ollama fallita: ${err.message}. Verifica OLLAMA_URL, modello (${String(env.OLLAMA_MODEL || 'llava')}) e che Ollama sia raggiungibile dal Worker.` }), { status: 500, headers });
         }
       }
     }
 
     // 2) Fallback Anthropic (PDF e immagini se Workers AI non c'è o è PDF)
-    if (!env.ANTHROPIC_API_KEY) {
+    if (!anthropicAttivo) {
       const dettaglio = isImage && erroreWorkersPerFallback ? ` (Workers AI ha fallito: ${erroreWorkersPerFallback.slice(0, 200)})` : '';
       const suggerimento = isImage
         ? `Workers AI non disponibile${dettaglio}: aggiungi [ai] binding="AI" in wrangler.toml e fai deploy, oppure configura OLLAMA_URL o ANTHROPIC_API_KEY. Se usi già Workers AI, aggiorna il Worker (cascata gemma-4/llama-4/qwen/mistral/llava-7b gestisce 5007/5016).`
